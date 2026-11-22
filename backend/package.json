@@ -1,0 +1,18 @@
+{
+  "name": "flashsale-backend",
+  "version": "1.0.0",
+  "description": "High-concurrency Flash Sale E-Commerce backend API and workers",
+  "main": "src/api/server.js",
+  "scripts": {
+    "start": "node src/api/server.js",
+    "worker:order": "node src/workers/orderWorker.js",
+    "worker:sync": "node src/workers/syncWorker.js",
+    "reconcile": "node src/workers/reconcile.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.4",
+    "express": "^4.19.2",
+    "pg": "^8.12.0",
+    "redis": "^4.7.0"
+  }
+}

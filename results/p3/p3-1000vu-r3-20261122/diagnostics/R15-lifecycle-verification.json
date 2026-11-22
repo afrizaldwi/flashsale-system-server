@@ -1,0 +1,192 @@
+{
+  "demos": [
+    {
+      "project": "fs-rebuild-r3-4e070d1d-control-cpu-demo",
+      "initial": [
+        "e217a38124e0",
+        "9138fd327427"
+      ],
+      "final": [
+        "9138fd327427",
+        "e217a38124e0"
+      ],
+      "transitions": [
+        {
+          "from": 2,
+          "target": 3,
+          "requestedAt": "2026-11-22T03:20:56.120Z",
+          "dwellMs": 38121,
+          "readyAfterMs": 6198,
+          "routedAfterMs": 10191,
+          "members": [
+            "9138fd327427",
+            "5b3953d65cf8",
+            "e217a38124e0"
+          ]
+        },
+        {
+          "from": 3,
+          "target": 2,
+          "requestedAt": "2026-11-22T03:28:07.937Z",
+          "dwellMs": 190321,
+          "readyAfterMs": 1609,
+          "routedAfterMs": 6959,
+          "members": [
+            "e217a38124e0",
+            "9138fd327427"
+          ]
+        }
+      ],
+      "cpuWorkload": {
+        "at": "2026-11-22T03:21:19.145Z",
+        "event": "cpu_workload",
+        "location": "backend loopback",
+        "durationSeconds": 75,
+        "samples": [
+          {
+            "backend": "9138fd327427",
+            "requests": 145,
+            "failed": 0
+          },
+          {
+            "backend": "e217a38124e0",
+            "requests": 146,
+            "failed": 0
+          }
+        ],
+        "grew": true
+      },
+      "freezes": [],
+      "teardown": {
+        "at": "2026-11-22T03:28:24.554Z",
+        "event": "teardown",
+        "containers": 0,
+        "volumes": 0,
+        "networks": 0
+      }
+    },
+    {
+      "project": "fs-rebuild-r3-4e070d1d-repeat-cpu-demo",
+      "initial": [
+        "ba8737253d76",
+        "15ad5b65bedd"
+      ],
+      "final": [
+        "ba8737253d76",
+        "15ad5b65bedd"
+      ],
+      "transitions": [
+        {
+          "from": 2,
+          "target": 3,
+          "requestedAt": "2026-11-22T03:29:55.670Z",
+          "dwellMs": 40898,
+          "readyAfterMs": 5581,
+          "routedAfterMs": 9796,
+          "members": [
+            "ba8737253d76",
+            "15ad5b65bedd",
+            "6219b48ab34c"
+          ]
+        },
+        {
+          "from": 3,
+          "target": 2,
+          "requestedAt": "2026-11-22T03:34:25.189Z",
+          "dwellMs": 189017,
+          "readyAfterMs": 1731,
+          "routedAfterMs": 7213,
+          "members": [
+            "ba8737253d76",
+            "15ad5b65bedd"
+          ]
+        }
+      ],
+      "cpuWorkload": {
+        "at": "2026-11-22T03:30:15.082Z",
+        "event": "cpu_workload",
+        "location": "backend loopback",
+        "durationSeconds": 75,
+        "samples": [
+          {
+            "backend": "ba8737253d76",
+            "requests": 140,
+            "failed": 0
+          },
+          {
+            "backend": "15ad5b65bedd",
+            "requests": 139,
+            "failed": 0
+          }
+        ],
+        "grew": true
+      },
+      "freezes": [
+        {
+          "at": "2026-11-22T03:28:52.486Z",
+          "event": "controller_freeze_check",
+          "expected": "topologyLock",
+          "events": [
+            {
+              "at": "2026-11-22T03:28:46.026Z",
+              "kind": "frozen",
+              "drFreeze": false,
+              "topologyLock": true,
+              "lastAction": 0
+            },
+            {
+              "at": "2026-11-22T03:28:51.039Z",
+              "kind": "frozen",
+              "drFreeze": false,
+              "topologyLock": true,
+              "lastAction": 0
+            }
+          ],
+          "replicas": 2
+        },
+        {
+          "at": "2026-11-22T03:28:59.037Z",
+          "event": "controller_freeze_check",
+          "expected": "drFreeze",
+          "events": [
+            {
+              "at": "2026-11-22T03:28:52.596Z",
+              "kind": "frozen",
+              "drFreeze": true,
+              "topologyLock": false,
+              "lastAction": 0
+            },
+            {
+              "at": "2026-11-22T03:28:57.609Z",
+              "kind": "frozen",
+              "drFreeze": true,
+              "topologyLock": false,
+              "lastAction": 0
+            }
+          ],
+          "replicas": 2
+        }
+      ],
+      "teardown": {
+        "at": "2026-11-22T03:34:40.993Z",
+        "event": "teardown",
+        "containers": 0,
+        "volumes": 0,
+        "networks": 0
+      }
+    }
+  ],
+  "drain": {
+    "termAt": "2026-11-22T03:34:52.893Z",
+    "checkoutStatus": 201,
+    "stoppedAccepting": true,
+    "orderCount": 1,
+    "lineCount": 2,
+    "backendExit": 0,
+    "drained": {
+      "event": "backend_drained",
+      "signal": "SIGTERM",
+      "durationMs": 3089
+    }
+  }
+}

@@ -1,0 +1,6 @@
+services:
+  db-primary:
+    ports: ["127.0.0.1:${FIXTURE_WRITER_PORT:?Set the isolated writer port}:5432"]
+networks:
+  db:
+    internal: false

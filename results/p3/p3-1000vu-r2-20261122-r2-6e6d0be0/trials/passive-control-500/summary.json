@@ -1,0 +1,1793 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "r2_requests{operation:login,outcome:missing_cookie}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_created": {
+            "count": 4488,
+            "rate": 278.38327967497685
+        },
+        "r2_requests{operation:login,bucket:0}": {
+            "count": 6412,
+            "rate": 397.7258443128235,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:http_502}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:http_4xx}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:other_http}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:missing_cookie}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:http_4xx}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:http_503}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_blocked": {
+            "max": 29.9787,
+            "avg": 0.5413194108405337,
+            "min": 0,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 20.0792
+        },
+        "r2_login_attempts{auth:relogin,outcome:sold_out}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:other_transport}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:other_http}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_wall_ms{operation:catalog}": {
+            "max": 1567,
+            "avg": 296.66995073891627,
+            "min": 0,
+            "med": 50,
+            "p(95)": 1237.3999999999978,
+            "p(99)": 1473.449999999999,
+            "thresholds": {
+                "p(95)>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:http_503,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:user_limit}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:created}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:sale_closed}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:replay}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:sold_out}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "iteration_duration": {
+            "max": 2270.9006,
+            "avg": 634.6122316026173,
+            "min": 0,
+            "med": 62.397499999999994,
+            "p(95)": 1560.35036,
+            "p(99)": 1988.0792879999992
+        },
+        "r2_requests{operation:checkout,bucket:2}": {
+            "count": 1600,
+            "rate": 99.24537599820923,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,reason:unclassified}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:sale_closed}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:http_504}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:pending}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:created,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:ok}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:http_504}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:other_transport}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:http_503,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:http_503}": {
+            "count": 612,
+            "rate": 37.96135631931503,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:created,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:created,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:http_503}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:missing_cookie}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:user_limit}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:replay}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:http_4xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:created,bucket:0}": {
+            "count": 1611,
+            "rate": 99.92768795819691,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests": {
+            "rate": 789.6210227857522,
+            "count": 12730
+        },
+        "r2_requests{operation:checkout,outcome:created,bucket:1}": {
+            "count": 1672,
+            "rate": 103.71141791812863,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:ok}": {
+            "count": 500,
+            "rate": 31.014179999440383,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_error{operation:checkout}": {
+            "passes": 612,
+            "fails": 4488,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0.12
+        },
+        "r2_requests{operation:catalog,outcome:http_503}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:pending}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:http_502}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "r2_requests{operation:catalog,outcome:sold_out}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_wall_ms{operation:login}": {
+            "p(99)": 1245,
+            "max": 1396,
+            "avg": 92.3117592014972,
+            "min": 0,
+            "med": 28,
+            "p(95)": 698,
+            "thresholds": {
+                "p(95)>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:created,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,bucket:1}": {
+            "rate": 107.12297771806708,
+            "count": 1727,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:refused,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:other_5xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:replay}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:http_504}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:ok}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_error": {
+            "passes": 7169,
+            "fails": 5561,
+            "thresholds": {
+                "rate<0.05": true
+            },
+            "value": 0.5631578947368421
+        },
+        "r2_login_attempts{auth:retry,outcome:other_http}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:http_504}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:http_503}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:created}": {
+            "rate": 278.38327967497685,
+            "count": 4488,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial}": {
+            "rate": 31.014179999440383,
+            "count": 500,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,bucket:0}": {
+            "count": 845,
+            "rate": 52.41396419905425,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,reason:unclassified}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:http_504}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:created,bucket:2}": {
+            "rate": 74.74417379865132,
+            "count": 1205,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:timeout}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry}": {
+            "rate": 366.7116643133831,
+            "count": 5912,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:wrong_buyer}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:http_503,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:timeout,bucket:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:refused}": {
+            "count": 5644,
+            "rate": 350.088063833683,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:user_limit}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:pending}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:throttle}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:throttle}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:replay}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:ok}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,reason:DB_UNAVAILABLE}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:wrong_buyer}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:http_503,bucket:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:http_4xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:throttle}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_reqs": {
+            "count": 12730,
+            "rate": 789.6210227857522
+        },
+        "r2_requests{operation:checkout,outcome:refused}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,bucket:1}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:refused,bucket:3}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:timeout}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:replay}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:other_transport}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:timeout,bucket:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:timeout,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,reason:SESSION_UNAVAILABLE}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:http_503}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,bucket:2}": {
+            "count": 193,
+            "rate": 11.971473479783988,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "vus": {
+            "min": 178,
+            "max": 500,
+            "value": 178
+        },
+        "vus_max": {
+            "min": 500,
+            "max": 500,
+            "value": 500
+        },
+        "r2_login_attempts{auth:setup,outcome:throttle}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:other_http}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:throttle}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:timeout,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:created,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,reason:unclassified}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:ok}": {
+            "count": 268,
+            "rate": 16.623600479700045,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:refused}": {
+            "count": 5912,
+            "rate": 366.7116643133831,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:http_502}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:replay}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:http_503,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:missing_cookie}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:other_5xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:timeout}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:created,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:http_503,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:timeout,bucket:3}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:other_5xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:other_transport}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:missing_cookie}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:refused}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 1314.4932,
+            "p(95)": 1548.9124,
+            "p(99)": 1633.8067599999997,
+            "max": 1994.0486,
+            "avg": 1190.4390962057175,
+            "min": 2.4608
+        },
+        "r2_requests{operation:catalog,outcome:timeout,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:http_503,bucket:0}": {
+            "count": 162,
+            "rate": 10.048594319818683,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:other_5xx}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:http_4xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:other_http}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:refused,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:refused}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_waiting": {
+            "max": 1994.0486,
+            "avg": 592.7415573134336,
+            "min": 0,
+            "med": 0,
+            "p(95)": 1524.378235,
+            "p(99)": 1586.835769
+        },
+        "r2_requests{operation:login,outcome:timeout,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:user_limit}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:http_503,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:created,bucket:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:other_http}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_error{operation:login}": {
+            "passes": 5912,
+            "fails": 500,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0.9220212102308172
+        },
+        "r2_login_attempts{auth:retry,outcome:missing_cookie}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:refused,bucket:3}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:http_503,bucket:1}": {
+            "count": 55,
+            "rate": 3.411559799938442,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:other_transport}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:created}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,reason:SESSION_UNAVAILABLE}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:wrong_buyer}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:timeout}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:wrong_buyer}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:refused,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_wall_ms{operation:checkout}": {
+            "avg": 1334.4392156862746,
+            "min": 86,
+            "med": 1424,
+            "p(95)": 1556,
+            "p(99)": 1639.0100000000002,
+            "max": 1994,
+            "thresholds": {
+                "p(95)>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:throttle}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:http_503,bucket:2}": {
+            "count": 395,
+            "rate": 24.501202199557902,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:other_transport}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:wrong_buyer}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:pending}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:created}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,bucket:0}": {
+            "count": 1773,
+            "rate": 109.97628227801559,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:wrong_buyer}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:timeout}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:http_502}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:created,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:other_http}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_work_started": {
+            "count": 12230,
+            "rate": 758.6068427863117
+        },
+        "r2_requests{operation:login,outcome:http_503,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts": {
+            "count": 6412,
+            "rate": 397.7258443128235
+        },
+        "r2_login_attempts{auth:initial,outcome:refused}": {
+            "count": 268,
+            "rate": 16.623600479700045,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:other_5xx}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:sale_closed}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,reason:SESSION_UNAVAILABLE}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:throttle}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:timeout}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:replay}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:http_4xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:pending}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 7169,
+            "fails": 5561,
+            "value": 0.5631578947368421
+        },
+        "r2_requests{operation:checkout,outcome:http_4xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:refused,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:throttle}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:other_5xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:refused,bucket:0}": {
+            "count": 5912,
+            "rate": 366.7116643133831,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:pending}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:timeout,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:sale_closed}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "p(99)": 20.017313999999814,
+            "max": 29.9787,
+            "avg": 0.534770219952867,
+            "min": 0,
+            "med": 0
+        },
+        "r2_requests{operation:checkout,outcome:refused,bucket:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:http_503,bucket:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:timeout}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:sale_closed}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,reason:DB_UNAVAILABLE}": {
+            "count": 612,
+            "rate": 37.96135631931503,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:user_limit}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_error{operation:catalog}": {
+            "passes": 645,
+            "fails": 573,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0.5295566502463054
+        },
+        "r2_login_attempts{auth:setup,outcome:http_502}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:timeout}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,bucket:3}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:missing_cookie}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:refused,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:sold_out}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:http_4xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_confirmed_ms": {
+            "min": 86,
+            "med": 1372,
+            "p(95)": 1559,
+            "p(99)": 1651.2600000000002,
+            "max": 1994,
+            "avg": 1309.8972816399287
+        },
+        "r2_requests{operation:checkout,outcome:http_504}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:timeout,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:sold_out}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:replay}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:ok}": {
+            "count": 232,
+            "rate": 14.390579519740337,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:sale_closed}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:http_502}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:sold_out}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:pending}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:http_504}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:user_limit}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:timeout,bucket:1}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:timeout,bucket:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_sending": {
+            "avg": 0.03590238020424192,
+            "min": 0,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0.7632,
+            "max": 11.9787
+        },
+        "http_req_duration": {
+            "med": 0,
+            "p(95)": 1524.416365,
+            "p(99)": 1586.835769,
+            "max": 1994.0486,
+            "avg": 592.8262345090346,
+            "min": 0
+        },
+        "r2_login_attempts{auth:initial,outcome:sale_closed}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_receiving": {
+            "med": 0,
+            "p(95)": 0.547055,
+            "p(99)": 0.7348139999999971,
+            "max": 9.2183,
+            "avg": 0.04877481539670081,
+            "min": 0
+        },
+        "r2_requests{operation:catalog,outcome:ok}": {
+            "count": 573,
+            "rate": 35.542250279358676,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:missing_cookie}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:created}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:http_503}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_wall_ms": {
+            "avg": 609.4962293794187,
+            "min": 0,
+            "med": 72,
+            "p(95)": 1525,
+            "p(99)": 1587,
+            "max": 1994
+        },
+        "r2_login_attempts{auth:setup,outcome:sale_closed}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:refused,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:refused}": {
+            "count": 645,
+            "rate": 40.008292199278095,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:wrong_buyer}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:http_504}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "data_received": {
+            "count": 6235556,
+            "rate": 386781.31236118096
+        },
+        "r2_requests{operation:login,outcome:other_5xx}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:setup,outcome:user_limit}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:user_limit}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:pending}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:sold_out}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:created}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:ok}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:http_502}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:relogin,outcome:other_5xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,outcome:refused,bucket:0}": {
+            "count": 645,
+            "rate": 40.008292199278095,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:retry,outcome:sold_out}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,bucket:2}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:refused,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:created,bucket:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "iterations": {
+            "count": 12230,
+            "rate": 758.6068427863117
+        },
+        "r2_login_attempts{auth:arrival,outcome:other_transport}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,reason:DB_UNAVAILABLE}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:http_502}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:other_http}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:wrong_buyer}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:created}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:login,outcome:created}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "data_sent": {
+            "count": 2196864,
+            "rate": 136267.87106058118
+        },
+        "r2_login_attempts{auth:retry,outcome:other_transport}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:checkout,outcome:timeout,bucket:1}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_requests{operation:catalog,bucket:1}": {
+            "count": 180,
+            "rate": 11.165104799798538,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:initial,outcome:http_503}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "r2_login_attempts{auth:arrival,outcome:refused}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        }
+    }
+}

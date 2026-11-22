@@ -1,0 +1,6 @@
+services:
+  backend:
+    environment:
+      NODE_OPTIONS: --require=/fixture-cpu.cjs
+    volumes:
+      - ./tests/cpu-workload.cjs:/fixture-cpu.cjs:ro

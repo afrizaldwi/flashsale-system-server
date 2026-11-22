@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/assets/branding/logo-v1.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/monitor.css">
+  <title>TEDUH · Monitor Klaster</title>
+  <script src="/monitor.js" defer></script>
+</head>
+<body>
+  <header class="shell">
+    <div class="section-heading">
+      <div><a href="/">TEDUH</a><h1 class="hero-title">Monitor Klaster</h1></div>
+      <button type="button" id="theme" class="btn btn-outline" aria-pressed="false">Tema gelap</button>
+    </div>
+  </header>
+  <main class="shell main-content">
+    <section class="band-section" aria-labelledby="cluster-title">
+      <div class="section-heading">
+        <h2 id="cluster-title" class="section-title">PostgreSQL dan routing</h2>
+        <button id="refresh" type="button" class="btn btn-primary">Perbarui</button>
+      </div>
+      <label><input type="checkbox" id="poll" checked> Muat otomatis setiap 5 detik</label>
+      <dl class="inspector-dl" aria-live="polite">
+        <dt>Status writer</dt><dd id="writer-status">Memuat</dd>
+        <dt>Backend yang menjawab</dt><dd id="backend">—</dd>
+        <dt>Sumber katalog</dt><dd id="read-source">—</dd>
+        <dt>Lag replay (B)</dt><dd id="replay-lag">—</dd>
+        <dt>Standby yang dilaporkan writer</dt><dd id="standby-count">—</dd>
+        <dt>Replikasi</dt><dd><pre id="standby-states">—</pre></dd>
+        <dt>Jalur aset</dt><dd id="asset-source">—</dd>
+        <dt>Pembaruan terakhir</dt><dd id="last-poll">—</dd>
+      </dl>
+    </section>
+    <section class="band-section" aria-labelledby="audit-title">
+      <h2 id="audit-title" class="section-title">Audit transaksi</h2>
+      <dl class="inspector-dl">
+        <dt>Pesanan</dt><dd id="orders">—</dd>
+        <dt>Baris pesanan</dt><dd id="items">—</dd>
+        <dt>Stok negatif</dt><dd id="negative_stock">—</dd>
+        <dt>Selisih stok</dt><dd id="stock_mismatches">—</dd>
+        <dt>Kunci duplikat</dt><dd id="duplicate_keys">—</dd>
+        <dt>Pesanan tidak konsisten</dt><dd id="invalid_orders">—</dd>
+      </dl>
+    </section>
+    <section class="band-section" aria-labelledby="catalog-title">
+      <h2 id="catalog-title" class="section-title">Inventori katalog</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>SKU</th><th>Produk</th><th>Stok</th><th>Stok awal</th></tr></thead>
+        <tbody id="products"></tbody>
+      </table></div>
+    </section>
+    <section class="band-section" aria-labelledby="k6-title">
+      <h2 id="k6-title" class="section-title">Ringkasan k6</h2>
+      <label for="k6-file">Pilih ringkasan JSON</label>
+      <input id="k6-file" type="file" accept=".json,application/json">
+      <pre id="k6-output" aria-live="polite"></pre>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,281 @@
+{
+  "project": "fs-rebuild-r4-f4a91c2e-escrow",
+  "started": "2026-11-22T06:32:25.168Z",
+  "completed": "2026-11-22T06:35:19.635Z",
+  "checkout": {
+    "lastStock": {
+      "attempts": 500,
+      "confirmed": 50,
+      "soldOut": 450,
+      "shardCommits": {
+        "a": 17,
+        "b": 33
+      }
+    },
+    "localExhaustion": {
+      "sku": 6,
+      "supply": 40,
+      "spendable": 39,
+      "inFlight": 0,
+      "sold": 1
+    },
+    "initialCheckout": {
+      "equivalentReplays": 11,
+      "backendMembers": 2,
+      "quotaSuccess": 1,
+      "quotaRejected": 23,
+      "lostResponseReplay": true,
+      "closedLaterLine": true
+    }
+  },
+  "transfer": {
+    "debitWindow": {
+      "sku": 6,
+      "supply": 40,
+      "spendable": 35,
+      "inFlight": 4,
+      "sold": 1
+    },
+    "creditWindow": {
+      "sku": 6,
+      "supply": 40,
+      "spendable": 39,
+      "inFlight": 0,
+      "sold": 1
+    },
+    "staleEpochFenced": true,
+    "donorOutageRecovered": true,
+    "recipientOutageRecovered": true,
+    "after": {
+      "sku": 6,
+      "supply": 40,
+      "spendable": 39,
+      "inFlight": 0,
+      "sold": 1
+    }
+  },
+  "migration": {
+    "bucket": 136,
+    "oldWriter": "a",
+    "currentWriter": "b",
+    "epoch": 2,
+    "stableReceipt": true,
+    "quotaPreserved": true,
+    "orders": 55
+  },
+  "inflight": {
+    "owningWriterUnavailableDuringRequest": true,
+    "unaffectedShardConfirmed": true,
+    "writerRetry": 201,
+    "graceful": {
+      "checkoutStatus": 201,
+      "ordersAfterDrain": 1,
+      "backend": "42bd1f602cbe",
+      "elapsedMs": 3679
+    }
+  },
+  "recovery": {
+    "base": {
+      "sha256": "0b9fb660f318b7955a2d3b3e54b7e8c6e490133c016b13761264755f0a065dbc",
+      "systemId": "7710879841360711715",
+      "verifiedBackup": true,
+      "manifestSha256": "415888a2d9c2cf52527350b04d9a679f451a1d366b4fdacae5d9b88cec176838",
+      "baseElapsedMs": 7974
+    },
+    "wal": {
+      "name": "cycle_boundary",
+      "targetLsn": "0/6007BB0",
+      "segment": "000000010000000000000006",
+      "sha256": "64371459cc25d08931d54e86025b3ab8c4dfdb7b71dc4cfa16914152565688e9",
+      "bytes": 16777216
+    },
+    "cut": {
+      "digest": "5b36105f5d2fbeaf97db5b1e4998ebeb64af011ce1f9e5eabacd7f876447e901",
+      "receipts": 21,
+      "pending_effects": 1,
+      "shard": "a",
+      "epoch": 1,
+      "systemId": "7710879841360711715"
+    },
+    "replacement": {
+      "systemId": "7710879841360711715",
+      "oldWriterAbsent": true,
+      "originalContainer": "47fe42ca0a3969c70bc59ae641659def3442ea4cbb20d22199372a8b13d5950f",
+      "newContainer": "646f8afd5337dc50f9ff3a92540e8dd01852d77436063534056fed78ecb31365",
+      "originalVolume": "fs-rebuild-r4-f4a91c2e-escrow_escrow-a",
+      "newVolume": "fs-rebuild-r4-f4a91c2e-escrow_escrow-a-restored",
+      "restoreElapsedMs": 29458
+    },
+    "verifiedReceipts": 21,
+    "postBaseReceiptRestored": true,
+    "oldGenerationFenced": true,
+    "unaffectedWriterConfirmed": true,
+    "pendingTransferReconciled": true,
+    "beforeOrders": 59,
+    "afterOrders": 60
+  },
+  "final": {
+    "orders": 60,
+    "items": 63,
+    "negative_stock": 0,
+    "stock_mismatches": 0,
+    "duplicate_keys": 0,
+    "invalid_orders": 0,
+    "quota_violations": 0,
+    "ownership_violations": 0,
+    "transfer_violations": 0,
+    "perShard": {
+      "b": {
+        "orders": 39,
+        "items": 40,
+        "available": [
+          {
+            "sku": 3,
+            "available": 149,
+            "sold": 1
+          },
+          {
+            "sku": 5,
+            "available": 43,
+            "sold": 2
+          },
+          {
+            "sku": 4,
+            "available": 60,
+            "sold": 1
+          },
+          {
+            "sku": 6,
+            "available": 35,
+            "sold": 1
+          },
+          {
+            "sku": 1,
+            "available": 100,
+            "sold": 1
+          },
+          {
+            "sku": 8,
+            "available": 0,
+            "sold": 34
+          },
+          {
+            "sku": 2,
+            "available": 25,
+            "sold": 0
+          },
+          {
+            "sku": 7,
+            "available": 40,
+            "sold": 0
+          }
+        ]
+      },
+      "a": {
+        "orders": 21,
+        "items": 23,
+        "available": [
+          {
+            "sku": 3,
+            "available": 149,
+            "sold": 1
+          },
+          {
+            "sku": 5,
+            "available": 42,
+            "sold": 3
+          },
+          {
+            "sku": 4,
+            "available": 57,
+            "sold": 2
+          },
+          {
+            "sku": 1,
+            "available": 98,
+            "sold": 1
+          },
+          {
+            "sku": 8,
+            "available": 0,
+            "sold": 16
+          },
+          {
+            "sku": 2,
+            "available": 25,
+            "sold": 0
+          },
+          {
+            "sku": 6,
+            "available": 4,
+            "sold": 0
+          },
+          {
+            "sku": 7,
+            "available": 40,
+            "sold": 0
+          }
+        ]
+      }
+    },
+    "rights": [
+      {
+        "sku": 1,
+        "supply": 200,
+        "spendable": 198,
+        "inFlight": 0,
+        "sold": 2
+      },
+      {
+        "sku": 2,
+        "supply": 50,
+        "spendable": 50,
+        "inFlight": 0,
+        "sold": 0
+      },
+      {
+        "sku": 3,
+        "supply": 300,
+        "spendable": 298,
+        "inFlight": 0,
+        "sold": 2
+      },
+      {
+        "sku": 4,
+        "supply": 120,
+        "spendable": 117,
+        "inFlight": 0,
+        "sold": 3
+      },
+      {
+        "sku": 5,
+        "supply": 90,
+        "spendable": 85,
+        "inFlight": 0,
+        "sold": 5
+      },
+      {
+        "sku": 6,
+        "supply": 40,
+        "spendable": 39,
+        "inFlight": 0,
+        "sold": 1
+      },
+      {
+        "sku": 7,
+        "supply": 80,
+        "spendable": 80,
+        "inFlight": 0,
+        "sold": 0
+      },
+      {
+        "sku": 8,
+        "supply": 50,
+        "spendable": 0,
+        "inFlight": 0,
+        "sold": 50
+      }
+    ],
+    "transfers": 5
+  }
+}

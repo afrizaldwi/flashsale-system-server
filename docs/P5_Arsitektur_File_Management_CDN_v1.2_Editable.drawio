@@ -1,0 +1,221 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net" modified="2026-11-20T16:30:00.000Z" agent="ChatGPT" version="25.1.0" type="device">
+  <diagram name="01 Topologi Akhir P5" id="p5_01">
+    <mxGraphModel dx="1450" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="client" value="Browser pelanggan&lt;br&gt;Katalog / Keranjang / Checkout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F5EE;strokeColor=#529B78;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="227" y="65" width="289" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingress" value="Nginx ingress (P2)&lt;br&gt;Port localhost:8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="274" y="214" width="195" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="Express API (P3)&lt;br&gt;2-6 backend identik" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="502" y="363" width="198" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="primary" value="PostgreSQL primary&lt;br&gt;1 writer / transaksi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2DC;strokeColor=#C59C57;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="676" y="511" width="201" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="read" value="Standby R1-R3 (P3)&lt;br&gt;Baca katalog" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="539" y="660" width="198" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge1" value="CDN Edge 1 (P5)&lt;br&gt;Cache volume A" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4F6;strokeColor=#4C9BA5;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="284" y="363" width="175" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge2" value="CDN Edge 2 (P5)&lt;br&gt;Cache volume B" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4F6;strokeColor=#4C9BA5;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="65" y="363" width="175" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="origin" value="MinIO Object Origin (P5)&lt;br&gt;S3 bucket + persistent volume" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2DC;strokeColor=#C59C57;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="142" y="511" width="209" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="control" value="Control plane P3/P4&lt;br&gt;Autoscale + backup/DR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2EDF9;strokeColor=#9982B6;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="593" y="214" width="230" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="client" target="ingress">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="ingress" target="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="/assets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="ingress" target="edge1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="/assets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="ingress" target="edge2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="write" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="app" target="primary">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="app" target="read">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="WAL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="primary" target="read">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="MISS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="edge1" target="origin">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="MISS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="edge2" target="origin">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="scale" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="control" target="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="DR / backup" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="control" target="primary">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="02 Browser dan Cache" id="p5_02">
+    <mxGraphModel dx="1450" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="840" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="browser" value="Browser&lt;br&gt;IMG src = /assets/product-images/..." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F5EE;strokeColor=#529B78;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="75" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="gateway" value="Nginx ingress&lt;br&gt;Pilih Edge 1 atau Edge 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="525" y="75" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge" value="Edge terpilih&lt;br&gt;Periksa cache lokal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4F6;strokeColor=#4C9BA5;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="75" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="hit" value="HIT&lt;br&gt;Kirim berkas cached" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F5EE;strokeColor=#529B78;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1515" y="75" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="miss" value="MISS / EXPIRED&lt;br&gt;Minta file ke origin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2DC;strokeColor=#C59C57;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="530" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="origin" value="MinIO Object Origin (P5)&lt;br&gt;S3 bucket + persistent volume" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="525" y="530" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="fill" value="Edge mengisi cache&lt;br&gt;Kirim file ke browser" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F5EE;strokeColor=#529B78;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="530" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="log" value="Observabilitas&lt;br&gt;Cache status + edge + origin GET" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2EDF9;strokeColor=#9982B6;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1515" y="530" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="GET" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="browser" target="gateway">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="round-robin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="gateway" target="edge">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="cached" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="edge" target="hit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="absent / stale" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="edge" target="miss">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="GET original" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="miss" target="origin">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="200 / ETag" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="origin" target="fill">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="telemetri" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="hit" target="log">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="telemetri" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="fill" target="log">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="03 Upload dan Versioning" id="p5_03">
+    <mxGraphModel dx="1450" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="840" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="admin" value="Admin praktikum&lt;br&gt;Skrip manajemen aset" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F5EE;strokeColor=#529B78;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="75" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="validate" value="Validasi ekstensi / ukuran&lt;br&gt;Hash + manifest versi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="525" y="75" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="origin" value="MinIO Object Origin (P5)&lt;br&gt;S3 bucket + persistent volume" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2DC;strokeColor=#C59C57;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="75" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="update" value="Perbarui metadata produk&lt;br&gt;image_path via primary" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1515" y="75" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="GET /api/products&lt;br&gt;URL asset versi baru" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1515" y="530" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" value="Browser request URL v2&lt;br&gt;Edge MISS pertama kali" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4F6;strokeColor=#4C9BA5;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="530" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="old" value="Berkas v1 tetap immutable&lt;br&gt;Expire / retensi terukur" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2EDF9;strokeColor=#9982B6;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="530" width="370" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="admin" target="validate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="salin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="validate" target="origin">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="set referensi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="origin" target="update">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="sumber metadata" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="update" target="api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="render IMG" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="api" target="browser">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="retensi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="origin" target="old">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="04 Edge Failure dan Fallback" id="p5_04">
+    <mxGraphModel dx="1450" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="asset" value="Browser meminta /assets/..." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F5EE;strokeColor=#529B78;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="136" y="65" width="270" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingress" value="Ingress&lt;br&gt;Passive failure detection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF3F8;strokeColor=#6C879E;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="151" y="186" width="239" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge1" value="Edge 1&lt;br&gt;Cache A" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4F6;strokeColor=#4C9BA5;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="65" y="335" width="108" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge2" value="Edge 2&lt;br&gt;Cache B" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4F6;strokeColor=#4C9BA5;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="217" y="335" width="108" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="origin" value="MinIO Object Origin (P5)&lt;br&gt;S3 bucket + persistent volume" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2DC;strokeColor=#C59C57;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="368" y="335" width="192" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="metric" value="Uji gagal node&lt;br&gt;Catat 5xx / latency / origin load" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2EDF9;strokeColor=#9982B6;fontColor=#18314D;fontSize=13;fontFamily=Arial;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="124" y="484" width="296" height="67" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="asset" target="ingress">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="normal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="ingress" target="edge1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="normal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="ingress" target="edge2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="jika semua edge gagal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="ingress" target="origin">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="failure injection" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="edge1" target="metric">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="failure injection" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="edge2" target="metric">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="origin fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#647A90;endArrow=block;endFill=1;fontSize=10;fontColor=#647A90;" edge="1" parent="1" source="origin" target="metric">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

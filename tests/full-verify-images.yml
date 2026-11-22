@@ -1,0 +1,7 @@
+services:
+  minio:
+    image: fs-rebuild-261120-7be2-p5-edge-minio:latest
+    pull_policy: never
+  asset-admin:
+    image: fs-rebuild-261120-7be2-p5-edge-asset-admin:latest
+    pull_policy: never

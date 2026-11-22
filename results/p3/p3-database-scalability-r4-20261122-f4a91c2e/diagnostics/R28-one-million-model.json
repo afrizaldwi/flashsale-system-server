@@ -1,0 +1,490 @@
+{
+  "observed": {
+    "control": {
+      "qualified": true,
+      "ordersPerSecond": 92.33333333333333,
+      "source": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+      "measuredRates": [
+        {
+          "run": "R25-C-standard-500-131-control",
+          "lanes": {
+            "single": 92.53333333333333
+          },
+          "commitsPerSecond": 92.53333333333333,
+          "p95Ms": 105
+        },
+        {
+          "run": "R25-C-standard-500-137-control",
+          "lanes": {
+            "single": 92.33333333333333
+          },
+          "commitsPerSecond": 92.33333333333333,
+          "p95Ms": 65
+        }
+      ],
+      "profile": "C-standard",
+      "tier": 500
+    },
+    "candidate": {
+      "qualified": true,
+      "ordersPerSecond": 45.983333333333334,
+      "source": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+      "measuredRates": [
+        {
+          "run": "R25-C-standard-500-131-escrow",
+          "lanes": {
+            "a": 46.3,
+            "b": 46.2
+          },
+          "commitsPerSecond": 92.5,
+          "p95Ms": 97.34999999999945
+        },
+        {
+          "run": "R25-C-standard-500-137-escrow",
+          "lanes": {
+            "a": 46.15,
+            "b": 45.983333333333334
+          },
+          "commitsPerSecond": 92.13333333333334,
+          "p95Ms": 185
+        }
+      ],
+      "profile": "C-standard",
+      "tier": 500
+    },
+    "wal": {
+      "bytesPerCommit": 1567.5334053664685,
+      "single": [
+        {
+          "run": "R25-C-standard-500-131-control",
+          "walBytes": 8704513,
+          "confirmedDatabaseOrders": 5553,
+          "bytesPerDatabaseOrder": 1567.5334053664685,
+          "sampleStart": "2026-11-22T07:10:07.906Z",
+          "sampleEnd": "2026-11-22T07:11:29.085Z"
+        },
+        {
+          "run": "R25-C-standard-500-137-control",
+          "walBytes": 8585068,
+          "confirmedDatabaseOrders": 5560,
+          "bytesPerDatabaseOrder": 1544.0769784172662,
+          "sampleStart": "2026-11-22T07:14:55.822Z",
+          "sampleEnd": "2026-11-22T07:16:16.249Z"
+        }
+      ],
+      "distributed": [
+        {
+          "run": "R25-C-standard-500-131-escrow",
+          "walBytes": 11313366,
+          "confirmedDatabaseOrders": 5553,
+          "bytesPerDatabaseOrder": 2037.343057806591,
+          "sampleStart": "2026-11-22T07:11:43.120Z",
+          "sampleEnd": "2026-11-22T07:13:03.923Z"
+        },
+        {
+          "run": "R25-C-standard-500-137-escrow",
+          "walBytes": 11100077,
+          "confirmedDatabaseOrders": 5530,
+          "bytesPerDatabaseOrder": 2007.2471971066907,
+          "sampleStart": "2026-11-22T07:13:18.754Z",
+          "sampleEnd": "2026-11-22T07:14:39.806Z"
+        }
+      ],
+      "method": "First-to-last pg_stat_wal counters divided by audited orders per run. The sampled intervals are approximate. The estimate includes each scenario’s background WAL and excludes unrelated services."
+    },
+    "registry": {
+      "qualified": false,
+      "source": "Registry shared with route resolution and key binding. No independent saturation unit rate."
+    }
+  },
+  "sourceAssumptions": "results/scale-optimization/capacity.json",
+  "cases": [
+    {
+      "assumptions": {
+        "visitors": 1000000,
+        "hotSkuShare": 0.25,
+        "shardSkew": 1.2,
+        "staleSeconds": 2,
+        "uncertainReceiptShare": 0.01,
+        "statusLookups": 2,
+        "replicaCopies": 3,
+        "name": "million visitors in one hour",
+        "duration": 3600,
+        "peakFraction": 0.1,
+        "session": 120,
+        "rps": 0.5,
+        "read": 0.9,
+        "conversion": 0.05,
+        "lines": 2,
+        "retry": 0.1,
+        "hit": 0.97,
+        "arrivalPlateauFraction": 0.2,
+        "activeMode": "event"
+      },
+      "arrival": {
+        "shape": "peak plateau with uniform background",
+        "peakActive": 100000,
+        "activeFraction": 0.1,
+        "peakSpan": 720,
+        "peakArrival": 833.3333333333334,
+        "entryRateAverage": 277.77777777777777,
+        "backgroundArrival": 138.88888888888889,
+        "sessionsStartedPerSecond": 833.3333333333334,
+        "sessionStarts": 1000000
+      },
+      "demandPerSecond": {
+        "browse": 45000,
+        "originCatalog": 1350.0000000000011,
+        "newCheckout": 4999.999999999999,
+        "wireCheckout": 5499.999999999999,
+        "confirmed": 41.66666666666668,
+        "receiptStatus": 99.99999999999999,
+        "sessionLogins": 833.3333333333334,
+        "apiRps": 51433.333333333336,
+        "peakDatabaseCandidates": 5499.999999999999,
+        "candidateRegistryBindingsUpperBound": 4999.999999999999,
+        "hotSkuCheckout": 1249.9999999999998,
+        "confirmationProbabilityPerAttempt": 0.008333333333333337
+      },
+      "eventTotals": {
+        "logicalAttempts": 5999999.999999998,
+        "logicalOrders": 50000,
+        "payloadBytes": 12313599999.999996,
+        "replicatedPayloadBytes": 36940799999.999985,
+        "sevenEventRetainedPayloadBytes": 258585599999.99988,
+        "backupPayloadBytesFloor": 86195199999.99997,
+        "primaryCommitWalBytes": 78376670.26832342
+      },
+      "networkPeak": {
+        "apiResponseBytesPerSecond": 210670933.33333334,
+        "primaryCommitWalPerSecond": 65313.89189026954,
+        "replicaWalBytesPerSecond": 130627.78378053907
+      },
+      "budget": {
+        "targetUtilization": 0.65,
+        "retainedAfterFailure": 0.8,
+        "shardSkew": 1.2,
+        "referenceControlLanes": {
+          "testedRate": 92.33333333333333,
+          "rateProvenance": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+          "budgetPerLane": 40.01111111111111,
+          "lowerBound": 138
+        },
+        "candidateLanes": {
+          "testedRate": 45.983333333333334,
+          "rateProvenance": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+          "budgetPerLane": 19.926111111111112,
+          "lowerBound": 277
+        },
+        "registryLanes": null,
+        "assumedRateSensitivity": [
+          {
+            "assumedOrdersPerSecond": 50,
+            "lanes": 254
+          },
+          {
+            "assumedOrdersPerSecond": 100,
+            "lanes": 127
+          },
+          {
+            "assumedOrdersPerSecond": 150,
+            "lanes": 85
+          },
+          {
+            "assumedOrdersPerSecond": 250,
+            "lanes": 51
+          }
+        ]
+      }
+    },
+    {
+      "assumptions": {
+        "visitors": 1000000,
+        "hotSkuShare": 0.25,
+        "shardSkew": 1.2,
+        "staleSeconds": 2,
+        "uncertainReceiptShare": 0.01,
+        "statusLookups": 2,
+        "replicaCopies": 3,
+        "name": "million simultaneously active",
+        "duration": 1200,
+        "peakFraction": 0.1,
+        "session": 120,
+        "rps": 0.5,
+        "read": 0.9,
+        "conversion": 0.05,
+        "lines": 2,
+        "retry": 0.1,
+        "hit": 0.97,
+        "activeMode": "fixed"
+      },
+      "arrival": {
+        "shape": "constant active plateau",
+        "peakActive": 1000000,
+        "activeFraction": 1,
+        "sessionsStartedPerSecond": 8333.333333333334,
+        "sessionStarts": 10000000
+      },
+      "demandPerSecond": {
+        "browse": 450000,
+        "originCatalog": 13500.000000000013,
+        "newCheckout": 49999.999999999985,
+        "wireCheckout": 54999.999999999985,
+        "confirmed": 416.6666666666667,
+        "receiptStatus": 999.9999999999998,
+        "sessionLogins": 8333.333333333334,
+        "apiRps": 514333.3333333333,
+        "peakDatabaseCandidates": 54999.999999999985,
+        "candidateRegistryBindingsUpperBound": 49999.999999999985,
+        "hotSkuCheckout": 12499.999999999996,
+        "confirmationProbabilityPerAttempt": 0.008333333333333337
+      },
+      "eventTotals": {
+        "logicalAttempts": 59999999.999999985,
+        "logicalOrders": 500000,
+        "payloadBytes": 123135999999.99997,
+        "replicatedPayloadBytes": 369407999999.9999,
+        "sevenEventRetainedPayloadBytes": 2585855999999.999,
+        "backupPayloadBytesFloor": 861951999999.9998,
+        "primaryCommitWalBytes": 783766702.6832342
+      },
+      "networkPeak": {
+        "apiResponseBytesPerSecond": 2106709333.3333333,
+        "primaryCommitWalPerSecond": 653138.9189026953,
+        "replicaWalBytesPerSecond": 1306277.8378053906
+      },
+      "budget": {
+        "targetUtilization": 0.65,
+        "retainedAfterFailure": 0.8,
+        "shardSkew": 1.2,
+        "referenceControlLanes": {
+          "testedRate": 92.33333333333333,
+          "rateProvenance": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+          "budgetPerLane": 40.01111111111111,
+          "lowerBound": 1375
+        },
+        "candidateLanes": {
+          "testedRate": 45.983333333333334,
+          "rateProvenance": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+          "budgetPerLane": 19.926111111111112,
+          "lowerBound": 2761
+        },
+        "registryLanes": null,
+        "assumedRateSensitivity": [
+          {
+            "assumedOrdersPerSecond": 50,
+            "lanes": 2539
+          },
+          {
+            "assumedOrdersPerSecond": 100,
+            "lanes": 1270
+          },
+          {
+            "assumedOrdersPerSecond": 150,
+            "lanes": 847
+          },
+          {
+            "assumedOrdersPerSecond": 250,
+            "lanes": 508
+          }
+        ]
+      }
+    },
+    {
+      "assumptions": {
+        "visitors": 1000000,
+        "hotSkuShare": 0.6,
+        "shardSkew": 1.6,
+        "staleSeconds": 2,
+        "uncertainReceiptShare": 0.03,
+        "statusLookups": 2,
+        "replicaCopies": 3,
+        "name": "flash-sale opening burst",
+        "duration": 1800,
+        "peakFraction": 0.2,
+        "session": 90,
+        "rps": 0.35,
+        "read": 0.4,
+        "conversion": 0.12,
+        "lines": 2,
+        "retry": 0.08,
+        "hit": 0.97,
+        "arrivalPlateauFraction": 0.15,
+        "activeMode": "event"
+      },
+      "arrival": {
+        "shape": "peak plateau with uniform background",
+        "peakActive": 200000,
+        "activeFraction": 0.2,
+        "peakSpan": 270,
+        "peakArrival": 2222.222222222222,
+        "entryRateAverage": 555.5555555555555,
+        "backgroundArrival": 261.437908496732,
+        "sessionsStartedPerSecond": 2222.222222222222,
+        "sessionStarts": 1000000
+      },
+      "demandPerSecond": {
+        "browse": 28000,
+        "originCatalog": 840.0000000000008,
+        "newCheckout": 42000,
+        "wireCheckout": 45360,
+        "confirmed": 266.6666666666667,
+        "receiptStatus": 2520,
+        "sessionLogins": 2222.222222222222,
+        "apiRps": 78102.22222222222,
+        "peakDatabaseCandidates": 45360,
+        "candidateRegistryBindingsUpperBound": 42000,
+        "hotSkuCheckout": 25200,
+        "confirmationProbabilityPerAttempt": 0.006349206349206349
+      },
+      "eventTotals": {
+        "logicalAttempts": 18900000,
+        "logicalOrders": 120000,
+        "payloadBytes": 38768640000,
+        "replicatedPayloadBytes": 116305920000,
+        "sevenEventRetainedPayloadBytes": 814141440000,
+        "backupPayloadBytesFloor": 271380480000,
+        "primaryCommitWalBytes": 188104008.6439762
+      },
+      "networkPeak": {
+        "apiResponseBytesPerSecond": 319906702.2222222,
+        "primaryCommitWalPerSecond": 418008.90809772495,
+        "replicaWalBytesPerSecond": 836017.8161954499
+      },
+      "budget": {
+        "targetUtilization": 0.65,
+        "retainedAfterFailure": 0.8,
+        "shardSkew": 1.6,
+        "referenceControlLanes": {
+          "testedRate": 92.33333333333333,
+          "rateProvenance": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+          "budgetPerLane": 30.008333333333333,
+          "lowerBound": 1512
+        },
+        "candidateLanes": {
+          "testedRate": 45.983333333333334,
+          "rateProvenance": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+          "budgetPerLane": 14.944583333333334,
+          "lowerBound": 3036
+        },
+        "registryLanes": null,
+        "assumedRateSensitivity": [
+          {
+            "assumedOrdersPerSecond": 50,
+            "lanes": 2792
+          },
+          {
+            "assumedOrdersPerSecond": 100,
+            "lanes": 1396
+          },
+          {
+            "assumedOrdersPerSecond": 150,
+            "lanes": 931
+          },
+          {
+            "assumedOrdersPerSecond": 250,
+            "lanes": 559
+          }
+        ]
+      }
+    },
+    {
+      "assumptions": {
+        "visitors": 1000000,
+        "hotSkuShare": 0.75,
+        "shardSkew": 1.8,
+        "staleSeconds": 1,
+        "uncertainReceiptShare": 0.08,
+        "statusLookups": 2,
+        "replicaCopies": 3,
+        "name": "checkout-heavy stress",
+        "duration": 1800,
+        "peakFraction": 0.4,
+        "session": 180,
+        "rps": 1,
+        "read": 0.1,
+        "conversion": 0.15,
+        "lines": 4,
+        "retry": 0.25,
+        "hit": 0.9,
+        "arrivalPlateauFraction": 0.15,
+        "activeMode": "event"
+      },
+      "arrival": {
+        "shape": "peak plateau with uniform background",
+        "peakActive": 400000,
+        "activeFraction": 0.4,
+        "peakSpan": 270,
+        "peakArrival": 2222.222222222222,
+        "entryRateAverage": 555.5555555555555,
+        "backgroundArrival": 261.437908496732,
+        "sessionsStartedPerSecond": 2222.222222222222,
+        "sessionStarts": 1000000
+      },
+      "demandPerSecond": {
+        "browse": 40000,
+        "originCatalog": 3999.999999999999,
+        "newCheckout": 360000,
+        "wireCheckout": 450000,
+        "confirmed": 333.3333333333333,
+        "receiptStatus": 57600,
+        "sessionLogins": 2222.222222222222,
+        "apiRps": 549822.2222222222,
+        "peakDatabaseCandidates": 450000,
+        "candidateRegistryBindingsUpperBound": 360000,
+        "hotSkuCheckout": 270000,
+        "confirmationProbabilityPerAttempt": 0.0009259259259259259
+      },
+      "eventTotals": {
+        "logicalAttempts": 162000000,
+        "logicalOrders": 150000,
+        "payloadBytes": 331929600000,
+        "replicatedPayloadBytes": 995788800000,
+        "sevenEventRetainedPayloadBytes": 6970521600000,
+        "backupPayloadBytesFloor": 2323507200000,
+        "primaryCommitWalBytes": 235130010.80497026
+      },
+      "networkPeak": {
+        "apiResponseBytesPerSecond": 2252071822.2222223,
+        "primaryCommitWalPerSecond": 522511.1351221561,
+        "replicaWalBytesPerSecond": 1045022.2702443122
+      },
+      "budget": {
+        "targetUtilization": 0.65,
+        "retainedAfterFailure": 0.8,
+        "shardSkew": 1.8,
+        "referenceControlLanes": {
+          "testedRate": 92.33333333333333,
+          "rateProvenance": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+          "budgetPerLane": 26.674074074074074,
+          "lowerBound": 16871
+        },
+        "candidateLanes": {
+          "testedRate": 45.983333333333334,
+          "rateProvenance": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+          "budgetPerLane": 13.284074074074075,
+          "lowerBound": 33876
+        },
+        "registryLanes": null,
+        "assumedRateSensitivity": [
+          {
+            "assumedOrdersPerSecond": 50,
+            "lanes": 31154
+          },
+          {
+            "assumedOrdersPerSecond": 100,
+            "lanes": 15577
+          },
+          {
+            "assumedOrdersPerSecond": 150,
+            "lanes": 10385
+          },
+          {
+            "assumedOrdersPerSecond": 250,
+            "lanes": 6231
+          }
+        ]
+      }
+    }
+  ]
+}

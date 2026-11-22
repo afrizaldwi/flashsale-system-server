@@ -1,0 +1,37 @@
+x-extra-replica: &extra-replica
+  image: postgres:16-alpine
+  entrypoint: ["/bin/sh", "/replica.sh"]
+  networks: [db]
+  profiles: [extra-readers]
+  mem_limit: 512m
+  depends_on:
+    db-primary:
+      condition: service_healthy
+  healthcheck:
+    test: [CMD-SHELL, "psql -XAt -U postgres -d flashsale_db -c 'SELECT pg_is_in_recovery()' | grep -qx t"]
+    interval: 3s
+    timeout: 2s
+    retries: 40
+x-env: &extra-env
+  POSTGRES_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+  REPLICA_SOURCE: ${FLASH_WRITER:-db-primary}
+services:
+  db-r2:
+    <<: *extra-replica
+    environment:
+      <<: *extra-env
+      REPLICA_ID: r2
+    volumes:
+      - r2-data:/var/lib/postgresql/data
+      - ./database/replica.sh:/replica.sh:ro
+  db-r3:
+    <<: *extra-replica
+    environment:
+      <<: *extra-env
+      REPLICA_ID: r3
+    volumes:
+      - r3-data:/var/lib/postgresql/data
+      - ./database/replica.sh:/replica.sh:ro
+volumes:
+  r2-data:
+  r3-data:

@@ -1,0 +1,50 @@
+﻿{
+    "containers":  {
+                       "intake":  18,
+                       "final":  18,
+                       "changed":  [
+
+                                   ],
+                       "new":  [
+
+                               ]
+                   },
+    "volumes":  {
+                    "intake":  27,
+                    "final":  27,
+                    "changed":  [
+
+                                ],
+                    "new":  [
+
+                            ]
+                },
+    "networks":  {
+                     "intake":  17,
+                     "final":  17,
+                     "changed":  [
+
+                                 ],
+                     "new":  [
+
+                             ]
+                 },
+    "protectedFiles":  {
+                           "intake":  3287,
+                           "changed":  [
+
+                                       ],
+                           "docx":  34
+                       },
+    "minioObjectData":  {
+                            "intake":  [
+                                           "18",
+                                           "b5055c8781bddf8308b57cc5efd5ce152381b78b0ec9207ba351b8d1c1156aa8  -"
+                                       ],
+                            "final":  [
+                                          "18",
+                                          "b5055c8781bddf8308b57cc5efd5ce152381b78b0ec9207ba351b8d1c1156aa8  -"
+                                      ],
+                            "match":  true
+                        }
+}

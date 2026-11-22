@@ -1,0 +1,18 @@
+services:
+  db-primary:
+    volumes:
+      - ./database/scale-queue.sql:/docker-entrypoint-initdb.d/25-scale-queue.sql:ro
+  backend:
+    environment:
+      CHECKOUT_OPTIMIZED: 'yes'
+      CHECKOUT_PROFILE: 'yes'
+      SCALE_QUEUE: ${SCALE_QUEUE:-no}
+      SCALE_WORKERS: ${SCALE_WORKERS:-on}
+      SCALE_CATALOG_CACHE: ${SCALE_CATALOG_CACHE:-no}
+      SCALE_TOKEN_SECRET: ${SCALE_TOKEN_SECRET:?fixture secret required}
+      SCALE_GLOBAL_WORKERS: ${SCALE_GLOBAL_WORKERS:-4}
+      SCALE_LOCAL_WORKERS: ${SCALE_LOCAL_WORKERS:-2}
+      SCALE_RATE: ${SCALE_RATE:-250}
+      SCALE_BACKLOG: ${SCALE_BACKLOG:-64}
+      SCALE_WAITING: ${SCALE_WAITING:-256}
+

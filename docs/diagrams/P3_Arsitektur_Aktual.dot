@@ -1,0 +1,29 @@
+digraph P3 {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.45", ranksep="0.55", fontname="Arial", label="Arsitektur P3 aktual — jalur data dan control plane", labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, margin="0.16,0.10", color="#64748b", fillcolor="#eff6ff"];
+  edge [fontname="Arial", fontsize=9, color="#475569", arrowsize=0.8];
+  client [label="Browser / k6\nGET katalog · POST checkout", fillcolor="#dbeafe"];
+  ingress [label="Nginx ingress\nRound Robin · data plane", fillcolor="#dbeafe"];
+  backends [label="Express backend pool\n2–6 instance · stateless", fillcolor="#dbeafe"];
+  primary [label="PostgreSQL Primary\nSatu writer · checkout/order/stock", fillcolor="#ffedd5", color="#c2410c"];
+  reader [label="Read router di Express\nHealth + WAL lag eligibility", fillcolor="#e0f2fe"];
+  r1 [label="R1 · standby permanen\nRead replica / failover candidate", fillcolor="#dcfce7", color="#15803d"];
+  r2 [label="R2 · reader opsional", fillcolor="#dcfce7", color="#15803d"];
+  r3 [label="R3 · reader opsional", fillcolor="#dcfce7", color="#15803d"];
+  controller [label="Scaling controller\nControl plane terpisah\nMonitor CPU + host headroom + DB guard\nUbah jumlah backend/reader", fillcolor="#f3e8ff", color="#7e22ce"];
+  client -> ingress [label="HTTP"];
+  ingress -> backends [label="/api/ · Round Robin"];
+  backends -> primary [label="POST checkout · write"];
+  backends -> reader [label="GET catalog"];
+  reader -> r1;
+  reader -> r2 [style=dashed, label="jika aktif"];
+  reader -> r3 [style=dashed, label="jika aktif"];
+  primary -> r1 [style=dashed, color="#c2410c", label="WAL asynchronous"];
+  primary -> r2 [style=dashed, color="#c2410c"];
+  primary -> r3 [style=dashed, color="#c2410c"];
+  controller -> backends [style=dashed, color="#7e22ce", label="scale 2–6"];
+  controller -> r2 [style=dashed, color="#7e22ce", label="reader lifecycle"];
+  controller -> r3 [style=dashed, color="#7e22ce"];
+  {rank=same; primary; reader}
+  {rank=same; r1; r2; r3}
+}

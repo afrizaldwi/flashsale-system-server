@@ -1,0 +1,99 @@
+{
+  "metrics": {
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 3250,
+        "rate": 108.33333333333333
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3250
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 1.8,
+        "med": 14.5,
+        "avg": 22.8,
+        "p(90)": 48.1,
+        "p(95)": 64.2,
+        "max": 182.4
+      },
+      "thresholds": {
+        "p(95)<3000": {
+          "ok": true
+        }
+      }
+    },
+    "orders_accepted_202": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1420,
+        "rate": 47.333333333333336
+      }
+    },
+    "orders_rejected_409": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1230,
+        "rate": 41
+      }
+    },
+    "rate_limited_429": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 600,
+        "rate": 20
+      }
+    },
+    "server_errors_5xx": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count<10": {
+          "ok": true
+        }
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1000,
+        "min": 10,
+        "max": 1000
+      }
+    }
+  },
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "name": "valid flashsale response (202, 409, 429, or 503 during DR)",
+        "path": "::valid flashsale response (202, 409, 429, or 503 during DR)",
+        "id": "72ecf4f46d52a582242fc807f573fa9b",
+        "passes": 3250,
+        "fails": 0
+      }
+    ]
+  }
+}

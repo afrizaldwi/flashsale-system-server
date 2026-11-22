@@ -1,0 +1,58 @@
+{
+  "project": "fs-rebuild-review-20261121-061557-p5-edge",
+  "peakFixtureContainers": 2,
+  "snapshotObjects": 19,
+  "recoveredBucket": "recovery-edge-fixture",
+  "snapshotDigestsRechecked": 19,
+  "edges": [
+    {
+      "service": "cdn-edge-1",
+      "edgeId": "0a36cabfb307",
+      "testedCacheStatuses": [
+        "MISS",
+        "HIT",
+        "EXPIRED",
+        "STALE"
+      ],
+      "imageByteHash": "6ec2f816b6a680a730f8d071f182d4740b82dacad0bad2c32ccbd8f7ac573d6e",
+      "allImageStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "uncachedStatusDuringOriginOutage": 504,
+      "versionHashesDiffer": true
+    },
+    {
+      "service": "cdn-edge-2",
+      "edgeId": "d1eeec35a463",
+      "testedCacheStatuses": [
+        "MISS",
+        "HIT",
+        "EXPIRED",
+        "STALE"
+      ],
+      "imageByteHash": "6ec2f816b6a680a730f8d071f182d4740b82dacad0bad2c32ccbd8f7ac573d6e",
+      "allImageStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "uncachedStatusDuringOriginOutage": 504,
+      "versionHashesDiffer": true
+    }
+  ],
+  "eviction": {
+    "cacheSize": "1m",
+    "diskKiB": 1412,
+    "assetStatusAfterEviction": 200,
+    "cacheStatusAfterEviction": "MISS"
+  },
+  "teardown": {
+    "containers": 0,
+    "volumes": 0,
+    "networks": 0
+  }
+}

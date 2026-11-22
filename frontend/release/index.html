@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEDUH · Flash Sale Kurasi Rumah &amp; Gaya Hidup</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/branding/logo-v1.svg" />
+  <link rel="stylesheet" href="/assets/bundle/styles.70ffe47e5626342d.css" />
+  <link rel="stylesheet" href="/assets/bundle/storefront-views.5890cae896bfb626.css" />
+  <link rel="stylesheet" href="/assets/bundle/storefront-print.abb7db3108d8c857.css" media="print" />
+</head>
+<body>
+  <a href="#main-workspace" class="skip-link">Lewati ke katalog utama</a>
+
+  <div id="splash-overlay" class="splash-overlay" role="dialog" aria-modal="true" aria-labelledby="splash-title">
+    <div class="splash-inner">
+      <div class="splash-logo-ring" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 0L26 0C31.523 0 36 4.477 36 10V26C36 31.523 31.523 36 26 36H10C4.477 36 0 31.523 0 26V10C0 4.477 4.477 0 10 0Z" fill="url(#teduh_splash_grad)" />
+          <path transform="translate(9 7)" d="M15.429 0C5.143 0 0 8.8 0 19.067C0 20.533 1.286 22 2.571 22C10.286 22 18 14.667 18 2.933C18 1.467 16.714 0 15.429 0Z" fill="#B5CA8D" />
+          <path transform="translate(9 7)" d="M2.571 19.067L12.857 5.867M15.429 0C5.143 0 0 8.8 0 19.067C0 20.533 1.286 22 2.571 22C10.286 22 18 14.667 18 2.933C18 1.467 16.714 0 15.429 0Z" fill="none" stroke="#FFFFFF" stroke-width="1.5" />
+          <defs>
+            <linearGradient id="teduh_splash_grad" x1="18" y1="0" x2="18" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#426B69" />
+              <stop offset="1" stop-color="#8BB174" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="splash-pill">KURASI FLASH SALE TERBATAS</span>
+      <p id="splash-title" class="splash-title">TEDUH</p>
+      <p class="splash-subtitle">Kurasi pilihan rumah, elektronik, dan gaya hidup lebih tenang.</p>
+      <div class="splash-progress-track" aria-hidden="true">
+        <div class="splash-progress-bar"></div>
+      </div>
+      <button id="btn-skip-splash" type="button" class="btn-splash-skip">Lewati</button>
+    </div>
+  </div>
+
+  <header class="top-header">
+    <div class="shell header-bar">
+      <div class="brand-group">
+        <a href="#main-workspace" class="brand-link" data-nav-view="home" aria-label="TEDUH Beranda Flash Sale">
+          <svg class="brand-logo" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M10 0L26 0C31.523 0 36 4.477 36 10V26C36 31.523 31.523 36 26 36H10C4.477 36 0 31.523 0 26V10C0 4.477 4.477 0 10 0Z" fill="url(#teduh_grad)" />
+            <path transform="translate(9 7)" d="M15.429 0C5.143 0 0 8.8 0 19.067C0 20.533 1.286 22 2.571 22C10.286 22 18 14.667 18 2.933C18 1.467 16.714 0 15.429 0Z" fill="#B5CA8D" />
+            <path transform="translate(9 7)" d="M2.571 19.067L12.857 5.867M15.429 0C5.143 0 0 8.8 0 19.067C0 20.533 1.286 22 2.571 22C10.286 22 18 14.667 18 2.933C18 1.467 16.714 0 15.429 0Z" fill="none" stroke="#FFFFFF" stroke-width="1.5" />
+            <defs>
+              <linearGradient id="teduh_grad" x1="18" y1="0" x2="18" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#426B69" />
+                <stop offset="1" stop-color="#8BB174" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-wordmark">TEDUH</span>
+        </a>
+        <span class="brand-tag">FLASH SALE</span>
+      </div>
+
+      <div class="search-box">
+        <label for="catalog-search" class="sr-only">Cari produk kurasi flash sale</label>
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+        </svg>
+        <input
+          id="catalog-search"
+          type="search"
+          placeholder="Cari panci keramik, lampu taman, headset..."
+          autocomplete="off"
+        />
+      </div>
+
+      <nav class="header-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-link nav-btn" data-nav-view="search">Kategori</button>
+        <button type="button" class="nav-link nav-btn" data-nav-view="upcoming">18:00 Segera</button>
+        <button type="button" class="nav-link nav-btn" data-nav-view="vouchers">Voucher</button>
+        <button type="button" class="nav-link nav-btn" data-nav-view="tracking">Lacak &amp; Ulasan</button>
+        <a href="#orders-history-section" class="nav-link" data-nav-view="orders">
+          Pesanan <span id="nav-orders-count" class="nav-count">0</span>
+        </a>
+        <button type="button" class="nav-link nav-btn" data-nav-view="account">Akun &amp; Pengaturan</button>
+
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          class="btn-chip-nav"
+          aria-pressed="false"
+          title="Ganti tema Light Botanical atau Dark Conservatory"
+        >
+          <span id="theme-toggle-label">Mode Malam</span>
+        </button>
+
+        <div class="account-menu-anchor">
+          <button
+            id="btn-account-toggle"
+            type="button"
+            class="user-pill"
+            aria-expanded="false"
+            aria-controls="account-popover"
+          >
+            <span id="user-avatar-initials" class="user-avatar" aria-hidden="true">NL</span>
+            <span id="user-display-name">nadia-01</span>
+          </button>
+
+          <div id="account-popover" class="account-popover hidden" role="region" aria-label="Menu Cepat Akun">
+            <div id="account-popover-body"></div>
+          </div>
+        </div>
+
+        <a href="#cart-sidebar" class="btn-cart-primary" id="header-cart-btn">
+          <span>Keranjang (<span id="header-cart-count">0</span>)</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="buyer-config-bar" class="buyer-strip" aria-label="Sesi Akun Pembeli dan Status Klaster">
+    <div class="shell buyer-strip-inner">
+      <div class="buyer-form-group">
+        <label for="user-id-input" class="buyer-label">Akun demo</label>
+        <div class="buyer-controls">
+          <select id="user-id-input" class="form-input"><option>Memuat akun demo</option></select>
+          <button id="btn-refresh-products" type="button" class="btn btn-soft">Muat Ulang Kurasi</button>
+          <button id="retry-pending-checkout" type="button" class="btn btn-soft hidden">Coba Lagi Pesanan</button>
+        </div>
+      </div>
+
+      <div class="telemetry-group" aria-live="polite">
+        <span id="api-status-pill" class="telemetry-pill">Memeriksa klaster...</span>
+        <span class="telemetry-clock">
+          Jam Server: <strong id="server-clock">--:--:--</strong>
+          (<span id="clock-offset">-- ms</span>)
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-workspace" class="shell workspace-grid">
+    <div class="workspace-main">
+      <div id="offline-status-banner" class="offline-banner hidden" role="status">
+        <div>
+          <strong>Koneksi Terputus (Mode Offline)</strong>
+          <p class="offline-banner-sub">Keranjang, alamat, pengingat, dan riwayat pesanan tersimpan lokal di perangkat Anda.</p>
+        </div>
+        <button type="button" id="btn-offline-reconnect" class="btn btn-soft">Coba Hubungkan Ulang</button>
+      </div>
+
+      <div id="view-home" class="spa-view">
+        <section class="hero-card" aria-labelledby="hero-heading">
+          <div class="hero-copy">
+            <p class="hero-kicker">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="hero-session-status">SEDANG BERLANGSUNG · BATAS KUOTA FLASH SALE</span>
+            </p>
+            <h1 id="hero-heading" class="hero-title">Rumah Tenang, Gaya Hidup Nyaman</h1>
+
+            <div class="session-tabs" role="tablist" aria-label="Sesi Waktu Flash Sale">
+              <button type="button" role="tab" aria-selected="true" class="session-tab active" data-session-filter="all">
+                Berlangsung (<span id="count-session-active">0</span>)
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="session-tab" data-session-filter="upcoming">
+                18:00 · Segera (<span id="count-session-upcoming">0</span>)
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="session-tab" data-session-filter="low">
+                Stok Menipis (<span id="count-session-low">0</span>)
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="session-tab" data-session-filter="soldout">
+                Habis (<span id="count-session-soldout">0</span>)
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="session-tab" data-session-filter="ended">
+                Sesi Berakhir
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-timer-box" aria-label="Hitung Mundur Sesi Flash Sale">
+            <p class="timer-heading">
+              <span class="live-dot" aria-hidden="true"></span>
+              SESI FLASH SALE BERAKHIR
+            </p>
+            <div class="timer-digits" aria-live="off">
+              <span id="cd-hours" class="digit-box">01</span>
+              <span class="digit-sep">:</span>
+              <span id="cd-minutes" class="digit-box">59</span>
+              <span class="digit-sep">:</span>
+              <span id="cd-seconds" class="digit-box accent">59</span>
+            </div>
+            <p class="timer-caption">Stok dikonfirmasi saat transaksi PostgreSQL selesai</p>
+          </div>
+        </section>
+
+        <div id="session-ended-banner" class="alert-banner hidden" role="status">
+          <strong>Sesi Flash Sale Telah Berakhir (00:00:00):</strong> Harga produk kembali ke harga normal dan tombol beli dinonaktifkan. Lihat jadwal sesi berikutnya pukul 18:00 WIB.
+        </div>
+
+        <div id="stock-reminder-banner" class="alert-banner success hidden" role="status"></div>
+
+        <section class="voucher-strip" aria-label="Voucher Promo Flash Sale">
+          <div class="voucher-strip-info">
+            <span class="voucher-tag">KILAT10</span>
+            <span class="voucher-text">
+              Ekstra diskon Rp20.000 min. belanja Rp150.000 · Berlaku sesi aktif hari ini
+            </span>
+          </div>
+          <div class="voucher-strip-actions">
+            <button id="btn-claim-kilat10" type="button" class="btn-voucher-toggle active" aria-pressed="true">
+              ✓ Terpasang
+            </button>
+            <button id="btn-open-vouchers" type="button" class="btn btn-soft">
+              Pusat Voucher
+            </button>
+          </div>
+        </section>
+
+        <section id="catalog-section" class="filter-toolbar" aria-label="Filter dan Urutan Katalog">
+          <div class="category-pills" role="group" aria-label="Kategori Produk">
+            <button type="button" class="cat-pill active" data-category="ALL" aria-pressed="true">
+              ✓ Semua (<span id="cat-count-all">0</span>)
+            </button>
+            <button type="button" class="cat-pill" data-category="RUMAH" aria-pressed="false">
+              Rumah &amp; Dapur (<span id="cat-count-rumah">0</span>)
+            </button>
+            <button type="button" class="cat-pill" data-category="ELEKTRONIK" aria-pressed="false">
+              Elektronik (<span id="cat-count-elektronik">0</span>)
+            </button>
+            <button type="button" class="cat-pill" data-category="TEKSTIL" aria-pressed="false">
+              Kenyamanan (<span id="cat-count-tekstil">0</span>)
+            </button>
+            <button type="button" id="btn-all-categories" class="cat-pill">
+              9 Kategori
+            </button>
+          </div>
+
+          <div class="filter-actions">
+            <label class="switch-control" for="toggle-available-only">
+              <input id="toggle-available-only" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-label">Tersedia saja</span>
+            </label>
+
+            <div class="sort-wrapper">
+              <label for="sort-select" class="sr-only">Urutkan produk</label>
+              <select id="sort-select" class="sort-select">
+                <option value="featured">Urut: Kurasi Utama</option>
+                <option value="discount-desc">Urut: Diskon Terbesar</option>
+                <option value="price-asc">Urut: Harga Terendah</option>
+                <option value="price-desc">Urut: Harga Tertinggi</option>
+                <option value="reserved-desc">Urut: Terbanyak Dipesan</option>
+                <option value="stock-asc">Urut: Stok Menipis</option>
+              </select>
+            </div>
+
+            <button id="btn-open-filter" type="button" class="btn btn-soft">
+              Filter &amp; Urut
+            </button>
+          </div>
+        </section>
+
+        <div id="active-filter-summary" class="filter-summary-bar hidden" aria-live="polite"></div>
+        <div id="catalog-feedback" class="alert-banner hidden" role="status" aria-live="polite"></div>
+
+        <section aria-labelledby="catalog-sr-heading">
+          <h2 id="catalog-sr-heading" class="sr-only">Daftar Produk Flash Sale</h2>
+          <div id="product-grid" class="product-grid">
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="sk-media"></div>
+              <div class="sk-line sk-w80"></div>
+              <div class="sk-line sk-w50"></div>
+              <div class="sk-line sk-w40"></div>
+              <div class="sk-btn"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="sk-media"></div>
+              <div class="sk-line sk-w80"></div>
+              <div class="sk-line sk-w50"></div>
+              <div class="sk-line sk-w40"></div>
+              <div class="sk-btn"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="sk-media"></div>
+              <div class="sk-line sk-w80"></div>
+              <div class="sk-line sk-w50"></div>
+              <div class="sk-line sk-w40"></div>
+              <div class="sk-btn"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="sk-media"></div>
+              <div class="sk-line sk-w80"></div>
+              <div class="sk-line sk-w50"></div>
+              <div class="sk-line sk-w40"></div>
+              <div class="sk-btn"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="orders-history-section" class="orders-panel" aria-labelledby="orders-heading">
+          <div class="orders-panel-header">
+            <div>
+              <h2 id="orders-heading" class="section-title">
+                Riwayat Pesanan (<span id="orders-total-badge">0</span>)
+              </h2>
+              <p class="section-subtitle">
+                Pesanan tampil setelah seluruh isi keranjang berhasil disimpan.
+              </p>
+            </div>
+
+            <div class="order-filter-pills" role="group" aria-label="Filter Status Pesanan">
+              <button type="button" class="cat-pill active" data-order-filter="ALL" aria-pressed="true">
+                ✓ Semua
+              </button>
+
+              <button type="button" class="cat-pill" data-order-filter="CONFIRMED" aria-pressed="false">
+                Terkonfirmasi
+              </button>
+
+            </div>
+          </div>
+
+          <div id="order-feedback" class="alert-banner hidden" role="status" aria-live="assertive"></div>
+          <div id="orders-list" class="orders-list"></div>
+        </section>
+      </div>
+
+      <section id="view-search" class="spa-view hidden" aria-labelledby="search-view-heading"></section>
+      <section id="view-upcoming" class="spa-view hidden" aria-labelledby="upcoming-view-heading"></section>
+      <section id="view-vouchers" class="spa-view hidden" aria-labelledby="vouchers-view-heading"></section>
+      <section id="view-tracking" class="spa-view hidden" aria-labelledby="tracking-view-heading"></section>
+      <section id="view-account" class="spa-view hidden" aria-labelledby="account-view-heading"></section>
+    </div>
+
+    <aside id="cart-sidebar" class="workspace-sidebar" aria-labelledby="cart-heading">
+      <div class="cart-card">
+        <div class="cart-header">
+          <h2 id="cart-heading" class="cart-title">
+            Keranjang Aktif (<span id="cart-count-title">0</span>)
+          </h2>
+          <div class="cart-header-right">
+            <button id="btn-close-cart-drawer" type="button" class="btn-icon-close cart-drawer-close" aria-label="Tutup keranjang">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="cart-select-bar" class="cart-select-bar">
+          <label class="checkbox-label" for="cart-select-all">
+            <input id="cart-select-all" type="checkbox" checked />
+            <span id="cart-select-all-label">Pilih Semua (0 item)</span>
+          </label>
+        </div>
+
+        <div id="cart-items-list" class="cart-items-list"></div>
+
+        <div class="summary-rows">
+          <div class="summary-line">
+            <span>Subtotal Produk (<span id="summary-item-count">0</span>)</span>
+            <strong id="summary-subtotal">Rp0</strong>
+          </div>
+          <div class="summary-line total">
+            <span>Total produk</span>
+            <strong id="summary-total" class="total-amount">Rp0</strong>
+          </div>
+        </div>
+
+        <button id="btn-checkout-cart" type="button" class="btn btn-primary full-width">
+          Checkout Sekarang · <span id="btn-checkout-amount">Rp0</span>
+        </button>
+
+        <div class="trust-box">
+          <p class="trust-heading">Perlindungan Pembeli TEDUH</p>
+          <ul class="trust-list">
+            <li>✓ Alamat demo diambil dari server saat checkout</li>
+            <li>✓ Pembaruan stok dan pesanan atomik di PostgreSQL</li>
+            <li>✓ Idempotency-Key UUID v4 mencegah pesanan ganda</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="cart-drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+
+  <div
+    id="filter-drawer-backdrop"
+    class="filter-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="filter-drawer-title"
+  >
+    <div id="filter-drawer-panel" class="filter-drawer-panel">
+      <div class="modal-header">
+        <h2 id="filter-drawer-title" class="modal-title">Filter &amp; Urutkan Katalog</h2>
+        <button id="btn-close-filter" type="button" class="btn-icon-close" aria-label="Tutup panel filter">✕</button>
+      </div>
+      <div id="filter-drawer-body" class="filter-drawer-body"></div>
+    </div>
+  </div>
+
+  <div
+    id="teduh-modal-backdrop"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Detail Transaksi</h2>
+        <button id="btn-close-modal" type="button" class="btn-icon-close" aria-label="Tutup jendela">
+          ✕
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div>
+        <strong>TEDUH Botanical Flash Sale</strong> · Nginx · PostgreSQL · Pembayaran simulasi
+      </div>
+      <div class="footer-links">
+        <span>RPO &lt;= 30 detik · RTO &lt;= 3 menit</span>
+        <a href="/monitor.html" class="footer-monitor-link">Monitor Sistem</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah Mobile">
+    <button type="button" class="mob-nav-item active" data-mob-nav="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-10.5z"></path>
+      </svg>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="mob-nav-item" data-mob-nav="cat">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+      </svg>
+      <span>Kategori</span>
+    </button>
+    <button type="button" class="mob-nav-item" data-mob-nav="cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 7h12l-1 13H7L6 7z"></path>
+        <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+      </svg>
+      <span>Keranjang</span>
+    </button>
+    <button type="button" class="mob-nav-item" data-mob-nav="orders">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-3-7 3V4a1 1 0 0 1 1-1z"></path>
+      </svg>
+      <span>Pesanan</span>
+    </button>
+    <button type="button" class="mob-nav-item" data-mob-nav="account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4 20c1.5-4 14.5-4 16 0"></path>
+      </svg>
+      <span>Akun</span>
+    </button>
+  </nav>
+
+  <script src="/assets/bundle/storefront-state.fb1a3919e4e37ca9.js" defer></script>
+  <script src="/assets/bundle/storefront-ui.45e5c01914d05573.js" defer></script>
+  <script src="/assets/bundle/storefront-checkout.af5b47c4d09a785a.js" defer></script>
+  <script src="/assets/bundle/storefront-screens.fb684afa59cd5db3.js" defer></script>
+  <script src="/assets/bundle/app.f71bea641dd58756.js" defer></script>
+</body>
+</html>

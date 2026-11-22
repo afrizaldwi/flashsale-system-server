@@ -1,0 +1,29 @@
+digraph P4 {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.42", ranksep="0.55", fontname="Arial", label="Arsitektur P4 aktual — backup, promosi, dan restore", labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=10, margin="0.15,0.09", color="#64748b", fillcolor="#eff6ff"];
+  edge [fontname="Arial", fontsize=9, color="#475569", arrowsize=0.8];
+  load [label="k6 checkout\n3 VU / 12 VU sesuai skenario", fillcolor="#dbeafe"];
+  nginx [label="Nginx ingress", fillcolor="#dbeafe"];
+  api [label="Express backend pool", fillcolor="#dbeafe"];
+  primary [label="PostgreSQL Primary\nvolume aktif", fillcolor="#ffedd5", color="#c2410c"];
+  standby [label="PostgreSQL Standby R1\nstreaming asynchronous", fillcolor="#dcfce7", color="#15803d"];
+  backup [label="Backup loop\npg_dump custom-format\ninterval konfigurasi 15 detik", fillcolor="#fef3c7", color="#a16207"];
+  files [label="Host backup directory\n.dump + .sha256 + .meta.json\nchecksum + pg_restore --list", fillcolor="#dcfce7", color="#15803d"];
+  ledger [label="ACK ledger independen pada host fixture\nHTTP 201 + idempotency key + snapshot\naddress hanya digest", fillcolor="#f3e8ff", color="#7e22ce"];
+  t01 [label="DR-T01\nFence primary lama → promote standby\nreconnect backend → rebuild standby", fillcolor="#e0f2fe"];
+  t02 [label="DR-T02\nForce-delete primary saat k6 aktif\nrestore dump ke volume baru\nreconnect → rebuild standby", fillcolor="#fee2e2", color="#b91c1c"];
+  limits [label="Belum ada WAL archiving / PITR\nBackup tetap satu host\nRestore T02 dapat kehilangan ACK\nRTO/RPO waktu ≠ zero acknowledged-order loss", fillcolor="#fef2f2", color="#b91c1c"];
+  load -> nginx -> api -> primary;
+  primary -> standby [style=dashed, label="WAL async"];
+  primary -> backup [label="dump"];
+  backup -> files [label="publish atomik"];
+  load -> ledger [style=dashed, label="catat ACK"];
+  t01 -> standby [style=dashed, label="promosi setelah fencing"];
+  t02 -> files [style=dashed, label="pilih backup terverifikasi"];
+  t02 -> primary [style=dashed, label="pulihkan volume baru", color="#b91c1c"];
+  files -> limits [style=dotted];
+  ledger -> limits [style=dotted];
+  {rank=same; primary; standby}
+  {rank=same; backup; ledger}
+  {rank=same; t01; t02}
+}

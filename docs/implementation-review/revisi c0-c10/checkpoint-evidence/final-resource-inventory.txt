@@ -1,0 +1,20 @@
+container: 18 intake entries preserved, zero run fixtures
+volume: 27 intake entries preserved, zero run fixtures
+network: 17 intake entries preserved, zero run fixtures
+8 protected container identities and named/anonymous volume attachments matched
+Removed verified unused tag fs-rebuild-c5bea330-acceptance-full-backend:latest
+Removed verified unused tag fs-cycle-d5bea330-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-limit-final-c1-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-sync-dr-t01-backend:latest
+Removed verified unused tag fs-cycle-c5bea330-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-final-dr-t02-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-container-reader-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-cpu-demo-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-reseed-dr-t03-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-final-dr-t03-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-reseed-dr-t02-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-p5-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-dr-t01-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-dr-t02-backend:latest
+Removed verified unused tag fs-rebuild-c5bea330-dr-t03-backend:latest
+Shared base images and shared builder cache retained. No global prune.

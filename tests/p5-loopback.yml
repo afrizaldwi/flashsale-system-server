@@ -1,0 +1,9 @@
+services:
+  backend:
+    image: ${FLASH_EDGE_CONTROL_IMAGE:-flashsale-cdn-control-local}
+    depends_on: !reset []
+    ports: ["127.0.0.1:${FLASH_EDGE_TEST_PORT:?Set the isolated edge test port}:3000"]
+  cdn-edge-1:
+    ports: ["127.0.0.1:${FLASH_EDGE_TEST_PORT:?Set the isolated edge test port}:80"]
+  cdn-edge-2:
+    ports: ["127.0.0.1:${FLASH_EDGE_TEST_PORT:?Set the isolated edge test port}:80"]

@@ -1,0 +1,67 @@
+x-inventory-writer: &inventory-writer
+  image: postgres:16-alpine
+  command: [postgres, -c, max_connections=100, -c, max_prepared_transactions=24, -c, idle_in_transaction_session_timeout=12000]
+  networks: [db]
+  mem_limit: 512m
+  stop_grace_period: 20s
+  environment: &inventory-environment
+    POSTGRES_USER: postgres
+    POSTGRES_DB: flashsale_db
+    POSTGRES_PASSWORD: ${FLASH_PG_PASSWORD:?Use an independent fixture password}
+    SHARD_FIXTURE_ID: ${SHARD_FIXTURE_ID:?Use an independent fixture identity}
+  healthcheck:
+    test: [CMD-SHELL, "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -XAt -U postgres -d flashsale_db -c 'SELECT NOT pg_is_in_recovery() FROM fs_dist.identity' | grep -qx t"]
+    interval: 2s
+    timeout: 2s
+    retries: 40
+
+services:
+  db-primary:
+    command: [postgres, -c, wal_level=replica, -c, max_wal_senders=8, -c, wal_keep_size=128MB, -c, max_connections=100, -c, max_slot_wal_keep_size=256MB, -c, max_prepared_transactions=24, -c, idle_in_transaction_session_timeout=12000]
+    environment:
+      SHARD_ROLE: coordinator
+      SHARD_FIXTURE_ID: ${SHARD_FIXTURE_ID:?Use an independent fixture identity}
+    volumes:
+      - ./database/sharding:/sharding:ro
+      - ./database/sharding/coordinator.sql:/docker-entrypoint-initdb.d/40-coordinator.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -XAt -U postgres -d flashsale_db -c 'SELECT NOT pg_is_in_recovery() FROM fs_dist.identity' | grep -qx t"]
+  db-shard-a:
+    <<: *inventory-writer
+    environment:
+      <<: *inventory-environment
+      SHARD_ROLE: a
+      SHARD_PARITY: '0'
+    volumes:
+      - shard-a-data:/var/lib/postgresql/data
+      - ./database/sharding:/sharding:ro
+      - ./database/init.sql:/docker-entrypoint-initdb.d/10-products.sql:ro
+      - ./database/sharding/inventory.sql:/docker-entrypoint-initdb.d/20-inventory.sql:ro
+  db-shard-b:
+    <<: *inventory-writer
+    environment:
+      <<: *inventory-environment
+      SHARD_ROLE: b
+      SHARD_PARITY: '1'
+    volumes:
+      - shard-b-data:/var/lib/postgresql/data
+      - ./database/sharding:/sharding:ro
+      - ./database/init.sql:/docker-entrypoint-initdb.d/10-products.sql:ro
+      - ./database/sharding/inventory.sql:/docker-entrypoint-initdb.d/20-inventory.sql:ro
+  backend:
+    environment:
+      SHARDING_MODE: experimental
+      SHARD_FIXTURE_PROJECT: ${COMPOSE_PROJECT_NAME}
+      SHARD_FIXTURE_ID: ${SHARD_FIXTURE_ID:?Use an independent fixture identity}
+      SHARD_FIXTURE_FAULTS: ${SHARD_FIXTURE_FAULTS:-no}
+      SHARD_RECOVERY: ${SHARD_RECOVERY:-automatic}
+      POSTGRES_READ_HOSTS: ''
+    depends_on:
+      db-shard-a:
+        condition: service_healthy
+      db-shard-b:
+        condition: service_healthy
+
+volumes:
+  shard-a-data:
+  shard-b-data:

@@ -1,0 +1,110 @@
+name: flashsale-rebuild
+x-postgres: &postgres
+  image: postgres:16-alpine
+  environment: &pg-environment
+    POSTGRES_USER: postgres
+    POSTGRES_DB: flashsale_db
+    POSTGRES_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD to a new password}
+  networks: [db]
+  stop_grace_period: 20s
+  mem_limit: 512m
+
+x-standby: &standby
+  <<: *postgres
+  entrypoint: ["/bin/sh", "/replica.sh"]
+  depends_on:
+    db-primary:
+      condition: service_healthy
+  healthcheck:
+    test: [CMD-SHELL, "psql -XAt -U postgres -d flashsale_db -c 'SELECT pg_is_in_recovery()' | grep -qx t"]
+    interval: 3s
+    timeout: 2s
+    retries: 40
+
+services:
+  redis-session:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+    networks: [db]
+    tmpfs: [/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 1s
+      retries: 10
+  db-primary:
+    <<: *postgres
+    command: [postgres, -c, wal_level=replica, -c, max_wal_senders=8, -c, wal_keep_size=128MB, -c, max_connections=100, -c, max_slot_wal_keep_size=256MB]
+    volumes:
+      - primary-data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/10-products.sql:ro
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/20-schema.sql:ro
+      - ./database/replication-init.sh:/docker-entrypoint-initdb.d/30-replication.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -XAt -U postgres -d flashsale_db -c 'SELECT NOT pg_is_in_recovery()' | grep -qx t"]
+      interval: 2s
+      timeout: 2s
+      retries: 40
+  db-standby:
+    <<: *standby
+    environment:
+      <<: *pg-environment
+      REPLICA_ID: r1
+      REPLICA_SOURCE: ${FLASH_R1_SOURCE:-db-primary}
+    volumes:
+      - standby-data:/var/lib/postgresql/data
+      - ./database/replica.sh:/replica.sh:ro
+  backend:
+    build: ./backend
+    scale: ${FLASH_BACKEND_COUNT:-2}
+    networks: [app, db]
+    mem_limit: 192m
+    environment:
+      <<: *pg-environment
+      POSTGRES_HOST: ${FLASH_WRITER:-db-primary}
+      POSTGRES_READ_HOSTS: ${FLASH_READERS:-db-standby}
+      SESSION_HTTPS: ${SESSION_HTTPS:-no}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
+      SESSION_REDIS_URL: ${SESSION_REDIS_URL:-redis://redis-session:6379}
+      SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
+      ASSET_DIR: /frontend
+      AUDIT_SQL: /audit.sql
+      CHECKOUT_INLINE_RECEIPT: ${CHECKOUT_INLINE_RECEIPT:-no}
+      CHECKOUT_PROFILE: ${CHECKOUT_PROFILE:-no}
+      CHECKOUT_DIAGNOSTICS: ${CHECKOUT_DIAGNOSTICS:-no}
+    volumes:
+      - ./frontend:/frontend:ro
+      - ./database/audit.sql:/audit.sql:ro
+    depends_on:
+      redis-session:
+        condition: service_healthy
+      db-primary:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  nginx-ingress:
+    image: nginx:1.28-alpine
+    networks: [app]
+    mem_limit: 96m
+    ports: ["127.0.0.1:${FLASH_PORT:-8080}:80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./nginx/lb.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/assets-direct.conf:/etc/nginx/includes/assets.conf:ro
+      - ./nginx/edge-disabled.conf:/etc/nginx/includes/edge-upstream.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/release/index.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend/release/monitor.html:/usr/share/nginx/html/monitor.html:ro
+
+networks:
+  app:
+  db:
+    internal: true
+volumes:
+  primary-data:
+  standby-data:

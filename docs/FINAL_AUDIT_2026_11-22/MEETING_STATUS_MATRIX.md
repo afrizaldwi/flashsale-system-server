@@ -1,0 +1,23 @@
+# Status tugas per pertemuan
+
+PASS berarti persyaratan pada scope tugas tersedia dan terbukti. PARTIAL berarti ada hasil yang terbukti sekaligus batas penting. FAIL dipakai ketika hasil yang diuji gagal. UNKNOWN berarti bukti tidak cukup. Status berikut menggabungkan spesifikasi awal `11, laporan lokal dan kritik yang dapat ditelusuri pada transkrip. Penilaian dosen setelah revisi belum tersedia. [Desain awal](../../../flashsale/docs/revisi/Pertemuan_1/Spesifikasi_Arsitektur_P1.docx) · [Transkrip](LECTURER_REQUIREMENTS_TRACEABILITY.md)
+
+| Meeting | Tugas awal | Implementasi dan hasil terverifikasi | Kebutuhan, bukti atau dokumentasi tersisa | Status |
+|---|---|---|---|---|
+| P1 Planning & Application Setup | Spesifikasi arsitektur, prototipe localhost, SQL/API dan frontend, DRP awal dan jejak kerja. Dosen meminta gambar aktual yang dapat diedit dan dipertanggungjawabkan. | Desain awal dan revisinya terbaca. R27 fixture mencatat 20 tes Node pada verifikasi P1/P2, 3 live checkout dan 1 kasus browser pada suite terpisah. 500 attempt→50 order, 450 SOLD_OUT, invariant bersih. Login demo, receipt replay dan buyer/address ownership teruji. | Diagram lama dan README belum konsisten dengan Redis dan kontrak saat ini. Git metadata tidak lengkap, jejak prompt tersebar, kemampuan menjelaskan langsung belum dinilai. Perbaiki dokumen dasar sebelum laporan. | PARTIAL |
+| P2 Containerization | Bangun image dan Compose, ingress dua backend, writer dan standby, jaringan, health dan persistensi. Jelaskan routing request serta beda read/write. | Enam container pada final base, isolasi network dan named volume. R27 12 pemeriksaan termasuk dua identitas backend, survivor, fallback writer saat R1 berhenti, R1 kembali, order tetap utuh setelah primary-container recreation. | Sinkronkan lima container tahap lama vs enam sekarang, health proses vs bisnis dan role failover manual. Kegagalan seluruh host berada di luar scope P2 lokal. | PASS |
+| P3 Stress Testing & Autoscaling | k6 bertingkat untuk read, write/mixed, Fixed/Auto, grafik latensi/error/RPS, audit stok; beban sesuai bisnis dan pembatasan oversell. | Ada 1.000-VU passing untuk profil tertentu di R2, R3, R4 R20. R25 A/C standard 500 VU lulus berulang pada dua arsitektur. R26 lifecycle CPU 2→3→2, freeze guards, serta R2 drain. | Strict H, hot cart, matched 1.000 VU dan automatic growth di beban checkout tidak lulus penuh. Pembaca tidak menskalakan write. Dokumen harus menyebut seed/tier, mix, gate, route, dan placement. | PARTIAL |
+| P4 Disaster Recovery | Backup rutin, putus primary saat checkout, restore dan fencing, integritas transaksi; RTO ≤300 s dan RPO ≤60 s. Dosen bertanya tentang primary+standby mati, ingress dan seluruh backend, pemulihan di host baru dengan salinan terpisah. | R27 T01 promosi, T02 PITR writer, T03 kehilangan kedua container DB pada fixture; semua lolos timing lokal dan final ACK tanpa mismatch. T02/T03 replay 15 ACK masing-masing. Skenario historis logis dengan gap tetap tercatat. | Host/storage hilang, failback, kehilangan ledger, recovery accepted pending dan kegagalan ingress saat traffic belum setara pembuktiannya. Pisahkan RPO, umur snapshot, gap dan replay. | PARTIAL |
+| P5 CDN/File Management | Pemisahan aset statis, origin dan edge, uji direct/cache, prioritas aset pengguna, jelaskan origin/edge, expiry, kapasitas dan kegagalan. | R27 verifikasi 28 aset, dua edge, cache states, failure/fallback, versi, eviksi dan snapshot. Direct/CDN mengakses aset sama. Pada 1.000 VU p95 1.225,45→186,69 ms. Mixed 930 receipt terverifikasi. | Perbarui status laporan lama dan catat batas fallback, satu host, origin tunggal, urutan arm, tanpa klaim geo, kapasitas regional atau failover lintas host. | PASS |
+
+## Hasil uji yang perlu diberi label terpisah
+
+| Bukti | Status | Lingkup |
+|---|---|---|
+| Strict H 1.000 VU, R2/R3/R4 | FAIL | Error melebihi ambang. Mengganti placement mengurangi refusal tanpa menghilangkan saturasi writer. |
+| R4 escrow pada correctness dan planned restore A/B | PASS | Isolated single host, satu writer hilang setiap kali, registry dan peer tersedia. |
+| Adopsi R4 escrow | FAIL | 14/30 masing-masing arsitektur, dan tidak ada repeatable performance gain yang memenuhi gate. |
+| Legacy logical-only T02 dengan ACK tersisa | FAIL untuk business recovery | Timing dapat lulus saat banyak ACK belum kembali. |
+| Pemulihan site dan diterimanya demo oleh dosen | UNKNOWN | Tidak ada artefak yang mendemonstrasikannya. |
+
+[Arsitektur P1/P2/P5](FINAL_AS_BUILT_ARCHITECTURE.md) · [P3 dan escrow](PERFORMANCE_EVIDENCE_AUDIT.md) · [P4](P1_DRP_GAP_ANALYSIS.md) · [R27 raw regression](../../results/p3/p3-database-scalability-r4-20261122-f4a91c2e/diagnostics/R27-regression-verification.json)

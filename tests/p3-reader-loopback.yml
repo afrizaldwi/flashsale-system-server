@@ -1,0 +1,4 @@
+services:
+  backend:
+    scale: 1
+    ports: ["127.0.0.1:18277:3000"]

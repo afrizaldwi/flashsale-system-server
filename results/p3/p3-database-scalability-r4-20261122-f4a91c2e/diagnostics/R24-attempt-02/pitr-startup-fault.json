@@ -1,0 +1,13 @@
+{
+  "container": "c0f4c7cdaa159857abef072eb4357b5377826de21bc75fc04f3b968f91d6d8e1",
+  "exit": 1,
+  "cut": {
+    "shard": "a",
+    "epoch": 1,
+    "system_id": "7710878360247513122",
+    "digest": "def3ad90042c17c750d9d6f6b842158bb07f63a090e734702283dcb3d18f45a6",
+    "receipts": 21,
+    "pending_effects": 1
+  },
+  "postgresLog": "base.tar: OK\nbackup successfully verified\n\nPostgreSQL Database directory appears to contain a database; Skipping initialization\n\n2026-11-22 06:28:52.830 UTC [1] LOG:  starting PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit\n2026-11-22 06:28:52.830 UTC [1] LOG:  listening on IPv4 address \"0.0.0.0\", port 5432\n2026-11-22 06:28:52.830 UTC [1] LOG:  listening on IPv6 address \"::\", port 5432\n2026-11-22 06:28:52.839 UTC [1] LOG:  listening on Unix socket \"/var/run/postgresql/.s.PGSQL.5432\"\n2026-11-22 06:28:52.849 UTC [51] LOG:  database system was interrupted; last known up at 2026-11-22 06:28:22 UTC\n2026-11-22 06:28:53.974 UTC [51] LOG:  starting point-in-time recovery to \"cycle_boundary\"\n2026-11-22 06:28:53.974 UTC [51] LOG:  starting backup recovery with redo LSN 0/5000028, checkpoint LSN 0/5000060, on timeline ID 1\n2026-11-22 06:28:54.180 UTC [60] FATAL:  the database system is starting up\n2026-11-22 06:28:54.978 UTC [51] LOG:  restored log file \"000000010000000000000005\" from archive\n2026-11-22 06:28:55.003 UTC [51] FATAL:  recovery aborted because of insufficient parameter settings\n2026-11-22 06:28:55.003 UTC [51] DETAIL:  max_wal_senders = 8 is a lower setting than on the primary server, where its value was 10.\n2026-11-22 06:28:55.003 UTC [51] HINT:  You can restart the server after making the necessary configuration changes.\n2026-11-22 06:28:55.006 UTC [1] LOG:  startup process (PID 51) exited with exit code 1\n2026-11-22 06:28:55.006 UTC [1] LOG:  terminating any other active server processes\n2026-11-22 06:28:55.006 UTC [1] LOG:  shutting down due to startup process failure\n2026-11-22 06:28:55.009 UTC [1] LOG:  database system is shut down\n"
+}

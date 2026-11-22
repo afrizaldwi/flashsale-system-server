@@ -1,0 +1,4 @@
+services:
+  backend:
+    environment:
+      CHECKOUT_PROFILE: 'yes'

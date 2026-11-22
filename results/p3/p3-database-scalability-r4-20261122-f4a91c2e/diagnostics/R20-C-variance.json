@@ -1,0 +1,5471 @@
+[
+  {
+    "name": "R20-C-random-10-131",
+    "checkoutShare": 0.6151761517615176,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 29.399999999999977,
+    "p99": 57.100000000000136,
+    "confirmedPerSecond": 1.8916666666666666,
+    "census": {
+      "totalVus": 10,
+      "buckets": {
+        "0": 10,
+        "1": 10,
+        "2": 10,
+        "3": 10,
+        "4": 10,
+        "5": 10,
+        "6": 10,
+        "7": 10,
+        "8": 10,
+        "9": 10,
+        "10": 10,
+        "11": 10,
+        "12": 10,
+        "13": 10,
+        "14": 10,
+        "15": 10,
+        "16": 10,
+        "17": 10,
+        "18": 10,
+        "19": 10,
+        "20": 10,
+        "21": 10,
+        "22": 10,
+        "23": 10
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 0,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 3,
+              "p50": 0.042,
+              "p95": 0.317,
+              "p99": 0.317
+            },
+            "pool": {
+              "samples": 3,
+              "p50": 0.074,
+              "p95": 0.202,
+              "p99": 0.202
+            },
+            "begin": {
+              "samples": 3,
+              "p50": 0.768,
+              "p95": 1.12,
+              "p99": 1.12
+            },
+            "advisoryLock": {
+              "samples": 3,
+              "p50": 1.008,
+              "p95": 1.298,
+              "p99": 1.298
+            },
+            "idempotency": {
+              "samples": 3,
+              "p50": 0.476,
+              "p95": 1.316,
+              "p99": 1.316
+            },
+            "buyer": {
+              "samples": 3,
+              "p50": 0.624,
+              "p95": 1.379,
+              "p99": 1.379
+            },
+            "productLocks": {
+              "samples": 3,
+              "p50": 0.75,
+              "p95": 1.506,
+              "p99": 1.506
+            },
+            "saleAndQuota": {
+              "samples": 3,
+              "p50": 1.274,
+              "p95": 3.935,
+              "p99": 3.935
+            },
+            "writes": {
+              "samples": 3,
+              "p50": 1.511,
+              "p95": 2.621,
+              "p99": 2.621
+            },
+            "receipt": {
+              "samples": 3,
+              "p50": 1.42,
+              "p95": 3.62,
+              "p99": 3.62
+            },
+            "commit": {
+              "samples": 3,
+              "p50": 5.249,
+              "p95": 6.092,
+              "p99": 6.092
+            },
+            "transactionMs": {
+              "samples": 3,
+              "p50": 12.766617000001133,
+              "p95": 19.044198999996297,
+              "p99": 19.044198999996297
+            },
+            "queryCount": {
+              "samples": 3,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 3,
+              "p50": 12.520838000011281,
+              "p95": 18.521704999991925,
+              "p99": 18.521704999991925
+            },
+            "totalMs": {
+              "samples": 3,
+              "p50": 13.237,
+              "p95": 20.432,
+              "p99": 20.432
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 3,
+              "p50": 0.023,
+              "p95": 0.152,
+              "p99": 0.152
+            },
+            "pool": {
+              "samples": 3,
+              "p50": 0.043,
+              "p95": 0.07,
+              "p99": 0.07
+            },
+            "begin": {
+              "samples": 3,
+              "p50": 0.407,
+              "p95": 0.457,
+              "p99": 0.457
+            },
+            "advisoryLock": {
+              "samples": 3,
+              "p50": 0.481,
+              "p95": 0.576,
+              "p99": 0.576
+            },
+            "idempotency": {
+              "samples": 3,
+              "p50": 0.47,
+              "p95": 0.597,
+              "p99": 0.597
+            },
+            "buyer": {
+              "samples": 3,
+              "p50": 0.462,
+              "p95": 0.579,
+              "p99": 0.579
+            },
+            "productLocks": {
+              "samples": 3,
+              "p50": 0.583,
+              "p95": 0.667,
+              "p99": 0.667
+            },
+            "saleAndQuota": {
+              "samples": 3,
+              "p50": 0.793,
+              "p95": 0.935,
+              "p99": 0.935
+            },
+            "writes": {
+              "samples": 3,
+              "p50": 1.447,
+              "p95": 1.745,
+              "p99": 1.745
+            },
+            "receipt": {
+              "samples": 3,
+              "p50": 1.168,
+              "p95": 1.179,
+              "p99": 1.179
+            },
+            "commit": {
+              "samples": 3,
+              "p50": 4.77,
+              "p95": 5.273,
+              "p99": 5.273
+            },
+            "transactionMs": {
+              "samples": 3,
+              "p50": 10.269182999996701,
+              "p95": 10.352871999988565,
+              "p99": 10.352871999988565
+            },
+            "queryCount": {
+              "samples": 3,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 3,
+              "p50": 10.108894000048167,
+              "p95": 10.166363999989699,
+              "p99": 10.166363999989699
+            },
+            "totalMs": {
+              "samples": 3,
+              "p50": 10.785,
+              "p95": 10.908,
+              "p99": 10.908
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 6,
+          "p50": 0.026,
+          "p95": 0.317,
+          "p99": 0.317
+        },
+        "pool": {
+          "samples": 6,
+          "p50": 0.053,
+          "p95": 0.202,
+          "p99": 0.202
+        },
+        "begin": {
+          "samples": 6,
+          "p50": 0.457,
+          "p95": 1.12,
+          "p99": 1.12
+        },
+        "advisoryLock": {
+          "samples": 6,
+          "p50": 0.481,
+          "p95": 1.298,
+          "p99": 1.298
+        },
+        "idempotency": {
+          "samples": 6,
+          "p50": 0.47,
+          "p95": 1.316,
+          "p99": 1.316
+        },
+        "buyer": {
+          "samples": 6,
+          "p50": 0.555,
+          "p95": 1.379,
+          "p99": 1.379
+        },
+        "productLocks": {
+          "samples": 6,
+          "p50": 0.583,
+          "p95": 1.506,
+          "p99": 1.506
+        },
+        "saleAndQuota": {
+          "samples": 6,
+          "p50": 0.797,
+          "p95": 3.935,
+          "p99": 3.935
+        },
+        "writes": {
+          "samples": 6,
+          "p50": 1.447,
+          "p95": 2.621,
+          "p99": 2.621
+        },
+        "receipt": {
+          "samples": 6,
+          "p50": 1.168,
+          "p95": 3.62,
+          "p99": 3.62
+        },
+        "commit": {
+          "samples": 6,
+          "p50": 4.77,
+          "p95": 6.092,
+          "p99": 6.092
+        },
+        "transactionMs": {
+          "samples": 6,
+          "p50": 10.352871999988565,
+          "p95": 19.044198999996297,
+          "p99": 19.044198999996297
+        },
+        "queryCount": {
+          "samples": 6,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 6,
+          "p50": 10.166363999989699,
+          "p95": 18.521704999991925,
+          "p99": 18.521704999991925
+        },
+        "totalMs": {
+          "samples": 6,
+          "p50": 10.908,
+          "p95": 20.432,
+          "p99": 20.432
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 0,
+      "maxLockMs": 0,
+      "maxConnections": 3
+    },
+    "dbReasons": {},
+    "checkoutWindows": null,
+    "windowsCpuPeak": 45.615517673933425,
+    "vmCpuPeak": 7.613333333333339
+  },
+  {
+    "name": "R20-C-random-10-137",
+    "checkoutShare": 0.6290322580645161,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 24,
+    "p99": 98.28999999999891,
+    "confirmedPerSecond": 1.95,
+    "census": {
+      "totalVus": 10,
+      "buckets": {
+        "0": 10,
+        "1": 10,
+        "2": 10,
+        "3": 10,
+        "4": 10,
+        "5": 10,
+        "6": 10,
+        "7": 10,
+        "8": 10,
+        "9": 10,
+        "10": 10,
+        "11": 10,
+        "12": 10,
+        "13": 10,
+        "14": 10,
+        "15": 10,
+        "16": 10,
+        "17": 10,
+        "18": 10,
+        "19": 10,
+        "20": 10,
+        "21": 10,
+        "22": 10,
+        "23": 10
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 0,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 4,
+              "p50": 0.033,
+              "p95": 0.096,
+              "p99": 0.096
+            },
+            "pool": {
+              "samples": 4,
+              "p50": 0.062,
+              "p95": 0.085,
+              "p99": 0.085
+            },
+            "begin": {
+              "samples": 4,
+              "p50": 0.334,
+              "p95": 0.488,
+              "p99": 0.488
+            },
+            "advisoryLock": {
+              "samples": 4,
+              "p50": 0.694,
+              "p95": 0.895,
+              "p99": 0.895
+            },
+            "idempotency": {
+              "samples": 4,
+              "p50": 0.52,
+              "p95": 0.77,
+              "p99": 0.77
+            },
+            "buyer": {
+              "samples": 4,
+              "p50": 0.41,
+              "p95": 0.931,
+              "p99": 0.931
+            },
+            "productLocks": {
+              "samples": 4,
+              "p50": 0.763,
+              "p95": 1.117,
+              "p99": 1.117
+            },
+            "saleAndQuota": {
+              "samples": 4,
+              "p50": 0.973,
+              "p95": 2.117,
+              "p99": 2.117
+            },
+            "writes": {
+              "samples": 4,
+              "p50": 1.99,
+              "p95": 2.329,
+              "p99": 2.329
+            },
+            "receipt": {
+              "samples": 4,
+              "p50": 1.426,
+              "p95": 2.112,
+              "p99": 2.112
+            },
+            "commit": {
+              "samples": 4,
+              "p50": 2.641,
+              "p95": 4.867,
+              "p99": 4.867
+            },
+            "transactionMs": {
+              "samples": 4,
+              "p50": 10.840201000013622,
+              "p95": 12.444882000010693,
+              "p99": 12.444882000010693
+            },
+            "queryCount": {
+              "samples": 4,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 4,
+              "p50": 10.493482000019867,
+              "p95": 12.21855899997172,
+              "p99": 12.21855899997172
+            },
+            "totalMs": {
+              "samples": 4,
+              "p50": 11.555,
+              "p95": 13.756,
+              "p99": 13.756
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 4,
+              "p50": 0.032,
+              "p95": 0.076,
+              "p99": 0.076
+            },
+            "pool": {
+              "samples": 4,
+              "p50": 0.091,
+              "p95": 0.129,
+              "p99": 0.129
+            },
+            "begin": {
+              "samples": 4,
+              "p50": 0.359,
+              "p95": 1.053,
+              "p99": 1.053
+            },
+            "advisoryLock": {
+              "samples": 4,
+              "p50": 0.452,
+              "p95": 0.924,
+              "p99": 0.924
+            },
+            "idempotency": {
+              "samples": 4,
+              "p50": 0.393,
+              "p95": 1.246,
+              "p99": 1.246
+            },
+            "buyer": {
+              "samples": 4,
+              "p50": 0.589,
+              "p95": 1.088,
+              "p99": 1.088
+            },
+            "productLocks": {
+              "samples": 4,
+              "p50": 0.651,
+              "p95": 1.892,
+              "p99": 1.892
+            },
+            "saleAndQuota": {
+              "samples": 4,
+              "p50": 1.219,
+              "p95": 1.616,
+              "p99": 1.616
+            },
+            "writes": {
+              "samples": 4,
+              "p50": 1.308,
+              "p95": 2.308,
+              "p99": 2.308
+            },
+            "receipt": {
+              "samples": 4,
+              "p50": 1.063,
+              "p95": 1.882,
+              "p99": 1.882
+            },
+            "commit": {
+              "samples": 4,
+              "p50": 2.109,
+              "p95": 4.788,
+              "p99": 4.788
+            },
+            "transactionMs": {
+              "samples": 4,
+              "p50": 12.273558999993838,
+              "p95": 12.958773000020301,
+              "p99": 12.958773000020301
+            },
+            "queryCount": {
+              "samples": 4,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 4,
+              "p50": 12.108535000064876,
+              "p95": 12.739464000071166,
+              "p99": 12.739464000071166
+            },
+            "totalMs": {
+              "samples": 4,
+              "p50": 12.819,
+              "p95": 13.537,
+              "p99": 13.537
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 8,
+          "p50": 0.033,
+          "p95": 0.096,
+          "p99": 0.096
+        },
+        "pool": {
+          "samples": 8,
+          "p50": 0.069,
+          "p95": 0.129,
+          "p99": 0.129
+        },
+        "begin": {
+          "samples": 8,
+          "p50": 0.354,
+          "p95": 1.053,
+          "p99": 1.053
+        },
+        "advisoryLock": {
+          "samples": 8,
+          "p50": 0.694,
+          "p95": 0.924,
+          "p99": 0.924
+        },
+        "idempotency": {
+          "samples": 8,
+          "p50": 0.52,
+          "p95": 1.246,
+          "p99": 1.246
+        },
+        "buyer": {
+          "samples": 8,
+          "p50": 0.589,
+          "p95": 1.088,
+          "p99": 1.088
+        },
+        "productLocks": {
+          "samples": 8,
+          "p50": 0.763,
+          "p95": 1.892,
+          "p99": 1.892
+        },
+        "saleAndQuota": {
+          "samples": 8,
+          "p50": 1.219,
+          "p95": 2.117,
+          "p99": 2.117
+        },
+        "writes": {
+          "samples": 8,
+          "p50": 1.602,
+          "p95": 2.329,
+          "p99": 2.329
+        },
+        "receipt": {
+          "samples": 8,
+          "p50": 1.426,
+          "p95": 2.112,
+          "p99": 2.112
+        },
+        "commit": {
+          "samples": 8,
+          "p50": 2.641,
+          "p95": 4.867,
+          "p99": 4.867
+        },
+        "transactionMs": {
+          "samples": 8,
+          "p50": 11.594441000022925,
+          "p95": 12.958773000020301,
+          "p99": 12.958773000020301
+        },
+        "queryCount": {
+          "samples": 8,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 8,
+          "p50": 11.410136999969836,
+          "p95": 12.739464000071166,
+          "p99": 12.739464000071166
+        },
+        "totalMs": {
+          "samples": 8,
+          "p50": 12.301,
+          "p95": 13.756,
+          "p99": 13.756
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 0,
+      "maxLockMs": 0,
+      "maxConnections": 4
+    },
+    "dbReasons": {},
+    "checkoutWindows": null,
+    "windowsCpuPeak": 43.63619496938694,
+    "vmCpuPeak": 7.201177887832955
+  },
+  {
+    "name": "R20-C-stratified-10-131",
+    "checkoutShare": 0.5978260869565217,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 24.049999999999983,
+    "p99": 112.62000000000023,
+    "confirmedPerSecond": 1.8333333333333333,
+    "census": {
+      "totalVus": 10,
+      "buckets": {
+        "0": 10,
+        "1": 10,
+        "2": 10,
+        "3": 10,
+        "4": 10,
+        "5": 10,
+        "6": 10,
+        "7": 10,
+        "8": 10,
+        "9": 10,
+        "10": 10,
+        "11": 10,
+        "12": 10,
+        "13": 10,
+        "14": 10,
+        "15": 10,
+        "16": 10,
+        "17": 10,
+        "18": 10,
+        "19": 10,
+        "20": 10,
+        "21": 10,
+        "22": 10,
+        "23": 10
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 0,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 4,
+              "p50": 0.029,
+              "p95": 0.083,
+              "p99": 0.083
+            },
+            "pool": {
+              "samples": 4,
+              "p50": 0.054,
+              "p95": 0.131,
+              "p99": 0.131
+            },
+            "begin": {
+              "samples": 4,
+              "p50": 0.414,
+              "p95": 1.09,
+              "p99": 1.09
+            },
+            "advisoryLock": {
+              "samples": 4,
+              "p50": 0.554,
+              "p95": 1.466,
+              "p99": 1.466
+            },
+            "idempotency": {
+              "samples": 4,
+              "p50": 0.52,
+              "p95": 0.767,
+              "p99": 0.767
+            },
+            "buyer": {
+              "samples": 4,
+              "p50": 0.569,
+              "p95": 1.129,
+              "p99": 1.129
+            },
+            "productLocks": {
+              "samples": 4,
+              "p50": 0.705,
+              "p95": 0.83,
+              "p99": 0.83
+            },
+            "saleAndQuota": {
+              "samples": 4,
+              "p50": 1.255,
+              "p95": 2.602,
+              "p99": 2.602
+            },
+            "writes": {
+              "samples": 4,
+              "p50": 1.623,
+              "p95": 3.78,
+              "p99": 3.78
+            },
+            "receipt": {
+              "samples": 4,
+              "p50": 1.037,
+              "p95": 2.19,
+              "p99": 2.19
+            },
+            "commit": {
+              "samples": 4,
+              "p50": 1.788,
+              "p95": 112.519,
+              "p99": 112.519
+            },
+            "transactionMs": {
+              "samples": 4,
+              "p50": 9.497433999960776,
+              "p95": 126.17110999999568,
+              "p99": 126.17110999999568
+            },
+            "queryCount": {
+              "samples": 4,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 4,
+              "p50": 9.301784000068437,
+              "p95": 125.83632100006798,
+              "p99": 125.83632100006798
+            },
+            "totalMs": {
+              "samples": 4,
+              "p50": 10.044,
+              "p95": 126.739,
+              "p99": 126.739
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 3,
+              "p50": 0.04,
+              "p95": 0.071,
+              "p99": 0.071
+            },
+            "pool": {
+              "samples": 3,
+              "p50": 0.072,
+              "p95": 0.083,
+              "p99": 0.083
+            },
+            "begin": {
+              "samples": 3,
+              "p50": 0.419,
+              "p95": 0.931,
+              "p99": 0.931
+            },
+            "advisoryLock": {
+              "samples": 3,
+              "p50": 0.472,
+              "p95": 1.094,
+              "p99": 1.094
+            },
+            "idempotency": {
+              "samples": 3,
+              "p50": 0.989,
+              "p95": 1.079,
+              "p99": 1.079
+            },
+            "buyer": {
+              "samples": 3,
+              "p50": 0.587,
+              "p95": 0.993,
+              "p99": 0.993
+            },
+            "productLocks": {
+              "samples": 3,
+              "p50": 0.813,
+              "p95": 1.133,
+              "p99": 1.133
+            },
+            "saleAndQuota": {
+              "samples": 3,
+              "p50": 1.7,
+              "p95": 3.082,
+              "p99": 3.082
+            },
+            "writes": {
+              "samples": 3,
+              "p50": 3.112,
+              "p95": 4.351,
+              "p99": 4.351
+            },
+            "receipt": {
+              "samples": 3,
+              "p50": 1.425,
+              "p95": 3.775,
+              "p99": 3.775
+            },
+            "commit": {
+              "samples": 3,
+              "p50": 5.232,
+              "p95": 5.468,
+              "p99": 5.468
+            },
+            "transactionMs": {
+              "samples": 3,
+              "p50": 14.597156999981962,
+              "p95": 20.62068300001556,
+              "p99": 20.62068300001556
+            },
+            "queryCount": {
+              "samples": 3,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 3,
+              "p50": 14.433859000040684,
+              "p95": 20.314206000010017,
+              "p99": 20.314206000010017
+            },
+            "totalMs": {
+              "samples": 3,
+              "p50": 16.918,
+              "p95": 22.145,
+              "p99": 22.145
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 7,
+          "p50": 0.04,
+          "p95": 0.083,
+          "p99": 0.083
+        },
+        "pool": {
+          "samples": 7,
+          "p50": 0.072,
+          "p95": 0.131,
+          "p99": 0.131
+        },
+        "begin": {
+          "samples": 7,
+          "p50": 0.419,
+          "p95": 1.09,
+          "p99": 1.09
+        },
+        "advisoryLock": {
+          "samples": 7,
+          "p50": 0.554,
+          "p95": 1.466,
+          "p99": 1.466
+        },
+        "idempotency": {
+          "samples": 7,
+          "p50": 0.732,
+          "p95": 1.079,
+          "p99": 1.079
+        },
+        "buyer": {
+          "samples": 7,
+          "p50": 0.587,
+          "p95": 1.129,
+          "p99": 1.129
+        },
+        "productLocks": {
+          "samples": 7,
+          "p50": 0.813,
+          "p95": 1.133,
+          "p99": 1.133
+        },
+        "saleAndQuota": {
+          "samples": 7,
+          "p50": 1.392,
+          "p95": 3.082,
+          "p99": 3.082
+        },
+        "writes": {
+          "samples": 7,
+          "p50": 2.14,
+          "p95": 4.351,
+          "p99": 4.351
+        },
+        "receipt": {
+          "samples": 7,
+          "p50": 1.425,
+          "p95": 3.775,
+          "p99": 3.775
+        },
+        "commit": {
+          "samples": 7,
+          "p50": 4.181,
+          "p95": 112.519,
+          "p99": 112.519
+        },
+        "transactionMs": {
+          "samples": 7,
+          "p50": 11.848946999991313,
+          "p95": 126.17110999999568,
+          "p99": 126.17110999999568
+        },
+        "queryCount": {
+          "samples": 7,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 7,
+          "p50": 11.57813099998748,
+          "p95": 125.83632100006798,
+          "p99": 125.83632100006798
+        },
+        "totalMs": {
+          "samples": 7,
+          "p50": 13.125,
+          "p95": 126.739,
+          "p99": 126.739
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 0,
+      "maxLockMs": 0,
+      "maxConnections": 3
+    },
+    "dbReasons": {},
+    "checkoutWindows": null,
+    "windowsCpuPeak": 35.617913304709624,
+    "vmCpuPeak": 6.907356948228882
+  },
+  {
+    "name": "R20-C-stratified-10-137",
+    "checkoutShare": 0.6021505376344086,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 27,
+    "p99": 169.03000000000142,
+    "confirmedPerSecond": 1.8666666666666667,
+    "census": {
+      "totalVus": 10,
+      "buckets": {
+        "0": 10,
+        "1": 10,
+        "2": 10,
+        "3": 10,
+        "4": 10,
+        "5": 10,
+        "6": 10,
+        "7": 10,
+        "8": 10,
+        "9": 10,
+        "10": 10,
+        "11": 10,
+        "12": 10,
+        "13": 10,
+        "14": 10,
+        "15": 10,
+        "16": 10,
+        "17": 10,
+        "18": 10,
+        "19": 10,
+        "20": 10,
+        "21": 10,
+        "22": 10,
+        "23": 10
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 0,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 3,
+              "p50": 0.032,
+              "p95": 0.039,
+              "p99": 0.039
+            },
+            "pool": {
+              "samples": 3,
+              "p50": 0.059,
+              "p95": 0.076,
+              "p99": 0.076
+            },
+            "begin": {
+              "samples": 3,
+              "p50": 0.509,
+              "p95": 0.709,
+              "p99": 0.709
+            },
+            "advisoryLock": {
+              "samples": 3,
+              "p50": 0.62,
+              "p95": 0.734,
+              "p99": 0.734
+            },
+            "idempotency": {
+              "samples": 3,
+              "p50": 0.584,
+              "p95": 1.126,
+              "p99": 1.126
+            },
+            "buyer": {
+              "samples": 3,
+              "p50": 0.583,
+              "p95": 0.852,
+              "p99": 0.852
+            },
+            "productLocks": {
+              "samples": 3,
+              "p50": 0.858,
+              "p95": 1.227,
+              "p99": 1.227
+            },
+            "saleAndQuota": {
+              "samples": 3,
+              "p50": 1.649,
+              "p95": 2.349,
+              "p99": 2.349
+            },
+            "writes": {
+              "samples": 3,
+              "p50": 2.7,
+              "p95": 2.7,
+              "p99": 2.7
+            },
+            "receipt": {
+              "samples": 3,
+              "p50": 1.618,
+              "p95": 1.663,
+              "p99": 1.663
+            },
+            "commit": {
+              "samples": 3,
+              "p50": 3.244,
+              "p95": 5.191,
+              "p99": 5.191
+            },
+            "transactionMs": {
+              "samples": 3,
+              "p50": 13.919527999940328,
+              "p95": 14.602863000007346,
+              "p99": 14.602863000007346
+            },
+            "queryCount": {
+              "samples": 3,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 3,
+              "p50": 13.728037000168115,
+              "p95": 14.36310700001195,
+              "p99": 14.36310700001195
+            },
+            "totalMs": {
+              "samples": 3,
+              "p50": 14.558,
+              "p95": 15.229,
+              "p99": 15.229
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 3,
+              "p50": 0.044,
+              "p95": 0.05,
+              "p99": 0.05
+            },
+            "pool": {
+              "samples": 3,
+              "p50": 0.077,
+              "p95": 0.085,
+              "p99": 0.085
+            },
+            "begin": {
+              "samples": 3,
+              "p50": 0.676,
+              "p95": 0.917,
+              "p99": 0.917
+            },
+            "advisoryLock": {
+              "samples": 3,
+              "p50": 0.972,
+              "p95": 1.364,
+              "p99": 1.364
+            },
+            "idempotency": {
+              "samples": 3,
+              "p50": 1.052,
+              "p95": 1.126,
+              "p99": 1.126
+            },
+            "buyer": {
+              "samples": 3,
+              "p50": 0.974,
+              "p95": 0.998,
+              "p99": 0.998
+            },
+            "productLocks": {
+              "samples": 3,
+              "p50": 0.596,
+              "p95": 1.146,
+              "p99": 1.146
+            },
+            "saleAndQuota": {
+              "samples": 3,
+              "p50": 1.072,
+              "p95": 1.817,
+              "p99": 1.817
+            },
+            "writes": {
+              "samples": 3,
+              "p50": 1.67,
+              "p95": 3.131,
+              "p99": 3.131
+            },
+            "receipt": {
+              "samples": 3,
+              "p50": 1.404,
+              "p95": 2.693,
+              "p99": 2.693
+            },
+            "commit": {
+              "samples": 3,
+              "p50": 3.029,
+              "p95": 3.098,
+              "p99": 3.098
+            },
+            "transactionMs": {
+              "samples": 3,
+              "p50": 13.4517980000237,
+              "p95": 14.051384999998845,
+              "p99": 14.051384999998845
+            },
+            "queryCount": {
+              "samples": 3,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 3,
+              "p50": 13.100290000089444,
+              "p95": 13.827292999834754,
+              "p99": 13.827292999834754
+            },
+            "totalMs": {
+              "samples": 3,
+              "p50": 14.367,
+              "p95": 14.587,
+              "p99": 14.587
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 6,
+          "p50": 0.032,
+          "p95": 0.05,
+          "p99": 0.05
+        },
+        "pool": {
+          "samples": 6,
+          "p50": 0.059,
+          "p95": 0.085,
+          "p99": 0.085
+        },
+        "begin": {
+          "samples": 6,
+          "p50": 0.509,
+          "p95": 0.917,
+          "p99": 0.917
+        },
+        "advisoryLock": {
+          "samples": 6,
+          "p50": 0.62,
+          "p95": 1.364,
+          "p99": 1.364
+        },
+        "idempotency": {
+          "samples": 6,
+          "p50": 0.584,
+          "p95": 1.126,
+          "p99": 1.126
+        },
+        "buyer": {
+          "samples": 6,
+          "p50": 0.583,
+          "p95": 0.998,
+          "p99": 0.998
+        },
+        "productLocks": {
+          "samples": 6,
+          "p50": 0.725,
+          "p95": 1.227,
+          "p99": 1.227
+        },
+        "saleAndQuota": {
+          "samples": 6,
+          "p50": 1.072,
+          "p95": 2.349,
+          "p99": 2.349
+        },
+        "writes": {
+          "samples": 6,
+          "p50": 1.966,
+          "p95": 3.131,
+          "p99": 3.131
+        },
+        "receipt": {
+          "samples": 6,
+          "p50": 1.404,
+          "p95": 2.693,
+          "p99": 2.693
+        },
+        "commit": {
+          "samples": 6,
+          "p50": 3.029,
+          "p95": 5.191,
+          "p99": 5.191
+        },
+        "transactionMs": {
+          "samples": 6,
+          "p50": 13.4517980000237,
+          "p95": 14.602863000007346,
+          "p99": 14.602863000007346
+        },
+        "queryCount": {
+          "samples": 6,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 6,
+          "p50": 13.100290000089444,
+          "p95": 14.36310700001195,
+          "p99": 14.36310700001195
+        },
+        "totalMs": {
+          "samples": 6,
+          "p50": 14.367,
+          "p95": 15.229,
+          "p99": 15.229
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 0,
+      "maxLockMs": 0,
+      "maxConnections": 3
+    },
+    "dbReasons": {},
+    "checkoutWindows": null,
+    "windowsCpuPeak": 45.22162033925111,
+    "vmCpuPeak": 8.348720654180951
+  },
+  {
+    "name": "R20-C-stratified-1000-131",
+    "checkoutShare": 0.5998857981890856,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 173,
+    "p99": 398.3899999999994,
+    "confirmedPerSecond": 183.8,
+    "census": {
+      "totalVus": 1000,
+      "buckets": {
+        "0": 1000,
+        "1": 970,
+        "2": 1000,
+        "3": 1000,
+        "4": 1000,
+        "5": 1000,
+        "6": 1000,
+        "7": 1000,
+        "8": 1000,
+        "9": 1000,
+        "10": 1000,
+        "11": 1000,
+        "12": 1000,
+        "13": 1000,
+        "14": 1000,
+        "15": 1000,
+        "16": 1000,
+        "17": 1000,
+        "18": 1000,
+        "19": 1000,
+        "20": 1000,
+        "21": 1000,
+        "22": 1000,
+        "23": 1000
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 36,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 36,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 344,
+              "p50": 0.013,
+              "p95": 0.029,
+              "p99": 0.044
+            },
+            "pool": {
+              "samples": 344,
+              "p50": 0.027,
+              "p95": 71.415,
+              "p99": 182.457
+            },
+            "begin": {
+              "samples": 344,
+              "p50": 0.327,
+              "p95": 1.021,
+              "p99": 2.215
+            },
+            "advisoryLock": {
+              "samples": 344,
+              "p50": 0.407,
+              "p95": 1.085,
+              "p99": 3.075
+            },
+            "idempotency": {
+              "samples": 344,
+              "p50": 0.454,
+              "p95": 1.42,
+              "p99": 6.767
+            },
+            "buyer": {
+              "samples": 344,
+              "p50": 0.425,
+              "p95": 1.416,
+              "p99": 3.705
+            },
+            "productLocks": {
+              "samples": 344,
+              "p50": 1.04,
+              "p95": 29.659,
+              "p99": 66.51
+            },
+            "saleAndQuota": {
+              "samples": 344,
+              "p50": 1.039,
+              "p95": 2.883,
+              "p99": 7.765
+            },
+            "writes": {
+              "samples": 344,
+              "p50": 1.387,
+              "p95": 3.162,
+              "p99": 12.816
+            },
+            "receipt": {
+              "samples": 344,
+              "p50": 1.007,
+              "p95": 2.55,
+              "p99": 8.035
+            },
+            "commit": {
+              "samples": 344,
+              "p50": 1.897,
+              "p95": 4.012,
+              "p99": 14.522
+            },
+            "transactionMs": {
+              "samples": 344,
+              "p50": 9.30906099989079,
+              "p95": 49.61905899993144,
+              "p99": 90.8858009998221
+            },
+            "queryCount": {
+              "samples": 344,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 344,
+              "p50": 9.184369999915361,
+              "p95": 49.46234399965033,
+              "p99": 90.74042499996722
+            },
+            "totalMs": {
+              "samples": 344,
+              "p50": 9.774,
+              "p95": 122.91,
+              "p99": 232.01
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 25,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 345,
+              "p50": 0.015,
+              "p95": 0.036,
+              "p99": 0.06
+            },
+            "pool": {
+              "samples": 345,
+              "p50": 0.028,
+              "p95": 133.516,
+              "p99": 246.317
+            },
+            "begin": {
+              "samples": 345,
+              "p50": 0.33,
+              "p95": 1.085,
+              "p99": 2.882
+            },
+            "advisoryLock": {
+              "samples": 345,
+              "p50": 0.446,
+              "p95": 1.252,
+              "p99": 5.126
+            },
+            "idempotency": {
+              "samples": 345,
+              "p50": 0.46,
+              "p95": 1.117,
+              "p99": 3.261
+            },
+            "buyer": {
+              "samples": 345,
+              "p50": 0.443,
+              "p95": 1.332,
+              "p99": 3.903
+            },
+            "productLocks": {
+              "samples": 345,
+              "p50": 0.872,
+              "p95": 29.425,
+              "p99": 67.527
+            },
+            "saleAndQuota": {
+              "samples": 345,
+              "p50": 1.078,
+              "p95": 2.627,
+              "p99": 3.215
+            },
+            "writes": {
+              "samples": 345,
+              "p50": 1.407,
+              "p95": 3.129,
+              "p99": 6.395
+            },
+            "receipt": {
+              "samples": 345,
+              "p50": 1.062,
+              "p95": 2.42,
+              "p99": 3.635
+            },
+            "commit": {
+              "samples": 345,
+              "p50": 1.931,
+              "p95": 3.796,
+              "p99": 8.15
+            },
+            "transactionMs": {
+              "samples": 345,
+              "p50": 9.614770999876782,
+              "p95": 42.212316000135615,
+              "p99": 108.30337199987844
+            },
+            "queryCount": {
+              "samples": 345,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 345,
+              "p50": 9.518607000121847,
+              "p95": 42.08572900015861,
+              "p99": 108.14855700009502
+            },
+            "totalMs": {
+              "samples": 345,
+              "p50": 10.205,
+              "p95": 165.856,
+              "p99": 275.828
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 689,
+          "p50": 0.014,
+          "p95": 0.034,
+          "p99": 0.058
+        },
+        "pool": {
+          "samples": 689,
+          "p50": 0.027,
+          "p95": 89.252,
+          "p99": 233.202
+        },
+        "begin": {
+          "samples": 689,
+          "p50": 0.328,
+          "p95": 1.084,
+          "p99": 2.385
+        },
+        "advisoryLock": {
+          "samples": 689,
+          "p50": 0.428,
+          "p95": 1.16,
+          "p99": 5.126
+        },
+        "idempotency": {
+          "samples": 689,
+          "p50": 0.456,
+          "p95": 1.261,
+          "p99": 4.154
+        },
+        "buyer": {
+          "samples": 689,
+          "p50": 0.433,
+          "p95": 1.378,
+          "p99": 3.765
+        },
+        "productLocks": {
+          "samples": 689,
+          "p50": 0.91,
+          "p95": 29.659,
+          "p99": 67.527
+        },
+        "saleAndQuota": {
+          "samples": 689,
+          "p50": 1.053,
+          "p95": 2.699,
+          "p99": 6.896
+        },
+        "writes": {
+          "samples": 689,
+          "p50": 1.395,
+          "p95": 3.152,
+          "p99": 7.887
+        },
+        "receipt": {
+          "samples": 689,
+          "p50": 1.038,
+          "p95": 2.55,
+          "p99": 6.208
+        },
+        "commit": {
+          "samples": 689,
+          "p50": 1.909,
+          "p95": 3.903,
+          "p99": 12.772
+        },
+        "transactionMs": {
+          "samples": 689,
+          "p50": 9.56849000020884,
+          "p95": 44.4422959999647,
+          "p99": 103.38608200009912
+        },
+        "queryCount": {
+          "samples": 689,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 689,
+          "p50": 9.362294999882579,
+          "p95": 44.279571999795735,
+          "p99": 103.1069360000547
+        },
+        "totalMs": {
+          "samples": 689,
+          "p50": 9.979,
+          "p95": 139.097,
+          "p99": 264.89
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 97,
+      "maxLockMs": 117.53,
+      "maxConnections": 12
+    },
+    "dbReasons": {},
+    "checkoutWindows": [
+      {
+        "sinceLaunchSeconds": 20,
+        "count": 889,
+        "p95": 867,
+        "lockSamples": [
+          4
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12811
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 25,
+        "count": 852,
+        "p95": 4575,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 30,
+        "count": 967,
+        "p95": 240,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12721
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 35,
+        "count": 863,
+        "p95": 162,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12704
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 40,
+        "count": 981,
+        "p95": 102,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12621
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 45,
+        "count": 847,
+        "p95": 74,
+        "lockSamples": [
+          3
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12542
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 50,
+        "count": 956,
+        "p95": 50,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 55,
+        "count": 916,
+        "p95": 43,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12493
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 60,
+        "count": 924,
+        "p95": 109,
+        "lockSamples": [
+          4
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12475
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 65,
+        "count": 896,
+        "p95": 454,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12431
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 70,
+        "count": 918,
+        "p95": 217,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12406
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 75,
+        "count": 922,
+        "p95": 28,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 80,
+        "count": 927,
+        "p95": 69,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12485
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 85,
+        "count": 920,
+        "p95": 147,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12404
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 90,
+        "count": 918,
+        "p95": 102,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          12
+        ],
+        "memoryAvailableMiB": [
+          12475
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 95,
+        "count": 930,
+        "p95": 141,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12457
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 100,
+        "count": 907,
+        "p95": 29,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 105,
+        "count": 922,
+        "p95": 75,
+        "lockSamples": [
+          3
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12466
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 110,
+        "count": 912,
+        "p95": 76,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12462
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 115,
+        "count": 926,
+        "p95": 137,
+        "lockSamples": [
+          4
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12437
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 120,
+        "count": 899,
+        "p95": 150,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12440
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 125,
+        "count": 945,
+        "p95": 22,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 130,
+        "count": 894,
+        "p95": 187,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12465
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 135,
+        "count": 920,
+        "p95": 63,
+        "lockSamples": [
+          8
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12412
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 140,
+        "count": 111,
+        "p95": 64,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12484
+        ]
+      }
+    ],
+    "windowsCpuPeak": 58.44935562341493,
+    "vmCpuPeak": 27.808161548169963
+  },
+  {
+    "name": "R20-C-stratified-1000-137",
+    "checkoutShare": 0.5998097309051372,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 160,
+    "p99": 345.34000000000015,
+    "confirmedPerSecond": 183.875,
+    "census": {
+      "totalVus": 1000,
+      "buckets": {
+        "0": 1000,
+        "1": 971,
+        "2": 1000,
+        "3": 1000,
+        "4": 1000,
+        "5": 1000,
+        "6": 1000,
+        "7": 1000,
+        "8": 1000,
+        "9": 1000,
+        "10": 1000,
+        "11": 1000,
+        "12": 1000,
+        "13": 1000,
+        "14": 1000,
+        "15": 1000,
+        "16": 1000,
+        "17": 1000,
+        "18": 1000,
+        "19": 1000,
+        "20": 1000,
+        "21": 1000,
+        "22": 1000,
+        "23": 1000
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 21,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 12,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 325,
+              "p50": 0.014,
+              "p95": 0.035,
+              "p99": 0.115
+            },
+            "pool": {
+              "samples": 325,
+              "p50": 0.028,
+              "p95": 84.764,
+              "p99": 215.516
+            },
+            "begin": {
+              "samples": 325,
+              "p50": 0.308,
+              "p95": 0.935,
+              "p99": 2.322
+            },
+            "advisoryLock": {
+              "samples": 325,
+              "p50": 0.396,
+              "p95": 1.18,
+              "p99": 2.349
+            },
+            "idempotency": {
+              "samples": 325,
+              "p50": 0.421,
+              "p95": 1.205,
+              "p99": 2.331
+            },
+            "buyer": {
+              "samples": 325,
+              "p50": 0.42,
+              "p95": 1.126,
+              "p99": 2.889
+            },
+            "productLocks": {
+              "samples": 325,
+              "p50": 1.297,
+              "p95": 24.716,
+              "p99": 81.202
+            },
+            "saleAndQuota": {
+              "samples": 325,
+              "p50": 1.028,
+              "p95": 2.396,
+              "p99": 3.083
+            },
+            "writes": {
+              "samples": 325,
+              "p50": 1.513,
+              "p95": 3.056,
+              "p99": 4.74
+            },
+            "receipt": {
+              "samples": 325,
+              "p50": 1.04,
+              "p95": 2.245,
+              "p99": 3.157
+            },
+            "commit": {
+              "samples": 325,
+              "p50": 1.872,
+              "p95": 3.679,
+              "p99": 8.703
+            },
+            "transactionMs": {
+              "samples": 325,
+              "p50": 10.191002999898046,
+              "p95": 37.29708899999969,
+              "p99": 96.33460299996659
+            },
+            "queryCount": {
+              "samples": 325,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 325,
+              "p50": 10.095081999665126,
+              "p95": 37.17678300035186,
+              "p99": 96.19358199997805
+            },
+            "totalMs": {
+              "samples": 325,
+              "p50": 10.883,
+              "p95": 116.155,
+              "p99": 248.116
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 21,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 364,
+              "p50": 0.014,
+              "p95": 0.029,
+              "p99": 0.08
+            },
+            "pool": {
+              "samples": 364,
+              "p50": 0.027,
+              "p95": 107.092,
+              "p99": 263.029
+            },
+            "begin": {
+              "samples": 364,
+              "p50": 0.321,
+              "p95": 1.036,
+              "p99": 3.115
+            },
+            "advisoryLock": {
+              "samples": 364,
+              "p50": 0.432,
+              "p95": 1.207,
+              "p99": 3.278
+            },
+            "idempotency": {
+              "samples": 364,
+              "p50": 0.449,
+              "p95": 1.238,
+              "p99": 2.519
+            },
+            "buyer": {
+              "samples": 364,
+              "p50": 0.421,
+              "p95": 1.329,
+              "p99": 3.075
+            },
+            "productLocks": {
+              "samples": 364,
+              "p50": 1.167,
+              "p95": 26.408,
+              "p99": 91.494
+            },
+            "saleAndQuota": {
+              "samples": 364,
+              "p50": 1.077,
+              "p95": 2.448,
+              "p99": 6.613
+            },
+            "writes": {
+              "samples": 364,
+              "p50": 1.477,
+              "p95": 3.516,
+              "p99": 7.318
+            },
+            "receipt": {
+              "samples": 364,
+              "p50": 1.034,
+              "p95": 2.26,
+              "p99": 5.018
+            },
+            "commit": {
+              "samples": 364,
+              "p50": 1.919,
+              "p95": 4.157,
+              "p99": 22.559
+            },
+            "transactionMs": {
+              "samples": 364,
+              "p50": 10.530344000086188,
+              "p95": 43.1936449999921,
+              "p99": 150.91182699985802
+            },
+            "queryCount": {
+              "samples": 364,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 364,
+              "p50": 10.42601599986665,
+              "p95": 43.05459600011818,
+              "p99": 150.66744699981064
+            },
+            "totalMs": {
+              "samples": 364,
+              "p50": 11.182,
+              "p95": 150.91,
+              "p99": 271.859
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 689,
+          "p50": 0.014,
+          "p95": 0.033,
+          "p99": 0.103
+        },
+        "pool": {
+          "samples": 689,
+          "p50": 0.027,
+          "p95": 98.534,
+          "p99": 244.407
+        },
+        "begin": {
+          "samples": 689,
+          "p50": 0.316,
+          "p95": 0.976,
+          "p99": 2.897
+        },
+        "advisoryLock": {
+          "samples": 689,
+          "p50": 0.409,
+          "p95": 1.207,
+          "p99": 2.749
+        },
+        "idempotency": {
+          "samples": 689,
+          "p50": 0.435,
+          "p95": 1.225,
+          "p99": 2.519
+        },
+        "buyer": {
+          "samples": 689,
+          "p50": 0.421,
+          "p95": 1.204,
+          "p99": 3.075
+        },
+        "productLocks": {
+          "samples": 689,
+          "p50": 1.241,
+          "p95": 24.931,
+          "p99": 87.244
+        },
+        "saleAndQuota": {
+          "samples": 689,
+          "p50": 1.053,
+          "p95": 2.448,
+          "p99": 5.409
+        },
+        "writes": {
+          "samples": 689,
+          "p50": 1.499,
+          "p95": 3.256,
+          "p99": 7.318
+        },
+        "receipt": {
+          "samples": 689,
+          "p50": 1.037,
+          "p95": 2.26,
+          "p99": 4.524
+        },
+        "commit": {
+          "samples": 689,
+          "p50": 1.906,
+          "p95": 4.154,
+          "p99": 16.084
+        },
+        "transactionMs": {
+          "samples": 689,
+          "p50": 10.487335999961942,
+          "p95": 43.1936449999921,
+          "p99": 110.02411300013773
+        },
+        "queryCount": {
+          "samples": 689,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 689,
+          "p50": 10.403916999697685,
+          "p95": 43.05459600011818,
+          "p99": 109.89556700084358
+        },
+        "totalMs": {
+          "samples": 689,
+          "p50": 11.079,
+          "p95": 144.137,
+          "p99": 271.859
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 120,
+      "maxLockMs": 137.046,
+      "maxConnections": 11
+    },
+    "dbReasons": {},
+    "checkoutWindows": [
+      {
+        "sinceLaunchSeconds": 20,
+        "count": 874,
+        "p95": 706,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12564
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 25,
+        "count": 871,
+        "p95": 4498,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 30,
+        "count": 966,
+        "p95": 284,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12630
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 35,
+        "count": 869,
+        "p95": 173,
+        "lockSamples": [
+          8
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12608
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 40,
+        "count": 979,
+        "p95": 65,
+        "lockSamples": [
+          8
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12576
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 45,
+        "count": 841,
+        "p95": 30,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12564
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 50,
+        "count": 966,
+        "p95": 139,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 55,
+        "count": 900,
+        "p95": 131,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12498
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 60,
+        "count": 929,
+        "p95": 63,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12455
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 65,
+        "count": 912,
+        "p95": 68,
+        "lockSamples": [
+          9
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12449
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 70,
+        "count": 926,
+        "p95": 68,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12453
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 75,
+        "count": 912,
+        "p95": 29,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 80,
+        "count": 948,
+        "p95": 162,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12457
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 85,
+        "count": 890,
+        "p95": 199,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12478
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 90,
+        "count": 939,
+        "p95": 166,
+        "lockSamples": [
+          3
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12470
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 95,
+        "count": 900,
+        "p95": 170,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12501
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 100,
+        "count": 935,
+        "p95": 29,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 105,
+        "count": 921,
+        "p95": 215,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12471
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 110,
+        "count": 898,
+        "p95": 61,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12469
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 115,
+        "count": 948,
+        "p95": 98,
+        "lockSamples": [
+          8
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12501
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 120,
+        "count": 889,
+        "p95": 206,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12420
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 125,
+        "count": 931,
+        "p95": 32,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 130,
+        "count": 909,
+        "p95": 33,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12321
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 135,
+        "count": 917,
+        "p95": 54,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12322
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 140,
+        "count": 97,
+        "p95": 21,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12327
+        ]
+      }
+    ],
+    "windowsCpuPeak": 62.15181658035206,
+    "vmCpuPeak": 29.21378934459735
+  },
+  {
+    "name": "R20-C-stratified-1000-149",
+    "checkoutShare": 0.599656918804117,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 217,
+    "p99": 570.7799999999988,
+    "confirmedPerSecond": 183.5,
+    "census": {
+      "totalVus": 1000,
+      "buckets": {
+        "0": 1000,
+        "1": 967,
+        "2": 1000,
+        "3": 1000,
+        "4": 1000,
+        "5": 1000,
+        "6": 1000,
+        "7": 1000,
+        "8": 1000,
+        "9": 1000,
+        "10": 1000,
+        "11": 1000,
+        "12": 1000,
+        "13": 1000,
+        "14": 1000,
+        "15": 1000,
+        "16": 1000,
+        "17": 1000,
+        "18": 1000,
+        "19": 1000,
+        "20": 1000,
+        "21": 1000,
+        "22": 1000,
+        "23": 1000
+      }
+    },
+    "technical": 0.00002595649691117687,
+    "firstError": {
+      "time": "2026-11-22T12:16:27.0646457+07:00",
+      "phase": "event",
+      "operation": "checkout",
+      "outcome": "http_502",
+      "status": "502",
+      "code": "1502"
+    },
+    "nearFirstError": [
+      {
+        "at": "2026-11-22T05:16:20.486Z",
+        "connections": 11,
+        "blocked": 6
+      },
+      {
+        "at": "2026-11-22T05:16:26.685Z",
+        "connections": 11,
+        "blocked": 7
+      },
+      {
+        "at": "2026-11-22T05:16:33.126Z",
+        "connections": 11,
+        "blocked": 5
+      }
+    ],
+    "writer": {
+      "maxWaiting": 41,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 41,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 354,
+              "p50": 0.013,
+              "p95": 0.031,
+              "p99": 0.083
+            },
+            "pool": {
+              "samples": 354,
+              "p50": 0.027,
+              "p95": 173.763,
+              "p99": 487.618
+            },
+            "begin": {
+              "samples": 354,
+              "p50": 0.331,
+              "p95": 1.221,
+              "p99": 2.384
+            },
+            "advisoryLock": {
+              "samples": 354,
+              "p50": 0.427,
+              "p95": 1.165,
+              "p99": 2.056
+            },
+            "idempotency": {
+              "samples": 354,
+              "p50": 0.434,
+              "p95": 1.18,
+              "p99": 2.141
+            },
+            "buyer": {
+              "samples": 354,
+              "p50": 0.424,
+              "p95": 1.174,
+              "p99": 1.922
+            },
+            "productLocks": {
+              "samples": 354,
+              "p50": 1.091,
+              "p95": 27.498,
+              "p99": 85.936
+            },
+            "saleAndQuota": {
+              "samples": 354,
+              "p50": 1.072,
+              "p95": 2.563,
+              "p99": 4.748
+            },
+            "writes": {
+              "samples": 354,
+              "p50": 1.443,
+              "p95": 3.41,
+              "p99": 8.762
+            },
+            "receipt": {
+              "samples": 354,
+              "p50": 1.062,
+              "p95": 2.689,
+              "p99": 4.49
+            },
+            "commit": {
+              "samples": 354,
+              "p50": 1.909,
+              "p95": 3.921,
+              "p99": 12.398
+            },
+            "transactionMs": {
+              "samples": 354,
+              "p50": 9.984154999954626,
+              "p95": 44.8967240001075,
+              "p99": 105.31043899990618
+            },
+            "queryCount": {
+              "samples": 354,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 354,
+              "p50": 9.84240199974738,
+              "p95": 44.697326000314206,
+              "p99": 105.17932400037535
+            },
+            "totalMs": {
+              "samples": 354,
+              "p50": 10.623,
+              "p95": 187.659,
+              "p99": 531.689
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 14,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 335,
+              "p50": 0.014,
+              "p95": 0.038,
+              "p99": 0.072
+            },
+            "pool": {
+              "samples": 335,
+              "p50": 0.026,
+              "p95": 101.872,
+              "p99": 436.808
+            },
+            "begin": {
+              "samples": 335,
+              "p50": 0.352,
+              "p95": 1.504,
+              "p99": 6.796
+            },
+            "advisoryLock": {
+              "samples": 335,
+              "p50": 0.416,
+              "p95": 1.467,
+              "p99": 3.734
+            },
+            "idempotency": {
+              "samples": 335,
+              "p50": 0.424,
+              "p95": 1.277,
+              "p99": 4.263
+            },
+            "buyer": {
+              "samples": 335,
+              "p50": 0.428,
+              "p95": 1.32,
+              "p99": 3.121
+            },
+            "productLocks": {
+              "samples": 335,
+              "p50": 0.79,
+              "p95": 30.06,
+              "p99": 83.082
+            },
+            "saleAndQuota": {
+              "samples": 335,
+              "p50": 1.04,
+              "p95": 2.599,
+              "p99": 3.923
+            },
+            "writes": {
+              "samples": 335,
+              "p50": 1.392,
+              "p95": 2.653,
+              "p99": 4.025
+            },
+            "receipt": {
+              "samples": 335,
+              "p50": 1.064,
+              "p95": 2.649,
+              "p99": 4.459
+            },
+            "commit": {
+              "samples": 335,
+              "p50": 1.95,
+              "p95": 4.061,
+              "p99": 17.909
+            },
+            "transactionMs": {
+              "samples": 335,
+              "p50": 9.505600000033155,
+              "p95": 55.24780400004238,
+              "p99": 109.34167300001718
+            },
+            "queryCount": {
+              "samples": 335,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 335,
+              "p50": 9.377176999812946,
+              "p95": 55.11652100016363,
+              "p99": 109.17781899985857
+            },
+            "totalMs": {
+              "samples": 335,
+              "p50": 9.993,
+              "p95": 151.969,
+              "p99": 454.327
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 689,
+          "p50": 0.014,
+          "p95": 0.032,
+          "p99": 0.077
+        },
+        "pool": {
+          "samples": 689,
+          "p50": 0.026,
+          "p95": 136.61,
+          "p99": 444.957
+        },
+        "begin": {
+          "samples": 689,
+          "p50": 0.341,
+          "p95": 1.271,
+          "p99": 5.301
+        },
+        "advisoryLock": {
+          "samples": 689,
+          "p50": 0.422,
+          "p95": 1.242,
+          "p99": 2.53
+        },
+        "idempotency": {
+          "samples": 689,
+          "p50": 0.428,
+          "p95": 1.218,
+          "p99": 2.404
+        },
+        "buyer": {
+          "samples": 689,
+          "p50": 0.427,
+          "p95": 1.269,
+          "p99": 2.83
+        },
+        "productLocks": {
+          "samples": 689,
+          "p50": 0.912,
+          "p95": 27.498,
+          "p99": 85.482
+        },
+        "saleAndQuota": {
+          "samples": 689,
+          "p50": 1.056,
+          "p95": 2.563,
+          "p99": 4.609
+        },
+        "writes": {
+          "samples": 689,
+          "p50": 1.411,
+          "p95": 3.19,
+          "p99": 6.636
+        },
+        "receipt": {
+          "samples": 689,
+          "p50": 1.064,
+          "p95": 2.688,
+          "p99": 4.49
+        },
+        "commit": {
+          "samples": 689,
+          "p50": 1.923,
+          "p95": 4.003,
+          "p99": 17.586
+        },
+        "transactionMs": {
+          "samples": 689,
+          "p50": 9.663797999965027,
+          "p95": 47.12141300016083,
+          "p99": 109.34167300001718
+        },
+        "queryCount": {
+          "samples": 689,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 689,
+          "p50": 9.543961000163108,
+          "p95": 46.924704999430105,
+          "p99": 109.17781899985857
+        },
+        "totalMs": {
+          "samples": 689,
+          "p50": 10.309,
+          "p95": 187.481,
+          "p99": 477.816
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 101,
+      "maxLockMs": 83.438,
+      "maxConnections": 11
+    },
+    "dbReasons": {},
+    "checkoutWindows": [
+      {
+        "sinceLaunchSeconds": 20,
+        "count": 742,
+        "p95": 717,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12555
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 25,
+        "count": 1001,
+        "p95": 4547,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 30,
+        "count": 889,
+        "p95": 243,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12522
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 35,
+        "count": 926,
+        "p95": 44,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12495
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 40,
+        "count": 946,
+        "p95": 49,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12507
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 45,
+        "count": 898,
+        "p95": 42,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12450
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 50,
+        "count": 914,
+        "p95": 33,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 55,
+        "count": 942,
+        "p95": 37,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12463
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 60,
+        "count": 896,
+        "p95": 72,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12476
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 65,
+        "count": 921,
+        "p95": 90,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12496
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 70,
+        "count": 898,
+        "p95": 141,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12477
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 75,
+        "count": 923,
+        "p95": 28,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 80,
+        "count": 955,
+        "p95": 117,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12490
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 85,
+        "count": 878,
+        "p95": 170,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12518
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 90,
+        "count": 951,
+        "p95": 284,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12490
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 95,
+        "count": 883,
+        "p95": 66,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12418
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 100,
+        "count": 949,
+        "p95": 27,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 105,
+        "count": 918,
+        "p95": 65,
+        "lockSamples": [
+          4
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12385
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 110,
+        "count": 919,
+        "p95": 60,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12394
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 115,
+        "count": 921,
+        "p95": 114,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12518
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 120,
+        "count": 912,
+        "p95": 145,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12487
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 125,
+        "count": 933,
+        "p95": 32,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 130,
+        "count": 907,
+        "p95": 120,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12437
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 135,
+        "count": 903,
+        "p95": 97,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12415
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 140,
+        "count": 98,
+        "p95": 21,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12421
+        ]
+      }
+    ],
+    "windowsCpuPeak": 56.61651748873231,
+    "vmCpuPeak": 27.962021930997594
+  },
+  {
+    "name": "R20-C-stratified-500-131",
+    "checkoutShare": 0.599978330353757,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 38,
+    "p99": 145.52000000000044,
+    "confirmedPerSecond": 92.275,
+    "census": {
+      "totalVus": 500,
+      "buckets": {
+        "0": 500,
+        "1": 486,
+        "2": 500,
+        "3": 500,
+        "4": 500,
+        "5": 500,
+        "6": 500,
+        "7": 500,
+        "8": 500,
+        "9": 500,
+        "10": 500,
+        "11": 500,
+        "12": 500,
+        "13": 500,
+        "14": 500,
+        "15": 500,
+        "16": 500,
+        "17": 500,
+        "18": 500,
+        "19": 500,
+        "20": 500,
+        "21": 500,
+        "22": 500,
+        "23": 500
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 0,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 173,
+              "p50": 0.019,
+              "p95": 0.046,
+              "p99": 0.09
+            },
+            "pool": {
+              "samples": 173,
+              "p50": 0.029,
+              "p95": 0.099,
+              "p99": 40.619
+            },
+            "begin": {
+              "samples": 173,
+              "p50": 0.366,
+              "p95": 0.91,
+              "p99": 2.081
+            },
+            "advisoryLock": {
+              "samples": 173,
+              "p50": 0.426,
+              "p95": 1.005,
+              "p99": 2.41
+            },
+            "idempotency": {
+              "samples": 173,
+              "p50": 0.483,
+              "p95": 1.27,
+              "p99": 2.715
+            },
+            "buyer": {
+              "samples": 173,
+              "p50": 0.462,
+              "p95": 1.297,
+              "p99": 2.132
+            },
+            "productLocks": {
+              "samples": 173,
+              "p50": 0.672,
+              "p95": 12.592,
+              "p99": 35.191
+            },
+            "saleAndQuota": {
+              "samples": 173,
+              "p50": 1.119,
+              "p95": 2.904,
+              "p99": 3.784
+            },
+            "writes": {
+              "samples": 173,
+              "p50": 1.599,
+              "p95": 4.269,
+              "p99": 10.564
+            },
+            "receipt": {
+              "samples": 173,
+              "p50": 1.101,
+              "p95": 2.438,
+              "p99": 4.315
+            },
+            "commit": {
+              "samples": 173,
+              "p50": 1.928,
+              "p95": 10.796,
+              "p99": 15.844
+            },
+            "transactionMs": {
+              "samples": 173,
+              "p50": 9.362367999972776,
+              "p95": 28.372390000033192,
+              "p99": 60.57956799992826
+            },
+            "queryCount": {
+              "samples": 173,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 173,
+              "p50": 9.203508000005968,
+              "p95": 28.17516400013119,
+              "p99": 60.45148100005463
+            },
+            "totalMs": {
+              "samples": 173,
+              "p50": 9.727,
+              "p95": 28.801,
+              "p99": 82.417
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 173,
+              "p50": 0.018,
+              "p95": 0.039,
+              "p99": 0.093
+            },
+            "pool": {
+              "samples": 173,
+              "p50": 0.028,
+              "p95": 0.07,
+              "p99": 0.199
+            },
+            "begin": {
+              "samples": 173,
+              "p50": 0.332,
+              "p95": 0.93,
+              "p99": 2.13
+            },
+            "advisoryLock": {
+              "samples": 173,
+              "p50": 0.395,
+              "p95": 1.006,
+              "p99": 2.095
+            },
+            "idempotency": {
+              "samples": 173,
+              "p50": 0.416,
+              "p95": 1.094,
+              "p99": 2.289
+            },
+            "buyer": {
+              "samples": 173,
+              "p50": 0.4,
+              "p95": 1.124,
+              "p99": 4.202
+            },
+            "productLocks": {
+              "samples": 173,
+              "p50": 0.682,
+              "p95": 12.07,
+              "p99": 27
+            },
+            "saleAndQuota": {
+              "samples": 173,
+              "p50": 1.091,
+              "p95": 2.366,
+              "p99": 2.991
+            },
+            "writes": {
+              "samples": 173,
+              "p50": 1.538,
+              "p95": 3.686,
+              "p99": 5.993
+            },
+            "receipt": {
+              "samples": 173,
+              "p50": 1.108,
+              "p95": 3.176,
+              "p99": 5.216
+            },
+            "commit": {
+              "samples": 173,
+              "p50": 1.8,
+              "p95": 9.455,
+              "p99": 15.603
+            },
+            "transactionMs": {
+              "samples": 173,
+              "p50": 9.645994999911636,
+              "p95": 24.9664969999576,
+              "p99": 37.72125499998219
+            },
+            "queryCount": {
+              "samples": 173,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 173,
+              "p50": 9.48479200003203,
+              "p95": 24.764902999973856,
+              "p99": 37.40588000032585
+            },
+            "totalMs": {
+              "samples": 173,
+              "p50": 10.062,
+              "p95": 25.744,
+              "p99": 38.06
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 346,
+          "p50": 0.019,
+          "p95": 0.042,
+          "p99": 0.09
+        },
+        "pool": {
+          "samples": 346,
+          "p50": 0.029,
+          "p95": 0.077,
+          "p99": 0.224
+        },
+        "begin": {
+          "samples": 346,
+          "p50": 0.345,
+          "p95": 0.91,
+          "p99": 2.081
+        },
+        "advisoryLock": {
+          "samples": 346,
+          "p50": 0.411,
+          "p95": 1.005,
+          "p99": 2.317
+        },
+        "idempotency": {
+          "samples": 346,
+          "p50": 0.45,
+          "p95": 1.182,
+          "p99": 2.362
+        },
+        "buyer": {
+          "samples": 346,
+          "p50": 0.423,
+          "p95": 1.232,
+          "p99": 2.132
+        },
+        "productLocks": {
+          "samples": 346,
+          "p50": 0.678,
+          "p95": 12.12,
+          "p99": 27
+        },
+        "saleAndQuota": {
+          "samples": 346,
+          "p50": 1.091,
+          "p95": 2.616,
+          "p99": 3.615
+        },
+        "writes": {
+          "samples": 346,
+          "p50": 1.545,
+          "p95": 3.759,
+          "p99": 6.323
+        },
+        "receipt": {
+          "samples": 346,
+          "p50": 1.101,
+          "p95": 2.783,
+          "p99": 4.315
+        },
+        "commit": {
+          "samples": 346,
+          "p50": 1.862,
+          "p95": 9.553,
+          "p99": 15.613
+        },
+        "transactionMs": {
+          "samples": 346,
+          "p50": 9.536669000051916,
+          "p95": 26.279540000017732,
+          "p99": 54.043122000060976
+        },
+        "queryCount": {
+          "samples": 346,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 346,
+          "p50": 9.420753999962471,
+          "p95": 26.10420000005979,
+          "p99": 53.75136699993163
+        },
+        "totalMs": {
+          "samples": 346,
+          "p50": 9.858,
+          "p95": 26.619,
+          "p99": 61.069
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 40,
+      "maxLockMs": 86.404,
+      "maxConnections": 11
+    },
+    "dbReasons": {},
+    "checkoutWindows": [
+      {
+        "sinceLaunchSeconds": 20,
+        "count": 495,
+        "p95": 520,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12928
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 25,
+        "count": 389,
+        "p95": 4551,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 30,
+        "count": 522,
+        "p95": 97,
+        "lockSamples": [
+          7
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          13033
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 35,
+        "count": 403,
+        "p95": 43,
+        "lockSamples": [
+          3
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12940
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 40,
+        "count": 506,
+        "p95": 28,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12888
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 45,
+        "count": 421,
+        "p95": 36,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12894
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 50,
+        "count": 481,
+        "p95": 32,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 55,
+        "count": 454,
+        "p95": 30,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12898
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 60,
+        "count": 465,
+        "p95": 28,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12903
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 65,
+        "count": 470,
+        "p95": 38,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          8
+        ],
+        "memoryAvailableMiB": [
+          12898
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 70,
+        "count": 450,
+        "p95": 29,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12909
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 75,
+        "count": 456,
+        "p95": 29,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 80,
+        "count": 473,
+        "p95": 31,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12927
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 85,
+        "count": 451,
+        "p95": 36,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12930
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 90,
+        "count": 472,
+        "p95": 30,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12928
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 95,
+        "count": 459,
+        "p95": 35,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12983
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 100,
+        "count": 448,
+        "p95": 28,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 105,
+        "count": 473,
+        "p95": 155,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12980
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 110,
+        "count": 439,
+        "p95": 37,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12952
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 115,
+        "count": 469,
+        "p95": 37,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12848
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 120,
+        "count": 468,
+        "p95": 38,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12761
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 125,
+        "count": 457,
+        "p95": 23,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 130,
+        "count": 457,
+        "p95": 42,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12490
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 135,
+        "count": 450,
+        "p95": 59,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12303
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 140,
+        "count": 47,
+        "p95": 19,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12323
+        ]
+      }
+    ],
+    "windowsCpuPeak": 51.64386278009121,
+    "vmCpuPeak": 18.736645299145295
+  },
+  {
+    "name": "R20-C-stratified-500-137",
+    "checkoutShare": 0.6001949740034662,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 35,
+    "p99": 130.57000000000153,
+    "confirmedPerSecond": 92.34166666666667,
+    "census": {
+      "totalVus": 500,
+      "buckets": {
+        "0": 500,
+        "1": 487,
+        "2": 500,
+        "3": 500,
+        "4": 500,
+        "5": 500,
+        "6": 500,
+        "7": 500,
+        "8": 500,
+        "9": 500,
+        "10": 500,
+        "11": 500,
+        "12": 500,
+        "13": 500,
+        "14": 500,
+        "15": 500,
+        "16": 500,
+        "17": 500,
+        "18": 500,
+        "19": 500,
+        "20": 500,
+        "21": 500,
+        "22": 500,
+        "23": 500
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 2,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 173,
+              "p50": 0.014,
+              "p95": 0.031,
+              "p99": 0.044
+            },
+            "pool": {
+              "samples": 173,
+              "p50": 0.026,
+              "p95": 0.064,
+              "p99": 0.217
+            },
+            "begin": {
+              "samples": 173,
+              "p50": 0.312,
+              "p95": 1.103,
+              "p99": 1.991
+            },
+            "advisoryLock": {
+              "samples": 173,
+              "p50": 0.386,
+              "p95": 1.146,
+              "p99": 1.816
+            },
+            "idempotency": {
+              "samples": 173,
+              "p50": 0.413,
+              "p95": 1.205,
+              "p99": 2.536
+            },
+            "buyer": {
+              "samples": 173,
+              "p50": 0.433,
+              "p95": 1.176,
+              "p99": 1.875
+            },
+            "productLocks": {
+              "samples": 173,
+              "p50": 0.691,
+              "p95": 8.966,
+              "p99": 40.154
+            },
+            "saleAndQuota": {
+              "samples": 173,
+              "p50": 1.072,
+              "p95": 2.499,
+              "p99": 11.531
+            },
+            "writes": {
+              "samples": 173,
+              "p50": 1.377,
+              "p95": 3.535,
+              "p99": 6.416
+            },
+            "receipt": {
+              "samples": 173,
+              "p50": 1.013,
+              "p95": 3.056,
+              "p99": 5.498
+            },
+            "commit": {
+              "samples": 173,
+              "p50": 1.804,
+              "p95": 4.856,
+              "p99": 15.129
+            },
+            "transactionMs": {
+              "samples": 173,
+              "p50": 8.614913000026718,
+              "p95": 25.693496999912895,
+              "p99": 57.38684000005014
+            },
+            "queryCount": {
+              "samples": 173,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 173,
+              "p50": 8.459942999877967,
+              "p95": 25.57458000013139,
+              "p99": 57.119330999907106
+            },
+            "totalMs": {
+              "samples": 173,
+              "p50": 8.965,
+              "p95": 28.692,
+              "p99": 58.188
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 2,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 174,
+              "p50": 0.016,
+              "p95": 0.037,
+              "p99": 0.076
+            },
+            "pool": {
+              "samples": 174,
+              "p50": 0.028,
+              "p95": 0.134,
+              "p99": 27.352
+            },
+            "begin": {
+              "samples": 174,
+              "p50": 0.318,
+              "p95": 1.185,
+              "p99": 3.047
+            },
+            "advisoryLock": {
+              "samples": 174,
+              "p50": 0.441,
+              "p95": 1.459,
+              "p99": 9.453
+            },
+            "idempotency": {
+              "samples": 174,
+              "p50": 0.418,
+              "p95": 1.763,
+              "p99": 7.61
+            },
+            "buyer": {
+              "samples": 174,
+              "p50": 0.386,
+              "p95": 1.215,
+              "p99": 5.584
+            },
+            "productLocks": {
+              "samples": 174,
+              "p50": 0.559,
+              "p95": 16.157,
+              "p99": 55.732
+            },
+            "saleAndQuota": {
+              "samples": 174,
+              "p50": 0.98,
+              "p95": 2.807,
+              "p99": 5.24
+            },
+            "writes": {
+              "samples": 174,
+              "p50": 1.371,
+              "p95": 3.233,
+              "p99": 4.758
+            },
+            "receipt": {
+              "samples": 174,
+              "p50": 1.053,
+              "p95": 2.377,
+              "p99": 3.456
+            },
+            "commit": {
+              "samples": 174,
+              "p50": 1.803,
+              "p95": 4.062,
+              "p99": 9.374
+            },
+            "transactionMs": {
+              "samples": 174,
+              "p50": 8.398161999997683,
+              "p95": 29.40070400002878,
+              "p99": 100.37448999995831
+            },
+            "queryCount": {
+              "samples": 174,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 174,
+              "p50": 8.29484699992463,
+              "p95": 29.212796000065282,
+              "p99": 100.1080780000193
+            },
+            "totalMs": {
+              "samples": 174,
+              "p50": 8.808,
+              "p95": 30.851,
+              "p99": 105.073
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 347,
+          "p50": 0.016,
+          "p95": 0.031,
+          "p99": 0.045
+        },
+        "pool": {
+          "samples": 347,
+          "p50": 0.027,
+          "p95": 0.076,
+          "p99": 11.716
+        },
+        "begin": {
+          "samples": 347,
+          "p50": 0.316,
+          "p95": 1.103,
+          "p99": 2.586
+        },
+        "advisoryLock": {
+          "samples": 347,
+          "p50": 0.414,
+          "p95": 1.372,
+          "p99": 3.402
+        },
+        "idempotency": {
+          "samples": 347,
+          "p50": 0.417,
+          "p95": 1.307,
+          "p99": 3.29
+        },
+        "buyer": {
+          "samples": 347,
+          "p50": 0.407,
+          "p95": 1.183,
+          "p99": 3.146
+        },
+        "productLocks": {
+          "samples": 347,
+          "p50": 0.659,
+          "p95": 11.227,
+          "p99": 40.154
+        },
+        "saleAndQuota": {
+          "samples": 347,
+          "p50": 1.04,
+          "p95": 2.549,
+          "p99": 6.691
+        },
+        "writes": {
+          "samples": 347,
+          "p50": 1.377,
+          "p95": 3.271,
+          "p99": 6.03
+        },
+        "receipt": {
+          "samples": 347,
+          "p50": 1.046,
+          "p95": 2.639,
+          "p99": 4.164
+        },
+        "commit": {
+          "samples": 347,
+          "p50": 1.804,
+          "p95": 4.128,
+          "p99": 12.748
+        },
+        "transactionMs": {
+          "samples": 347,
+          "p50": 8.442082999972627,
+          "p95": 28.248670000000857,
+          "p99": 57.38684000005014
+        },
+        "queryCount": {
+          "samples": 347,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 347,
+          "p50": 8.340036999899894,
+          "p95": 28.115277000004426,
+          "p99": 57.119330999907106
+        },
+        "totalMs": {
+          "samples": 347,
+          "p50": 8.809,
+          "p95": 29.858,
+          "p99": 101.679
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 32,
+      "maxLockMs": 37.734,
+      "maxConnections": 11
+    },
+    "dbReasons": {},
+    "checkoutWindows": [
+      {
+        "sinceLaunchSeconds": 20,
+        "count": 500,
+        "p95": 567,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12916
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 25,
+        "count": 388,
+        "p95": 4658,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 30,
+        "count": 517,
+        "p95": 90,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12893
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 35,
+        "count": 404,
+        "p95": 35,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12899
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 40,
+        "count": 509,
+        "p95": 54,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12885
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 45,
+        "count": 416,
+        "p95": 28,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12873
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 50,
+        "count": 484,
+        "p95": 26,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 55,
+        "count": 459,
+        "p95": 26,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12853
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 60,
+        "count": 462,
+        "p95": 26,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12916
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 65,
+        "count": 471,
+        "p95": 25,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12833
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 70,
+        "count": 451,
+        "p95": 24,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12827
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 75,
+        "count": 455,
+        "p95": 24,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 80,
+        "count": 473,
+        "p95": 33,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12818
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 85,
+        "count": 449,
+        "p95": 28,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12831
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 90,
+        "count": 475,
+        "p95": 38,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          8
+        ],
+        "memoryAvailableMiB": [
+          12865
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 95,
+        "count": 454,
+        "p95": 27,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12843
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 100,
+        "count": 450,
+        "p95": 25,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 105,
+        "count": 473,
+        "p95": 31,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12827
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 110,
+        "count": 445,
+        "p95": 88,
+        "lockSamples": [
+          4
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12790
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 115,
+        "count": 464,
+        "p95": 31,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12878
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 120,
+        "count": 468,
+        "p95": 31,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12936
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 125,
+        "count": 453,
+        "p95": 24,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 130,
+        "count": 459,
+        "p95": 42,
+        "lockSamples": [
+          2
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12889
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 135,
+        "count": 453,
+        "p95": 92,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12793
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 140,
+        "count": 50,
+        "p95": 14,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12753
+        ]
+      }
+    ],
+    "windowsCpuPeak": 52.5730785965745,
+    "vmCpuPeak": 19.402985074626866
+  },
+  {
+    "name": "R20-C-stratified-500-149",
+    "checkoutShare": 0.6002165087956698,
+    "quality": {
+      "error": true,
+      "throughput": true,
+      "audit": true,
+      "reconciliation": true,
+      "eventError": true,
+      "latency": true,
+      "capacity": true,
+      "confirmationRatio": true,
+      "mix": true,
+      "activeWork": true,
+      "readBack": true
+    },
+    "p95": 34,
+    "p99": 163.3600000000024,
+    "confirmedPerSecond": 92.39166666666667,
+    "census": {
+      "totalVus": 500,
+      "buckets": {
+        "0": 500,
+        "1": 485,
+        "2": 500,
+        "3": 500,
+        "4": 500,
+        "5": 500,
+        "6": 500,
+        "7": 500,
+        "8": 500,
+        "9": 500,
+        "10": 500,
+        "11": 500,
+        "12": 500,
+        "13": 500,
+        "14": 500,
+        "15": 500,
+        "16": 500,
+        "17": 500,
+        "18": 500,
+        "19": 500,
+        "20": 500,
+        "21": 500,
+        "22": 500,
+        "23": 500
+      }
+    },
+    "technical": 0,
+    "firstError": null,
+    "nearFirstError": [],
+    "writer": {
+      "maxWaiting": 0,
+      "outcomes": {},
+      "backend": {
+        "00c617bb0fe6": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 174,
+              "p50": 0.013,
+              "p95": 0.034,
+              "p99": 0.113
+            },
+            "pool": {
+              "samples": 174,
+              "p50": 0.026,
+              "p95": 0.076,
+              "p99": 0.234
+            },
+            "begin": {
+              "samples": 174,
+              "p50": 0.302,
+              "p95": 0.743,
+              "p99": 1.988
+            },
+            "advisoryLock": {
+              "samples": 174,
+              "p50": 0.373,
+              "p95": 0.907,
+              "p99": 2.997
+            },
+            "idempotency": {
+              "samples": 174,
+              "p50": 0.376,
+              "p95": 0.984,
+              "p99": 4.348
+            },
+            "buyer": {
+              "samples": 174,
+              "p50": 0.387,
+              "p95": 1.133,
+              "p99": 2.289
+            },
+            "productLocks": {
+              "samples": 174,
+              "p50": 0.502,
+              "p95": 7.584,
+              "p99": 49.101
+            },
+            "saleAndQuota": {
+              "samples": 174,
+              "p50": 0.899,
+              "p95": 2.42,
+              "p99": 3.164
+            },
+            "writes": {
+              "samples": 174,
+              "p50": 1.272,
+              "p95": 3.459,
+              "p99": 4.549
+            },
+            "receipt": {
+              "samples": 174,
+              "p50": 0.941,
+              "p95": 2.583,
+              "p99": 3.259
+            },
+            "commit": {
+              "samples": 174,
+              "p50": 1.749,
+              "p95": 3.662,
+              "p99": 13.28
+            },
+            "transactionMs": {
+              "samples": 174,
+              "p50": 7.762810999993235,
+              "p95": 21.25597000005655,
+              "p99": 63.068177999928594
+            },
+            "queryCount": {
+              "samples": 174,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 174,
+              "p50": 7.647973000188358,
+              "p95": 21.120517000206746,
+              "p99": 62.93479099997785
+            },
+            "totalMs": {
+              "samples": 174,
+              "p50": 8.102,
+              "p95": 21.558,
+              "p99": 63.496
+            }
+          }
+        },
+        "f13304fadfa5": {
+          "failures": {},
+          "maxWaiting": 0,
+          "phaseTimes": {
+            "canonicalize": {
+              "samples": 173,
+              "p50": 0.015,
+              "p95": 0.035,
+              "p99": 0.05
+            },
+            "pool": {
+              "samples": 173,
+              "p50": 0.026,
+              "p95": 0.068,
+              "p99": 0.19
+            },
+            "begin": {
+              "samples": 173,
+              "p50": 0.322,
+              "p95": 0.811,
+              "p99": 1.389
+            },
+            "advisoryLock": {
+              "samples": 173,
+              "p50": 0.403,
+              "p95": 1.018,
+              "p99": 1.621
+            },
+            "idempotency": {
+              "samples": 173,
+              "p50": 0.409,
+              "p95": 1.092,
+              "p99": 1.603
+            },
+            "buyer": {
+              "samples": 173,
+              "p50": 0.388,
+              "p95": 1.492,
+              "p99": 2.218
+            },
+            "productLocks": {
+              "samples": 173,
+              "p50": 0.562,
+              "p95": 9.269,
+              "p99": 52.565
+            },
+            "saleAndQuota": {
+              "samples": 173,
+              "p50": 0.935,
+              "p95": 2.247,
+              "p99": 4.737
+            },
+            "writes": {
+              "samples": 173,
+              "p50": 1.305,
+              "p95": 3.166,
+              "p99": 5.139
+            },
+            "receipt": {
+              "samples": 173,
+              "p50": 0.945,
+              "p95": 2.581,
+              "p99": 3.862
+            },
+            "commit": {
+              "samples": 173,
+              "p50": 1.711,
+              "p95": 3.757,
+              "p99": 5.529
+            },
+            "transactionMs": {
+              "samples": 173,
+              "p50": 7.913153999950737,
+              "p95": 20.563317999942228,
+              "p99": 62.51373800006695
+            },
+            "queryCount": {
+              "samples": 173,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "queryTotalMs": {
+              "samples": 173,
+              "p50": 7.793671000166796,
+              "p95": 20.438306999974884,
+              "p99": 62.383129999856465
+            },
+            "totalMs": {
+              "samples": 173,
+              "p50": 8.237,
+              "p95": 20.901,
+              "p99": 62.919
+            }
+          }
+        }
+      },
+      "phaseTimes": {
+        "canonicalize": {
+          "samples": 347,
+          "p50": 0.014,
+          "p95": 0.034,
+          "p99": 0.07
+        },
+        "pool": {
+          "samples": 347,
+          "p50": 0.026,
+          "p95": 0.072,
+          "p99": 0.19
+        },
+        "begin": {
+          "samples": 347,
+          "p50": 0.31,
+          "p95": 0.747,
+          "p99": 1.671
+        },
+        "advisoryLock": {
+          "samples": 347,
+          "p50": 0.393,
+          "p95": 0.952,
+          "p99": 2.605
+        },
+        "idempotency": {
+          "samples": 347,
+          "p50": 0.394,
+          "p95": 1.073,
+          "p99": 3.027
+        },
+        "buyer": {
+          "samples": 347,
+          "p50": 0.388,
+          "p95": 1.212,
+          "p99": 2.218
+        },
+        "productLocks": {
+          "samples": 347,
+          "p50": 0.52,
+          "p95": 8.331,
+          "p99": 49.101
+        },
+        "saleAndQuota": {
+          "samples": 347,
+          "p50": 0.913,
+          "p95": 2.319,
+          "p99": 3.237
+        },
+        "writes": {
+          "samples": 347,
+          "p50": 1.298,
+          "p95": 3.166,
+          "p99": 5.049
+        },
+        "receipt": {
+          "samples": 347,
+          "p50": 0.942,
+          "p95": 2.581,
+          "p99": 3.642
+        },
+        "commit": {
+          "samples": 347,
+          "p50": 1.734,
+          "p95": 3.662,
+          "p99": 8.685
+        },
+        "transactionMs": {
+          "samples": 347,
+          "p50": 7.831666000070982,
+          "p95": 20.563317999942228,
+          "p99": 62.51373800006695
+        },
+        "queryCount": {
+          "samples": 347,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9
+        },
+        "queryTotalMs": {
+          "samples": 347,
+          "p50": 7.704630999593064,
+          "p95": 20.438306999974884,
+          "p99": 62.383129999856465
+        },
+        "totalMs": {
+          "samples": 347,
+          "p50": 8.215,
+          "p95": 20.901,
+          "p99": 62.919
+        }
+      }
+    },
+    "postgres": {
+      "samples": 24,
+      "lockCount": 41,
+      "maxLockMs": 72.222,
+      "maxConnections": 11
+    },
+    "dbReasons": {},
+    "checkoutWindows": [
+      {
+        "sinceLaunchSeconds": 20,
+        "count": 485,
+        "p95": 366,
+        "lockSamples": [
+          4
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12981
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 25,
+        "count": 403,
+        "p95": 4522,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 30,
+        "count": 516,
+        "p95": 76,
+        "lockSamples": [
+          6
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          13029
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 35,
+        "count": 409,
+        "p95": 47,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12994
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 40,
+        "count": 504,
+        "p95": 34,
+        "lockSamples": [
+          3
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12979
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 45,
+        "count": 423,
+        "p95": 32,
+        "lockSamples": [
+          3
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12931
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 50,
+        "count": 476,
+        "p95": 19,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 55,
+        "count": 467,
+        "p95": 26,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12946
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 60,
+        "count": 456,
+        "p95": 28,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12956
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 65,
+        "count": 473,
+        "p95": 22,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12955
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 70,
+        "count": 451,
+        "p95": 25,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12936
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 75,
+        "count": 455,
+        "p95": 22,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 80,
+        "count": 468,
+        "p95": 27,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          8
+        ],
+        "memoryAvailableMiB": [
+          12930
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 85,
+        "count": 454,
+        "p95": 42,
+        "lockSamples": [
+          3
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12918
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 90,
+        "count": 469,
+        "p95": 86,
+        "lockSamples": [
+          4
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12955
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 95,
+        "count": 453,
+        "p95": 35,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12933
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 100,
+        "count": 456,
+        "p95": 19,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 105,
+        "count": 471,
+        "p95": 57,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12945
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 110,
+        "count": 452,
+        "p95": 42,
+        "lockSamples": [
+          5
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12916
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 115,
+        "count": 464,
+        "p95": 25,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          11
+        ],
+        "memoryAvailableMiB": [
+          12880
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 120,
+        "count": 466,
+        "p95": 30,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          9
+        ],
+        "memoryAvailableMiB": [
+          12901
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 125,
+        "count": 449,
+        "p95": 24,
+        "lockSamples": [],
+        "connections": [],
+        "memoryAvailableMiB": []
+      },
+      {
+        "sinceLaunchSeconds": 130,
+        "count": 465,
+        "p95": 31,
+        "lockSamples": [
+          3
+        ],
+        "connections": [
+          8
+        ],
+        "memoryAvailableMiB": [
+          12889
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 135,
+        "count": 458,
+        "p95": 27,
+        "lockSamples": [
+          1
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12845
+        ]
+      },
+      {
+        "sinceLaunchSeconds": 140,
+        "count": 46,
+        "p95": 14,
+        "lockSamples": [
+          0
+        ],
+        "connections": [
+          10
+        ],
+        "memoryAvailableMiB": [
+          12832
+        ]
+      }
+    ],
+    "windowsCpuPeak": 42.10450516503227,
+    "vmCpuPeak": 20.634067705534655
+  }
+]

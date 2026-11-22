@@ -1,0 +1,5 @@
+services:
+  backend:
+    ports: ["127.0.0.1::3000"]
+    environment:
+      CHECKOUT_FIXTURE_POOL: ${CHECKOUT_FIXTURE_POOL:-5}

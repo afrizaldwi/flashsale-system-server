@@ -1,0 +1,46 @@
+services:
+  redis-session:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+    tmpfs: [/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 1s
+      retries: 10
+  db-primary:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${FIXTURE_PASSWORD:?Set a disposable password}
+      POSTGRES_DB: flashsale_db
+    volumes:
+      - c1-data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/10-products.sql:ro
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/20-schema.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres -d flashsale_db"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  backend:
+    build: ./backend
+    environment:
+      POSTGRES_HOST: db-primary
+      POSTGRES_PASSWORD: ${FIXTURE_PASSWORD:?Set a disposable password}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
+      SESSION_REDIS_URL: redis://redis-session:6379
+      SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
+      ASSET_DIR: /frontend
+      AUDIT_SQL: /audit.sql
+      CHECKOUT_DIAGNOSTICS: ${CHECKOUT_DIAGNOSTICS:-no}
+    volumes:
+      - ./frontend:/frontend:ro
+      - ./database/audit.sql:/audit.sql:ro
+    ports: ["127.0.0.1:${FIXTURE_PORT:-18271}:3000"]
+    depends_on:
+      redis-session:
+        condition: service_healthy
+      db-primary:
+        condition: service_healthy
+volumes:
+  c1-data:

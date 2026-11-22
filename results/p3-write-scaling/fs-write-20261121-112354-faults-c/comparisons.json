@@ -1,0 +1,284 @@
+{
+  "inputDirectories": [
+    "results/p3-write-scaling/fs-write-20261121-110421-initial-a",
+    "results/p3-write-scaling/fs-write-20261121-111349-repeat-a",
+    "results/p3-write-scaling/fs-write-20261121-112354-faults-c"
+  ],
+  "trials": [
+    {
+      "workload": {
+        "name": "checkout-100",
+        "vus": 100,
+        "catalog": 10,
+        "auto": false,
+        "duration": "60s",
+        "cartProfile": "cross",
+        "limited": false
+      },
+      "A": {
+        "rate": 273.2312244662775,
+        "technicalPercent": 0.16342539630658603,
+        "checkoutP95": 458.82007999999877,
+        "catalogP95": 205.91843999999946,
+        "perDatabaseCore": 135.97539474952643,
+        "perDatabaseMemoryGiB": 273.2312244662775,
+        "observedDiskWriteDeltaBytes": 226100000
+      },
+      "repeat": {
+        "rate": 277.4712045838078,
+        "technicalPercent": 0,
+        "checkoutP95": 279.99185,
+        "catalogP95": 158.70294999999996,
+        "perDatabaseCore": 113.67422485270981,
+        "perDatabaseMemoryGiB": 277.4712045838078,
+        "observedDiskWriteDeltaBytes": 122932000
+      },
+      "C": {
+        "rate": 50.19247080117977,
+        "technicalPercent": 14.775977121067681,
+        "checkoutP95": 1912.6681199999996,
+        "catalogP95": 8.733879999999997,
+        "perDatabaseCore": 36.916633954065325,
+        "perDatabaseMemoryGiB": 33.461647200786516,
+        "observedDiskWriteDeltaBytes": 156787000
+      },
+      "throughputChangePercent": -81.63003847776754,
+      "technicalChangePoints": 14.612551724761095
+    },
+    {
+      "workload": {
+        "name": "checkout-500",
+        "vus": 500,
+        "catalog": 10,
+        "auto": false,
+        "duration": "60s",
+        "cartProfile": "cross",
+        "limited": false
+      },
+      "A": {
+        "rate": 264.726540851302,
+        "technicalPercent": 15.486603443513488,
+        "checkoutP95": 1549.601475,
+        "catalogP95": 1278.127625,
+        "perDatabaseCore": 148.6615294361697,
+        "perDatabaseMemoryGiB": 264.726540851302,
+        "observedDiskWriteDeltaBytes": 213000000
+      },
+      "repeat": {
+        "rate": 238.83955858850464,
+        "technicalPercent": 17.215643347596775,
+        "checkoutP95": 1557.9247599999999,
+        "catalogP95": 1440.7113499999998,
+        "perDatabaseCore": 121.52005083959668,
+        "perDatabaseMemoryGiB": 238.83955858850464,
+        "observedDiskWriteDeltaBytes": 225900000
+      },
+      "C": {
+        "rate": 49.30496997941016,
+        "technicalPercent": 74.61110538786443,
+        "checkoutP95": 1733.7939099999999,
+        "catalogP95": 31.94675499999997,
+        "perDatabaseCore": 34.33334337733403,
+        "perDatabaseMemoryGiB": 32.86997998627344,
+        "observedDiskWriteDeltaBytes": 241760000
+      },
+      "throughputChangePercent": -81.37513155241017,
+      "technicalChangePoints": 59.12450194435094
+    },
+    {
+      "workload": {
+        "name": "checkout-1000",
+        "vus": 1000,
+        "catalog": 10,
+        "auto": false,
+        "duration": "60s",
+        "cartProfile": "cross",
+        "limited": false
+      },
+      "A": {
+        "rate": 267.39144047660614,
+        "technicalPercent": 47.51774894026474,
+        "checkoutP95": 1568.76705,
+        "catalogP95": 1481.14515,
+        "perDatabaseCore": 155.81343772309663,
+        "perDatabaseMemoryGiB": 267.39144047660614,
+        "observedDiskWriteDeltaBytes": 221000000
+      },
+      "repeat": {
+        "rate": 202.77452495443558,
+        "technicalPercent": 57.56797820506103,
+        "checkoutP95": 1590.2597,
+        "catalogP95": 1527.5946999999999,
+        "perDatabaseCore": 124.51995760043943,
+        "perDatabaseMemoryGiB": 202.77452495443558,
+        "observedDiskWriteDeltaBytes": 181000000
+      },
+      "C": {
+        "rate": 37.59691468035658,
+        "technicalPercent": 84.17469068367166,
+        "checkoutP95": 1679.2619000000002,
+        "catalogP95": 101.55620499999962,
+        "perDatabaseCore": 28.405042822874425,
+        "perDatabaseMemoryGiB": 25.064609786904388,
+        "observedDiskWriteDeltaBytes": 183700000
+      },
+      "throughputChangePercent": -85.93937239975118,
+      "technicalChangePoints": 36.65694174340692
+    },
+    {
+      "workload": {
+        "name": "balanced-100",
+        "vus": 100,
+        "catalog": 40,
+        "auto": false,
+        "duration": "60s",
+        "cartProfile": "balanced",
+        "limited": false
+      },
+      "A": {
+        "rate": 255.91380610669296,
+        "technicalPercent": 0,
+        "checkoutP95": 185.29405999999997,
+        "catalogP95": 29.177300000000002,
+        "perDatabaseCore": 139.16300394610673,
+        "perDatabaseMemoryGiB": 255.91380610669296,
+        "observedDiskWriteDeltaBytes": 205000000
+      },
+      "C": {
+        "rate": 94.3565353012653,
+        "technicalPercent": 2.866335185726821,
+        "checkoutP95": 1503.66165,
+        "catalogP95": 10.59798,
+        "perDatabaseCore": 44.04107506982541,
+        "perDatabaseMemoryGiB": 62.904356867510195,
+        "observedDiskWriteDeltaBytes": 287500000
+      },
+      "throughputChangePercent": -63.12956431044321,
+      "technicalChangePoints": 2.866335185726821
+    },
+    {
+      "workload": {
+        "name": "hot-100",
+        "vus": 100,
+        "catalog": 10,
+        "auto": false,
+        "duration": "60s",
+        "cartProfile": "hot",
+        "limited": false
+      },
+      "A": {
+        "rate": 164.7221288424429,
+        "technicalPercent": 0,
+        "checkoutP95": 586.4264,
+        "catalogP95": 435.945825,
+        "perDatabaseCore": 145.96339930803822,
+        "perDatabaseMemoryGiB": 164.7221288424429,
+        "observedDiskWriteDeltaBytes": 154000000
+      },
+      "C": {
+        "rate": 43.22994666852122,
+        "technicalPercent": 17.442482611021937,
+        "checkoutP95": 2081.1910199999998,
+        "catalogP95": 6.46768,
+        "perDatabaseCore": 59.84488025728562,
+        "perDatabaseMemoryGiB": 28.819964445680814,
+        "observedDiskWriteDeltaBytes": 164000000
+      },
+      "throughputChangePercent": -73.75583537420721,
+      "technicalChangePoints": 17.442482611021937
+    },
+    {
+      "workload": {
+        "name": "limited-hot-100",
+        "vus": 100,
+        "catalog": 10,
+        "auto": false,
+        "duration": "60s",
+        "cartProfile": "hot",
+        "limited": true
+      },
+      "A": {
+        "rate": 0.8304474826564905,
+        "technicalPercent": 0,
+        "checkoutP95": 58.97051999999984,
+        "catalogP95": 8.446840000000009,
+        "perDatabaseCore": 0.7635830594199501,
+        "perDatabaseMemoryGiB": 0.8304474826564905,
+        "observedDiskWriteDeltaBytes": 5000000
+      },
+      "C": {
+        "rate": 0.8114134980550337,
+        "technicalPercent": 1.3440860215053763,
+        "checkoutP95": 1643.4074749999997,
+        "catalogP95": 5.543204999999991,
+        "perDatabaseCore": 1.1119823188365543,
+        "perDatabaseMemoryGiB": 0.5409423320366892,
+        "observedDiskWriteDeltaBytes": 115000000
+      },
+      "throughputChangePercent": -2.2920154493779155,
+      "technicalChangePoints": 1.3440860215053763
+    },
+    {
+      "workload": {
+        "name": "browse-100",
+        "vus": 100,
+        "catalog": 90,
+        "auto": false,
+        "duration": "60s",
+        "cartProfile": "cross",
+        "limited": false
+      },
+      "A": {
+        "rate": 47.98670795098192,
+        "technicalPercent": 0,
+        "checkoutP95": 34.81325999999998,
+        "catalogP95": 10.2146,
+        "perDatabaseCore": 82.77851983954099,
+        "perDatabaseMemoryGiB": 47.98670795098192,
+        "observedDiskWriteDeltaBytes": 37000000
+      },
+      "C": {
+        "rate": 32.91823668920269,
+        "technicalPercent": 1.1642542479546885,
+        "checkoutP95": 2099.325539999998,
+        "catalogP95": 9.8241,
+        "perDatabaseCore": 27.089854494673656,
+        "perDatabaseMemoryGiB": 21.945491126135128,
+        "observedDiskWriteDeltaBytes": 147000000
+      },
+      "throughputChangePercent": -31.40134404963051,
+      "technicalChangePoints": 1.1642542479546885
+    },
+    {
+      "workload": {
+        "name": "mixed-100",
+        "vus": 100,
+        "catalog": 70,
+        "auto": false,
+        "duration": "60s",
+        "cartProfile": "cross",
+        "limited": false
+      },
+      "A": {
+        "rate": 127.65875835274818,
+        "technicalPercent": 0.09706099312808168,
+        "checkoutP95": 380.3469,
+        "catalogP95": 41.659525,
+        "perDatabaseCore": 92.77188935921528,
+        "perDatabaseMemoryGiB": 127.65875835274818,
+        "observedDiskWriteDeltaBytes": 129000000
+      },
+      "C": {
+        "rate": 63.9956267838155,
+        "technicalPercent": 0.16320820704126837,
+        "checkoutP95": 1502.78201,
+        "catalogP95": 8.285909999999998,
+        "perDatabaseCore": 39.60656448398537,
+        "perDatabaseMemoryGiB": 42.66375118921034,
+        "observedDiskWriteDeltaBytes": 235000000
+      },
+      "throughputChangePercent": -49.86977187496839,
+      "technicalChangePoints": 0.06614721391318669
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "control": {
+    "qualified": true,
+    "ordersPerSecond": 92.33333333333333,
+    "source": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+    "measuredRates": [
+      {
+        "run": "R25-C-standard-500-131-control",
+        "lanes": {
+          "single": 92.53333333333333
+        },
+        "commitsPerSecond": 92.53333333333333,
+        "p95Ms": 105
+      },
+      {
+        "run": "R25-C-standard-500-137-control",
+        "lanes": {
+          "single": 92.33333333333333
+        },
+        "commitsPerSecond": 92.33333333333333,
+        "p95Ms": 65
+      }
+    ],
+    "profile": "C-standard",
+    "tier": 500
+  },
+  "candidate": {
+    "qualified": true,
+    "ordersPerSecond": 45.983333333333334,
+    "source": "R25 C-standard at 500 VUs, slowest tested writer across all qualifying repetitions",
+    "measuredRates": [
+      {
+        "run": "R25-C-standard-500-131-escrow",
+        "lanes": {
+          "a": 46.3,
+          "b": 46.2
+        },
+        "commitsPerSecond": 92.5,
+        "p95Ms": 97.34999999999945
+      },
+      {
+        "run": "R25-C-standard-500-137-escrow",
+        "lanes": {
+          "a": 46.15,
+          "b": 45.983333333333334
+        },
+        "commitsPerSecond": 92.13333333333334,
+        "p95Ms": 185
+      }
+    ],
+    "profile": "C-standard",
+    "tier": 500
+  },
+  "wal": {
+    "bytesPerCommit": 1567.5334053664685,
+    "single": [
+      {
+        "run": "R25-C-standard-500-131-control",
+        "walBytes": 8704513,
+        "confirmedDatabaseOrders": 5553,
+        "bytesPerDatabaseOrder": 1567.5334053664685,
+        "sampleStart": "2026-11-22T07:10:07.906Z",
+        "sampleEnd": "2026-11-22T07:11:29.085Z"
+      },
+      {
+        "run": "R25-C-standard-500-137-control",
+        "walBytes": 8585068,
+        "confirmedDatabaseOrders": 5560,
+        "bytesPerDatabaseOrder": 1544.0769784172662,
+        "sampleStart": "2026-11-22T07:14:55.822Z",
+        "sampleEnd": "2026-11-22T07:16:16.249Z"
+      }
+    ],
+    "distributed": [
+      {
+        "run": "R25-C-standard-500-131-escrow",
+        "walBytes": 11313366,
+        "confirmedDatabaseOrders": 5553,
+        "bytesPerDatabaseOrder": 2037.343057806591,
+        "sampleStart": "2026-11-22T07:11:43.120Z",
+        "sampleEnd": "2026-11-22T07:13:03.923Z"
+      },
+      {
+        "run": "R25-C-standard-500-137-escrow",
+        "walBytes": 11100077,
+        "confirmedDatabaseOrders": 5530,
+        "bytesPerDatabaseOrder": 2007.2471971066907,
+        "sampleStart": "2026-11-22T07:13:18.754Z",
+        "sampleEnd": "2026-11-22T07:14:39.806Z"
+      }
+    ],
+    "method": "First-to-last pg_stat_wal counters divided by audited orders per run. The sampled intervals are approximate. The estimate includes each scenario’s background WAL and excludes unrelated services."
+  },
+  "registry": {
+    "qualified": false,
+    "source": "Registry shared with route resolution and key binding. No independent saturation unit rate."
+  }
+}

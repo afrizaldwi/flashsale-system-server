@@ -1,0 +1,10 @@
+# Remaining engineering limits
+
+- The shared laptop can measure local contention and burst behavior. A multi-host or million-concurrent-user throughput claim requires independent measurements of the proposed components, realistic traffic traces and longer tests.
+- The queue table shares the failed database's recovery boundary. A snapshot restore can omit durably accepted commands and purchases. Production admission requires an independent replicated acceptance ledger, retention for canonical payloads, backup/restore of signing keys and an audited reconciliation procedure.
+- Bounded live backlog does not bound terminal history. The fixture retains terminal rows for evidence. A production schema needs partition pruning, deduplication tombstone retention longer than the retry horizon, WAL sizing and a verified archive/restore path.
+- The laptop's queue has one serialized admission counter and a single writer. Global placement, leased distributed admission budgets, region fencing and hot-SKU escrow economics remain unverified. The demo's selectable user IDs require authentication in a real deployment.
+- The PostgreSQL prototype uses a shared five-connection pool per backend. Increasing the number of backends multiplies those pools. The global worker slots bound concurrent checkout transactions but not total API connections. Multi-host deployment needs an aggregate connection budget or pooling proxy.
+- Short closed-loop tests can favor immediate rejections or slow polling clients. Use cumulative commits, queue dwell, missing command reconciliation, generator saturation and repeat variability alongside error percentages. The historical TCP refusal origin remains unresolved.
+- The local catalog cache is opt-in for clients accepting 250 ms of in-process sample reuse; regular clients use the existing replica freshness path. Degraded data is never retained in cache. A scale-out catalog cache needs measured hit ratios, invalidation delivery and a versioning contract before adoption.
+

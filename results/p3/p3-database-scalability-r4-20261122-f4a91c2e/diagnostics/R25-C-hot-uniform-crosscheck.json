@@ -1,0 +1,586 @@
+{
+  "profile": "C-hot",
+  "duration": 60,
+  "runs": [
+    {
+      "arm": "R25-C-hot-100-131-control",
+      "tier": 100,
+      "seed": 131,
+      "mode": "control",
+      "fullFlowErrorRate": 0,
+      "technicalFailures": 0,
+      "work": {
+        "sampledVuMax": 100,
+        "offeredActions": 1856,
+        "offeredCheckouts": 1115,
+        "confirms": 1115,
+        "confirmsPerSecond": 18.583333333333332,
+        "confirmationRatio": 1,
+        "persistedOrders": 1115
+      },
+      "cargo": {
+        "p95": 30,
+        "p99": 1057.3799999999617
+      },
+      "failuresByOperationAndType": {},
+      "appCheckoutFailureIntervals": {},
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "single": 0
+      },
+      "locks": {
+        "single": {
+          "observedLockSamples": 1,
+          "locktype": {
+            "transactionid": 1
+          },
+          "maxSampledWaitMs": 15.032
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 35,
+        "p95": 18.899578999727964
+      }
+    },
+    {
+      "arm": "R25-C-hot-100-131-escrow",
+      "tier": 100,
+      "seed": 131,
+      "mode": "escrow",
+      "fullFlowErrorRate": 0,
+      "technicalFailures": 0,
+      "work": {
+        "sampledVuMax": 100,
+        "offeredActions": 1852,
+        "offeredCheckouts": 1112,
+        "confirms": 1107,
+        "confirmsPerSecond": 18.45,
+        "confirmationRatio": 0.9955035971223022,
+        "persistedOrders": 1112
+      },
+      "cargo": {
+        "p95": 61.90000000000009,
+        "p99": 1079.6600000000394
+      },
+      "failuresByOperationAndType": {},
+      "appCheckoutFailureIntervals": {},
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "a": 0,
+        "b": 0,
+        "c": 0
+      },
+      "locks": {
+        "a": {
+          "observedLockSamples": 3,
+          "locktype": {
+            "transactionid": 1,
+            "tuple": 2
+          },
+          "maxSampledWaitMs": 9.3
+        },
+        "b": {
+          "observedLockSamples": 4,
+          "locktype": {
+            "transactionid": 2,
+            "tuple": 2
+          },
+          "maxSampledWaitMs": 22.369
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 35,
+        "p95": 49.672023999970406
+      }
+    },
+    {
+      "arm": "R25-C-hot-100-137-control",
+      "tier": 100,
+      "seed": 137,
+      "mode": "control",
+      "fullFlowErrorRate": 0,
+      "technicalFailures": 0,
+      "work": {
+        "sampledVuMax": 100,
+        "offeredActions": 1852,
+        "offeredCheckouts": 1111,
+        "confirms": 1110,
+        "confirmsPerSecond": 18.5,
+        "confirmationRatio": 0.9990999099909991,
+        "persistedOrders": 1111
+      },
+      "cargo": {
+        "p95": 32,
+        "p99": 405.20000000002256
+      },
+      "failuresByOperationAndType": {},
+      "appCheckoutFailureIntervals": {},
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "single": 0
+      },
+      "locks": {
+        "single": {
+          "observedLockSamples": 0,
+          "locktype": {},
+          "maxSampledWaitMs": 0
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 35,
+        "p95": 27.212766000069678
+      }
+    },
+    {
+      "arm": "R25-C-hot-100-137-escrow",
+      "tier": 100,
+      "seed": 137,
+      "mode": "escrow",
+      "fullFlowErrorRate": 0,
+      "technicalFailures": 0,
+      "work": {
+        "sampledVuMax": 100,
+        "offeredActions": 1850,
+        "offeredCheckouts": 1110,
+        "confirms": 1107,
+        "confirmsPerSecond": 18.45,
+        "confirmationRatio": 0.9972972972972973,
+        "persistedOrders": 1110
+      },
+      "cargo": {
+        "p95": 48.549999999999955,
+        "p99": 410.88000000001375
+      },
+      "failuresByOperationAndType": {},
+      "appCheckoutFailureIntervals": {},
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "a": 0,
+        "b": 0,
+        "c": 0
+      },
+      "locks": {
+        "a": {
+          "observedLockSamples": 0,
+          "locktype": {},
+          "maxSampledWaitMs": 0
+        },
+        "b": {
+          "observedLockSamples": 1,
+          "locktype": {
+            "transactionid": 1
+          },
+          "maxSampledWaitMs": 10.806
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 35,
+        "p95": 34.14051500009373
+      }
+    },
+    {
+      "arm": "R25-C-hot-500-131-control",
+      "tier": 500,
+      "seed": 131,
+      "mode": "control",
+      "fullFlowErrorRate": 0,
+      "technicalFailures": 0,
+      "work": {
+        "sampledVuMax": 500,
+        "offeredActions": 8780,
+        "offeredCheckouts": 5284,
+        "confirms": 5236,
+        "confirmsPerSecond": 87.26666666666667,
+        "confirmationRatio": 0.9909159727479182,
+        "persistedOrders": 5284
+      },
+      "cargo": {
+        "p95": 938.8499999999995,
+        "p99": 1777.6100000000024
+      },
+      "failuresByOperationAndType": {},
+      "appCheckoutFailureIntervals": {},
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "single": 47
+      },
+      "locks": {
+        "single": {
+          "observedLockSamples": 73,
+          "locktype": {
+            "transactionid": 12,
+            "tuple": 61
+          },
+          "maxSampledWaitMs": 39.61
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 165,
+        "p95": 191.23736099991947
+      }
+    },
+    {
+      "arm": "R25-C-hot-500-131-escrow",
+      "tier": 500,
+      "seed": 131,
+      "mode": "escrow",
+      "fullFlowErrorRate": 0.07424702311463927,
+      "technicalFailures": 636,
+      "work": {
+        "sampledVuMax": 500,
+        "offeredActions": 7666,
+        "offeredCheckouts": 4572,
+        "confirms": 3845,
+        "confirmsPerSecond": 64.08333333333333,
+        "confirmationRatio": 0.8409886264216972,
+        "persistedOrders": 3936
+      },
+      "cargo": {
+        "p95": 2033.4499999999998,
+        "p99": 2995.29
+      },
+      "failuresByOperationAndType": {
+        "checkout:db_503": 636
+      },
+      "appCheckoutFailureIntervals": {
+        "pool_wait_timeout": 636
+      },
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "a": 33,
+        "b": 34,
+        "c": 0
+      },
+      "locks": {
+        "a": {
+          "observedLockSamples": 73,
+          "locktype": {
+            "transactionid": 9,
+            "tuple": 64
+          },
+          "maxSampledWaitMs": 283.167
+        },
+        "b": {
+          "observedLockSamples": 80,
+          "locktype": {
+            "transactionid": 12,
+            "tuple": 68
+          },
+          "maxSampledWaitMs": 157.709
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 123,
+        "p95": 832.7914380002767
+      }
+    },
+    {
+      "arm": "R25-C-hot-500-137-control",
+      "tier": 500,
+      "seed": 137,
+      "mode": "control",
+      "fullFlowErrorRate": 0.09449805740067678,
+      "technicalFailures": 754,
+      "work": {
+        "sampledVuMax": 500,
+        "offeredActions": 7058,
+        "offeredCheckouts": 4232,
+        "confirms": 3428,
+        "confirmsPerSecond": 57.13333333333333,
+        "confirmationRatio": 0.8100189035916824,
+        "persistedOrders": 3499
+      },
+      "cargo": {
+        "p95": 1933.3499999999995,
+        "p99": 5071.079999999947
+      },
+      "failuresByOperationAndType": {
+        "checkout:db_503": 733,
+        "login:db_503": 21
+      },
+      "appCheckoutFailureIntervals": {
+        "pool_wait_timeout": 733
+      },
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "single": 77
+      },
+      "locks": {
+        "single": {
+          "observedLockSamples": 69,
+          "locktype": {
+            "tuple": 58,
+            "transactionid": 11
+          },
+          "maxSampledWaitMs": 201.533
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 111,
+        "p95": 446.9922009999864
+      }
+    },
+    {
+      "arm": "R25-C-hot-500-137-escrow",
+      "tier": 500,
+      "seed": 137,
+      "mode": "escrow",
+      "fullFlowErrorRate": 0.11688931297709923,
+      "technicalFailures": 980,
+      "work": {
+        "sampledVuMax": 500,
+        "offeredActions": 7484,
+        "offeredCheckouts": 4532,
+        "confirms": 3444,
+        "confirmsPerSecond": 57.4,
+        "confirmationRatio": 0.7599293909973521,
+        "persistedOrders": 3552
+      },
+      "cargo": {
+        "p95": 2301,
+        "p99": 3415.519999999997
+      },
+      "failuresByOperationAndType": {
+        "checkout:db_503": 980
+      },
+      "appCheckoutFailureIntervals": {
+        "pool_wait_timeout": 980
+      },
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "a": 34,
+        "b": 33,
+        "c": 0
+      },
+      "locks": {
+        "a": {
+          "observedLockSamples": 69,
+          "locktype": {
+            "transactionid": 8,
+            "tuple": 61
+          },
+          "maxSampledWaitMs": 147.533
+        },
+        "b": {
+          "observedLockSamples": 68,
+          "locktype": {
+            "transactionid": 8,
+            "tuple": 60
+          },
+          "maxSampledWaitMs": 330.486
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 109,
+        "p95": 744.5773120000958
+      }
+    },
+    {
+      "arm": "R25-C-hot-1000-131-control",
+      "tier": 1000,
+      "seed": 131,
+      "mode": "control",
+      "fullFlowErrorRate": 0.2949165696546372,
+      "technicalFailures": 4560,
+      "work": {
+        "sampledVuMax": 1000,
+        "offeredActions": 13610,
+        "offeredCheckouts": 8187,
+        "confirms": 3591,
+        "confirmsPerSecond": 59.85,
+        "confirmationRatio": 0.4386222059362404,
+        "persistedOrders": 3679
+      },
+      "cargo": {
+        "p95": 1964.6999999999998,
+        "p99": 4623.660000000006
+      },
+      "failuresByOperationAndType": {
+        "checkout:db_503": 4508,
+        "login:db_503": 52
+      },
+      "appCheckoutFailureIntervals": {
+        "pool_wait_timeout": 4508
+      },
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "single": 135
+      },
+      "locks": {
+        "single": {
+          "observedLockSamples": 77,
+          "locktype": {
+            "transactionid": 13,
+            "tuple": 64
+          },
+          "maxSampledWaitMs": 135.619
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 127,
+        "p95": 531.9449260002002
+      }
+    },
+    {
+      "arm": "R25-C-hot-1000-131-escrow",
+      "tier": 1000,
+      "seed": 131,
+      "mode": "escrow",
+      "fullFlowErrorRate": 0.28117103235747304,
+      "technicalFailures": 4562,
+      "work": {
+        "sampledVuMax": 1000,
+        "offeredActions": 14425,
+        "offeredCheckouts": 8750,
+        "confirms": 3959,
+        "confirmsPerSecond": 65.98333333333333,
+        "confirmationRatio": 0.45245714285714284,
+        "persistedOrders": 4188
+      },
+      "cargo": {
+        "p95": 2151.5499999999993,
+        "p99": 4163.930000000009
+      },
+      "failuresByOperationAndType": {
+        "checkout:db_503": 4562
+      },
+      "appCheckoutFailureIntervals": {
+        "pool_wait_timeout": 4558,
+        "statement_timeout": 4
+      },
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "a": 91,
+        "b": 109,
+        "c": 0
+      },
+      "locks": {
+        "a": {
+          "observedLockSamples": 67,
+          "locktype": {
+            "transactionid": 9,
+            "tuple": 58
+          },
+          "maxSampledWaitMs": 367.067
+        },
+        "b": {
+          "observedLockSamples": 68,
+          "locktype": {
+            "transactionid": 11,
+            "tuple": 57
+          },
+          "maxSampledWaitMs": 322.141
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 131,
+        "p95": 1331.3468309999444
+      }
+    },
+    {
+      "arm": "R25-C-hot-1000-137-control",
+      "tier": 1000,
+      "seed": 137,
+      "mode": "control",
+      "fullFlowErrorRate": 0.3466281815796379,
+      "technicalFailures": 5284,
+      "work": {
+        "sampledVuMax": 1000,
+        "offeredActions": 13381,
+        "offeredCheckouts": 8056,
+        "confirms": 2742,
+        "confirmsPerSecond": 45.7,
+        "confirmationRatio": 0.3403674280039722,
+        "persistedOrders": 2838
+      },
+      "cargo": {
+        "p95": 2019.0999999999985,
+        "p99": 5345.720000000001
+      },
+      "failuresByOperationAndType": {
+        "checkout:db_503": 5192,
+        "login:db_503": 92
+      },
+      "appCheckoutFailureIntervals": {
+        "pool_wait_timeout": 5192
+      },
+      "nginxErrorBuckets": {},
+      "peakCheckoutPoolWaiters": {
+        "single": 202
+      },
+      "locks": {
+        "single": {
+          "observedLockSamples": 77,
+          "locktype": {
+            "transactionid": 13,
+            "tuple": 64
+          },
+          "maxSampledWaitMs": 119.598
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 91,
+        "p95": 798.4255879996344
+      }
+    },
+    {
+      "arm": "R25-C-hot-1000-137-escrow",
+      "tier": 1000,
+      "seed": 137,
+      "mode": "escrow",
+      "fullFlowErrorRate": 0.33630111752425396,
+      "technicalFailures": 5477,
+      "work": {
+        "sampledVuMax": 1000,
+        "offeredActions": 14486,
+        "offeredCheckouts": 8774,
+        "confirms": 3580,
+        "confirmsPerSecond": 59.666666666666664,
+        "confirmationRatio": 0.40802370640528834,
+        "persistedOrders": 3629
+      },
+      "cargo": {
+        "p95": 2604.3500000000004,
+        "p99": 4036.8100000000013
+      },
+      "failuresByOperationAndType": {
+        "catalog:http_502": 332,
+        "checkout:db_503": 4518,
+        "checkout:http_502": 627
+      },
+      "appCheckoutFailureIntervals": {
+        "pool_wait_timeout": 4518
+      },
+      "nginxErrorBuckets": {
+        "14|no live upstreams": 959
+      },
+      "peakCheckoutPoolWaiters": {
+        "a": 76,
+        "b": 87,
+        "c": 0
+      },
+      "locks": {
+        "a": {
+          "observedLockSamples": 72,
+          "locktype": {
+            "transactionid": 11,
+            "tuple": 61
+          },
+          "maxSampledWaitMs": 649.67
+        },
+        "b": {
+          "observedLockSamples": 67,
+          "locktype": {
+            "transactionid": 11,
+            "tuple": 56
+          },
+          "maxSampledWaitMs": 181.92
+        }
+      },
+      "sampledTransactionMs": {
+        "sampleCount": 118,
+        "p95": 1415.8527659997344
+      }
+    }
+  ]
+}

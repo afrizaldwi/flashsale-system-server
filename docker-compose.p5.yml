@@ -1,0 +1,60 @@
+x-edge: &edge
+  image: nginx:1.28-alpine
+  networks: [app, assets]
+  mem_limit: 96m
+  environment:
+    NGINX_ENVSUBST_FILTER: '^FLASH_'
+    FLASH_CACHE_TTL: ${FLASH_CACHE_TTL:-5m}
+    FLASH_CACHE_SIZE: ${FLASH_CACHE_SIZE:-100m}
+  depends_on:
+    minio:
+      condition: service_started
+services:
+  nginx-ingress:
+    volumes:
+      - ./nginx/assets-cdn.conf:/etc/nginx/includes/assets.conf:ro
+      - ./nginx/edge-upstream.conf:/etc/nginx/includes/edge-upstream.conf:ro
+  minio:
+    build:
+      context: ./infra/minio
+      target: server
+    command: [server, /data]
+    networks: [assets]
+    mem_limit: 384m
+    environment:
+      MINIO_ROOT_USER: ${FLASH_MINIO_USER:?Set FLASH_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${FLASH_MINIO_PASSWORD:?Set FLASH_MINIO_PASSWORD}
+    volumes:
+      - minio-origin:/data
+  cdn-edge-1:
+    <<: *edge
+    volumes:
+      - ./nginx/cdn.conf:/etc/nginx/templates/default.conf.template:ro
+      - edge-1-cache:/var/cache/nginx/cdn
+  cdn-edge-2:
+    <<: *edge
+    volumes:
+      - ./nginx/cdn.conf:/etc/nginx/templates/default.conf.template:ro
+      - edge-2-cache:/var/cache/nginx/cdn
+  asset-admin:
+    profiles: [asset-ops]
+    build:
+      context: ./infra/minio
+      target: client
+    networks: [assets]
+    entrypoint: ["/bin/sh", "/assets-admin.sh"]
+    environment:
+      MINIO_ROOT_USER: ${FLASH_MINIO_USER:?Set FLASH_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${FLASH_MINIO_PASSWORD:?Set FLASH_MINIO_PASSWORD}
+    volumes:
+      - ./scripts/init-minio.sh:/assets-admin.sh:ro
+      - ./frontend:/frontend:ro
+      - ./frontend/asset-manifest.sha256:/asset-manifest.sha256:ro
+      - ${FLASH_ASSET_SNAPSHOTS:-./.fixture/asset-snapshots}:/snapshots
+volumes:
+  minio-origin:
+  edge-1-cache:
+  edge-2-cache:
+networks:
+  assets:
+    internal: true

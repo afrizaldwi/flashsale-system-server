@@ -1,0 +1,11 @@
+services:
+  db-primary:
+    command: [postgres, -c, wal_level=replica, -c, max_wal_senders=8, -c, wal_keep_size=128MB, -c, archive_mode=on, -c, "archive_command=sh /wal.sh archive %p %f", -c, archive_timeout=15s]
+    volumes:
+      - ${FLASH_BACKUP_DIR:?Use a fresh disposable fixture directory}:/archive
+      - ./scripts/fixture-wal.sh:/wal.sh:ro
+  db-restored:
+    entrypoint: [/bin/sh, /wal.sh, restore]
+    volumes:
+      - ${FLASH_BACKUP_DIR:?Use the same fixture directory}:/archive:ro
+      - ./scripts/fixture-wal.sh:/wal.sh:ro

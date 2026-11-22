@@ -1,0 +1,25 @@
+digraph TARGET {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.45", ranksep="0.55", fontname="Arial", label="Kandidat arsitektur scale-out — belum diimplementasikan", labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=10, margin="0.15,0.09", color="#64748b", fillcolor="#eff6ff"];
+  edge [fontname="Arial", fontsize=9, color="#475569", arrowsize=0.8];
+  user [label="Browser / client\nHTTP-only session cookie", fillcolor="#dbeafe"];
+  edgecdn [label="Regional ingress + CDN\nstatic assets / API routing", fillcolor="#dbeafe"];
+  api [label="Stateless API fleet\nbackend autoscaling", fillcolor="#dbeafe"];
+  redis [label="Redis session store\nshared demo session only\nnot order/stock authority", fillcolor="#f3e8ff", color="#7e22ce"];
+  router [label="Checkout router / coordinator\nSKU ownership + durable decision state\nprotocol remains under evaluation", fillcolor="#fef3c7", color="#a16207"];
+  q [label="Admission / durable command layer\noptional candidate; not current PG queue", fillcolor="#fef3c7", color="#a16207"];
+  shardA [label="Inventory Shard A\nsole writer for assigned SKUs\nread replica A", fillcolor="#ffedd5", color="#c2410c"];
+  shardB [label="Inventory Shard B\nsole writer for disjoint SKUs\nread replica B", fillcolor="#ffedd5", color="#c2410c"];
+  ledger [label="Independent durable ACK / decision ledger\nreconciliation + idempotent replay", fillcolor="#dcfce7", color="#15803d"];
+  user -> edgecdn -> api;
+  api -> redis [dir=both, label="session lookup"];
+  api -> router [label="checkout"];
+  router -> q [style=dashed, label="if queue is justified"];
+  router -> shardA [label="SKU owner A"];
+  router -> shardB [label="SKU owner B"];
+  shardA -> ledger [style=dashed, label="decision / receipt"];
+  shardB -> ledger [style=dashed];
+  q -> router [style=dashed, label="bounded workers"];
+  {rank=same; redis; router}
+  {rank=same; shardA; shardB}
+}

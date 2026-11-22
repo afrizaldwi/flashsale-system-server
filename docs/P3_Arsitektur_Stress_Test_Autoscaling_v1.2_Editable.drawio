@@ -1,0 +1,200 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net" modified="2026-11-20T16:30:00.000Z" agent="ChatGPT" version="24.7.17" type="device">
+  <diagram id="p3-1" name="P3 - Arsitektur Skala Data Plane">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1120" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="browser" value="Customer / k6&#10;Katalog &amp; Checkout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAECF4;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="590" y="40" width="470" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="nginx" value="Nginx Ingress (1)&#10;Round-robin + Admission Control" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D8E9F9;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="590" y="185" width="470" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool" value="Express Backend Pool&#10;2–6 instance identik; /assets/ pra-CDN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEDEF;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="590" y="350" width="470" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="primary" value="PostgreSQL PRIMARY&#10;1 Writer | Checkout &amp; Stock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE8D6;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="115" y="585" width="450" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="rr" value="Read Router (di Express)&#10;Eligible standby only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1EFF9;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="930" y="575" width="450" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="R1&#10;Standby wajib" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F3E6;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="730" y="815" width="250" height="93" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="R2&#10;Opsional" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F7F2;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="815" width="250" height="93" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="R3&#10;Opsional" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F7F2;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="815" width="250" height="93" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser-nginx" value="HTTP" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="browser" target="nginx">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="nginx-pool" value="API" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="nginx" target="pool">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool-primary" value="POST /api/flashsale/checkout" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="pool" target="primary">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool-rr" value="GET /api/products" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="pool" target="rr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rr-r1" value="round-robin" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="rr" target="r1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rr-r2" value="opsional" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=1;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="rr" target="r2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rr-r3" value="opsional" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=1;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="rr" target="r3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="wal-r1" value="WAL" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#C28149;fontColor=#18314D;fontSize=13;dashed=1;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="primary" target="r1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="wal-r2" value="WAL" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#C28149;fontColor=#18314D;fontSize=13;dashed=1;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="primary" target="r2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="wal-r3" value="WAL" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#C28149;fontColor=#18314D;fontSize=13;dashed=1;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="primary" target="r3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="P1/P2 baseline: 1 primary + 1 standby; R2/R3 baru aktif saat P3 apabila sumber daya memungkinkan." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6F8FA;strokeColor=#B2C4D0;fontColor=#18314D;fontSize=14;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="150" y="965" width="1380" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p3-2" name="P3 - Control Plane Autoscaling">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1120" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="metrics" value="Metrics Collector&#10;Docker stats, k6, PostgreSQL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F1F4;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="65" y="220" width="300" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="controller" value="Controller (Host)&#10;2 policy independen" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D8E9F9;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="475" y="220" width="305" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="guard" value="Guardrails&#10;Min/max, cooldown, headroom" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAECD7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="890" y="220" width="305" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="docker" value="Docker Engine / Compose&#10;Scale backend / provision standby" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEAF7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="220" width="310" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="frontend" value="Nginx dynamic DNS&#10;Backend discovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F1E9;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="385" y="520" width="330" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="router" value="Read router&#10;R1 / R2 / R3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F1E9;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="945" y="520" width="330" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="metricscontroller" value="observe" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="metrics" target="controller">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="controllerguard" value="policy" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="controller" target="guard">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="guarddocker" value="approval" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="guard" target="docker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="dockerfrontend" value="backend ready" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="docker" target="frontend">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="dockerrouter" value="DB replica ready" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="docker" target="router">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3ctr_note" value="Controller bukan komponen yang menerima HTTP pelanggan. Semua operasi memiliki audit log dan satu operasi scaling aktif per jenis resource." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6F8FA;strokeColor=#B2C4D0;fontColor=#18314D;fontSize=14;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="190" y="780" width="1240" height="90" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p3-3" name="P3 - Siklus Hidup Replica">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1120" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="pressure" value="Read pressure&#10;terukur" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAECF3;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="45" y="240" width="225" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="gate" value="Kelayakan scale-out&#10;primary dan host sehat" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCEAD7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="315" y="240" width="225" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="prov" value="Provision R2 / R3&#10;volume unik" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEAF7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="585" y="240" width="225" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="base" value="Base backup&#10;WAL catch-up" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEAF7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="855" y="240" width="225" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="ready" value="Validasi standby&#10;read-only, lag, query" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F3E7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="1125" y="240" width="225" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="join" value="Gabung read pool&#10;atau rollback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F3E7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="1395" y="240" width="225" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="pressuregate" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="pressure" target="gate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="gateprov" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="gate" target="prov">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="provbase" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="prov" target="base">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="baseready" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="base" target="ready">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="readyjoin" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ready" target="join">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="scalein" value="Scale-in: hentikan routing baru → drain koneksi → hentikan R3/R2 → kelola slot dan WAL. R1 tidak pernah dihapus oleh autoscaling normal." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6F8FA;strokeColor=#B2C4D0;fontColor=#18314D;fontSize=14;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="140" y="575" width="1350" height="100" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p3-4" name="P3 - Alur Skenario k6">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1120" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="vu" value="k6 Load Generator&#10;10/100/500/1000 VU + Arrival Rate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F1F6;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="565" y="75" width="535" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingress" value="Nginx → Backend Pool" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEAF7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="590" y="280" width="485" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="read" value="GET /api/products&#10;Read replica(s)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F4E7;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="230" y="500" width="395" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="write" value="POST /api/flashsale/checkout&#10;Primary DB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7D6;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="970" y="500" width="395" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit" value="Data integrity audit&#10;stock, duplicate, order_items, ACK" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6F8FA;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="830" y="735" width="490" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="evidence" value="Laporan: RPS, orders/s, p95/p99, error, lag, CPU, timestamp gagal, jumlah instance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DFECF4;strokeColor=#7BA1B7;fontColor=#18314D;fontSize=17;fontStyle=0;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="330" y="940" width="1030" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="vuingress" value="HTTP" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="vu" target="ingress">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingressread" value="Read workload" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ingress" target="read">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingresswrite" value="Checkout workload" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ingress" target="write">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="writeaudit" value="Periksa hasil" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="write" target="audit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="readevidence" value="Metrics" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="read" target="evidence">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="auditevidence" value="Audit" style="endArrow=block;html=1;rounded=0;strokeWidth=2;strokeColor=#527B95;fontColor=#18314D;fontSize=13;dashed=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="audit" target="evidence">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

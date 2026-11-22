@@ -1,0 +1,77 @@
+Workspace SHA-256 changes; paths only. Git metadata unavailable.
+modified backend/src/api/checkout.js
+modified backend/src/api/server.js
+modified backend/src/config/db.js
+added backend/src/config/session-store.js
+modified database/schema.sql
+modified docker-compose.c1.yml
+added docker-compose.pitr-fixture.yml
+modified docker-compose.yml
+added docs/diagrams/revisi/candidate-write-partitioning.drawio
+added docs/diagrams/revisi/cdn-flow.drawio
+added docs/diagrams/revisi/current-topology.drawio
+added docs/diagrams/revisi/recovery-flow.drawio
+modified docs/implementation-review/Revisi/C3_PERFORMANCE_AUTOSCALING_FINAL.md
+modified docs/implementation-review/Revisi/C4_DISASTER_RECOVERY_FINAL.md
+modified docs/implementation-review/Revisi/C5_REGRESSION_VERIFICATION.md
+modified docs/implementation-review/Revisi/C6_FINAL_ACCEPTANCE.md
+added docs/implementation-review/Revisi/CHANGE_SUMMARY.md
+added docs/implementation-review/Revisi/LECTURER_DEMO_CHECKLIST.md
+modified docs/implementation-review/Revisi/REMAINING_ISSUES.md
+modified docs/revisi/ARCHITECTURE_REVIEW_ADDENDUM_v2.4.md
+modified docs/revisi/FLASHSALE_IMPLEMENTATION_v2.4.md
+modified docs/scale-optimization/Revisi/03_INVENTORY_PARTITIONING_DECISION.md
+modified docs/scale-optimization/Revisi/05_ONE_MILLION_USER_ARCHITECTURE.md
+modified docs/scale-optimization/Revisi/07_ADOPTION_DECISION.md
+modified frontend/asset-manifest.sha256
+added frontend/release/app.js
+added frontend/release/index.html
+added frontend/release/monitor.html
+added frontend/release/storefront-checkout.js
+modified nginx/assets-cdn.conf
+modified nginx/cdn.conf
+modified nginx/edge-upstream.conf
+modified nginx/lb.conf
+modified scripts/dr-ack-audit.cjs
+modified scripts/dr-fixture.cjs
+added scripts/fixture-wal.sh
+modified scripts/init-minio.sh
+modified scripts/p3-fixture.cjs
+modified scripts/p5-fixture.cjs
+added scripts/reconcile-fixture-receipts.cjs
+added scripts/version-frontend.cjs
+modified tests/backend-drain.cjs
+modified tests/cdn-stress-test.js
+modified tests/checkout.test.cjs
+added tests/cycle-load.ps1
+added tests/cycle-profile.yml
+added tests/cycle-receipt.cjs
+added tests/cycle-sync-replication.cjs
+modified tests/e2e/lib/browser-fixture.js
+modified tests/e2e/rebuild.test.cjs
+modified tests/final-c3.cjs
+modified tests/full-verify-cdn.cjs
+modified tests/full-verify.ps1
+modified tests/limited-stock.js
+modified tests/p2-smoke.ps1
+modified tests/p3-reader-live.cjs
+modified tests/p3-reader-loopback.yml
+modified tests/scale-load.js
+added tests/session-failover.cjs
+modified tests/stress-test.js
+modified tests/verify-rebuild.ps1
+modified .env.example (settings appended; outside intake hash manifest)
+added results/engineering-cycle-20261121-c5bea330/ (checkpoint evidence)
+added results/p3/fs-rebuild-c5bea330-acceptance-full/ (fixture evidence)
+added results/p3/fs-rebuild-c5bea330-cpu-demo/ (fixture evidence)
+added results/p4/fs-rebuild-c5bea330-dr-t01/ (fixture evidence)
+added results/p4/fs-rebuild-c5bea330-dr-t02/ (fixture evidence)
+added results/p4/fs-rebuild-c5bea330-dr-t03/ (fixture evidence)
+added results/p4/fs-rebuild-c5bea330-final-dr-t02/ (fixture evidence)
+added results/p4/fs-rebuild-c5bea330-final-dr-t03/ (fixture evidence)
+added results/p4/fs-rebuild-c5bea330-reseed-dr-t02/ (fixture evidence)
+added results/p4/fs-rebuild-c5bea330-reseed-dr-t03/ (fixture evidence)
+added results/p4/fs-rebuild-c5bea330-sync-dr-t01/ (fixture evidence)
+added results/p5/fs-rebuild-c5bea330-p5/ (fixture evidence)
+added results/p5/fs-rebuild-c5bea330-single-p5-edge/ (fixture evidence)
+added results/p6/fs-rebuild-c5bea330-limit-final-c1/ (fixture evidence)
