@@ -1,0 +1,506 @@
+x-backend-common: &backend-common
+  build: ./backend
+  image: teduh-backend:multisite
+  mem_limit: 192m
+  stop_grace_period: 12s
+  restart: "no"
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+    interval: 3s
+    timeout: 2s
+    retries: 20
+
+x-redis-session-common: &redis-session-common
+  image: redis:7-alpine
+  mem_limit: 64m
+  stop_grace_period: 10s
+  restart: "no"
+  healthcheck:
+    test: ["CMD-SHELL", "redis-cli -a \"$$FLASH_REDIS_PASSWORD\" ping | grep -qx PONG"]
+    interval: 2s
+    timeout: 2s
+    retries: 15
+
+x-redis-cache-common: &redis-cache-common
+  image: redis:7-alpine
+  command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru"]
+  mem_limit: 64m
+  stop_grace_period: 5s
+  restart: "no"
+  tmpfs: [/data]
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 2s
+    timeout: 2s
+    retries: 15
+
+x-sentinel-common: &sentinel-common
+  image: redis:7-alpine
+  entrypoint: ["/bin/sh", "/sentinel-entrypoint.sh"]
+  mem_limit: 32m
+  stop_grace_period: 5s
+  restart: "no"
+  healthcheck:
+    test: ["CMD-SHELL", "redis-cli -p 26379 ping | grep -qx PONG"]
+    interval: 2s
+    timeout: 2s
+    retries: 20
+
+services:
+  # ==================== RECOVERY / CONTROL ZONE ====================
+  global-router:
+    image: nginx:1.28-alpine
+    mem_limit: 96m
+    stop_grace_period: 10s
+    restart: "no"
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: recovery
+      teduh.role: global-router
+    networks: [global-ingress]
+    ports: ["127.0.0.1:${TEDUH_GLOBAL_PORT:-8080}:80"]
+    volumes:
+      - ./infra/multisite/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/multisite/nginx/global-router.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      ingress-j:
+        condition: service_healthy
+      ingress-s:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_global/live | grep -q true"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  redis-sentinel-r:
+    <<: *sentinel-common
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: recovery
+      teduh.role: redis-sentinel
+    networks: [xsite-session, recovery-net]
+    environment:
+      REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+    volumes:
+      - sentinel-r-data:/data
+      - ./infra/multisite/redis/sentinel-entrypoint.sh:/sentinel-entrypoint.sh:ro
+    depends_on:
+      redis-session-j:
+        condition: service_healthy
+      redis-session-s:
+        condition: service_healthy
+
+  recovery-backup:
+    image: postgres:16-alpine
+    command: ["sh", "/scripts/multisite/recovery-backup-loop.sh"]
+    mem_limit: 128m
+    stop_grace_period: 5s
+    restart: "no"
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: recovery
+      teduh.role: backup
+    networks: [recovery-net, xsite-db]
+    environment:
+      PGPASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+      FLASH_BACKUP_INTERVAL: ${FLASH_BACKUP_INTERVAL:-30}
+      FLASH_BACKUP_RETENTION: ${FLASH_BACKUP_RETENTION:-4}
+      FLASH_BACKUP_ENABLED: ${FLASH_BACKUP_ENABLED:-yes}
+    volumes:
+      - ${TEDUH_RECOVERY_ROOT:-./.multisite-recovery/teduh-multisite}:/recovery
+      - ${TEDUH_RUNTIME_ROOT:-./.multisite-runtime/teduh-multisite}:/runtime:ro
+      - ./scripts:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -d /recovery/scheduled && pg_isready -V >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ==================== SITE JAKARTA ====================
+  ingress-j:
+    image: nginx:1.28-alpine
+    mem_limit: 96m
+    stop_grace_period: 10s
+    restart: "no"
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: jakarta
+      teduh.role: ingress
+    networks: [global-ingress, j-app, xsite-assets]
+    environment:
+      NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_"
+      SITE_NAME: jakarta
+      LOCAL_BACKEND_HOST: backend-j
+      LOCAL_EDGE_HOST: edge-j
+      PEER_EDGE_HOST: edge-s
+    volumes:
+      - ./infra/multisite/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/multisite/nginx/site-ingress.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/release/index.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend/release/monitor.html:/usr/share/nginx/html/monitor.html:ro
+    depends_on:
+      backend-j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_ingress/live | grep -q jakarta"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  backend-j:
+    <<: *backend-common
+    scale: ${TEDUH_BACKEND_COUNT_J:-2}
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: jakarta
+      teduh.role: backend
+    networks: [j-app, xsite-session]
+    environment:
+      SHARDING_MODE: ${SHARDING_MODE:-multisite}
+      TEDUH_SITE: jakarta
+      TEDUH_PROJECT: ${COMPOSE_PROJECT_NAME}
+      TEDUH_MANIFEST_PATH: /runtime/topology-manifest.json
+      POSTGRES_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+      POSTGRES_DB: flashsale_db
+      POSTGRES_USER: postgres
+      REDIS_SENTINELS: redis-sentinel-j:26379,redis-sentinel-s:26379,redis-sentinel-r:26379
+      REDIS_MASTER_NAME: teduh-sessions
+      REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+      CATALOG_CACHE_REDIS_URL: redis://redis-cache-j:6379
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
+      SESSION_HTTPS: ${SESSION_HTTPS:-no}
+      SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
+      SYNTHETIC_BUYER_MAX: ${SYNTHETIC_BUYER_MAX:-15999}
+      CHECKOUT_PROFILE: ${CHECKOUT_PROFILE:-no}
+      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-6}
+      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-4}
+      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-4}
+      ASSET_DIR: /frontend
+      AUDIT_SQL: /audit.sql
+    volumes:
+      - ./frontend:/frontend:ro
+      - ./database/audit.sql:/audit.sql:ro
+      - ${TEDUH_RUNTIME_ROOT:-./.multisite-runtime/teduh-multisite}:/runtime:ro
+    depends_on:
+      redis-session-j:
+        condition: service_healthy
+      redis-sentinel-j:
+        condition: service_healthy
+      redis-cache-j:
+        condition: service_healthy
+
+  redis-session-j:
+    <<: *redis-session-common
+    command: ["redis-server", "--requirepass", "${FLASH_REDIS_PASSWORD}", "--masterauth", "${FLASH_REDIS_PASSWORD}", "--appendonly", "yes", "--save", "60 1"]
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: jakarta
+      teduh.role: redis-session
+    networks: [xsite-session]
+    environment:
+      FLASH_REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+    volumes:
+      - redis-session-j-data:/data
+
+  redis-sentinel-j:
+    <<: *sentinel-common
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: jakarta
+      teduh.role: redis-sentinel
+    networks: [xsite-session]
+    environment:
+      REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+    volumes:
+      - sentinel-j-data:/data
+      - ./infra/multisite/redis/sentinel-entrypoint.sh:/sentinel-entrypoint.sh:ro
+    depends_on:
+      redis-session-j:
+        condition: service_healthy
+
+  redis-cache-j:
+    <<: *redis-cache-common
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: jakarta
+      teduh.role: redis-cache
+    networks: [j-app]
+
+  minio-j:
+    build:
+      context: ./infra/minio
+      target: server
+    image: teduh-minio:local
+    command: ["server", "/data"]
+    mem_limit: 256m
+    stop_grace_period: 15s
+    restart: "no"
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: jakarta
+      teduh.role: minio
+    networks: [j-assets, xsite-assets, recovery-net]
+    environment:
+      MINIO_ROOT_USER: ${FLASH_MINIO_USER:?Set FLASH_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${FLASH_MINIO_PASSWORD:?Set FLASH_MINIO_PASSWORD}
+    volumes:
+      - minio-j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9000/minio/health/ready || exit 1"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  edge-j:
+    image: nginx:1.28-alpine
+    mem_limit: 64m
+    stop_grace_period: 10s
+    restart: "no"
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: jakarta
+      teduh.role: cdn-edge
+    networks: [j-app, j-assets, xsite-assets]
+    environment:
+      NGINX_ENVSUBST_FILTER: "^FLASH_|^SITE_|^LOCAL_|^PEER_"
+      SITE_NAME: jakarta
+      LOCAL_MINIO_HOST: minio-j
+      PEER_MINIO_HOST: minio-s
+      FLASH_CACHE_TTL: ${FLASH_CACHE_TTL:-5m}
+      FLASH_CACHE_SIZE: ${FLASH_CACHE_SIZE:-100m}
+    volumes:
+      - ./infra/multisite/nginx/cdn-edge.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - edge-j-cache:/var/cache/nginx/cdn
+    depends_on:
+      minio-j:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_edge/live | grep -q ok"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  # ==================== SITE SURABAYA ====================
+  ingress-s:
+    image: nginx:1.28-alpine
+    mem_limit: 96m
+    stop_grace_period: 10s
+    restart: "no"
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: surabaya
+      teduh.role: ingress
+    networks: [global-ingress, s-app, xsite-assets]
+    environment:
+      NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_"
+      SITE_NAME: surabaya
+      LOCAL_BACKEND_HOST: backend-s
+      LOCAL_EDGE_HOST: edge-s
+      PEER_EDGE_HOST: edge-j
+    volumes:
+      - ./infra/multisite/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/multisite/nginx/site-ingress.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/release/index.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend/release/monitor.html:/usr/share/nginx/html/monitor.html:ro
+    depends_on:
+      backend-s:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_ingress/live | grep -q surabaya"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  backend-s:
+    <<: *backend-common
+    scale: ${TEDUH_BACKEND_COUNT_S:-2}
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: surabaya
+      teduh.role: backend
+    networks: [s-app, xsite-session]
+    environment:
+      SHARDING_MODE: ${SHARDING_MODE:-multisite}
+      TEDUH_SITE: surabaya
+      TEDUH_PROJECT: ${COMPOSE_PROJECT_NAME}
+      TEDUH_MANIFEST_PATH: /runtime/topology-manifest.json
+      POSTGRES_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+      POSTGRES_DB: flashsale_db
+      POSTGRES_USER: postgres
+      REDIS_SENTINELS: redis-sentinel-s:26379,redis-sentinel-j:26379,redis-sentinel-r:26379
+      REDIS_MASTER_NAME: teduh-sessions
+      REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+      CATALOG_CACHE_REDIS_URL: redis://redis-cache-s:6379
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
+      SESSION_HTTPS: ${SESSION_HTTPS:-no}
+      SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
+      SYNTHETIC_BUYER_MAX: ${SYNTHETIC_BUYER_MAX:-15999}
+      CHECKOUT_PROFILE: ${CHECKOUT_PROFILE:-no}
+      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-6}
+      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-4}
+      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-4}
+      ASSET_DIR: /frontend
+      AUDIT_SQL: /audit.sql
+    volumes:
+      - ./frontend:/frontend:ro
+      - ./database/audit.sql:/audit.sql:ro
+      - ${TEDUH_RUNTIME_ROOT:-./.multisite-runtime/teduh-multisite}:/runtime:ro
+    depends_on:
+      redis-session-s:
+        condition: service_healthy
+      redis-sentinel-s:
+        condition: service_healthy
+      redis-cache-s:
+        condition: service_healthy
+
+  redis-session-s:
+    <<: *redis-session-common
+    command: ["redis-server", "--requirepass", "${FLASH_REDIS_PASSWORD}", "--masterauth", "${FLASH_REDIS_PASSWORD}", "--replicaof", "redis-session-j", "6379", "--appendonly", "yes", "--save", "60 1"]
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: surabaya
+      teduh.role: redis-session
+    networks: [xsite-session]
+    environment:
+      FLASH_REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+    volumes:
+      - redis-session-s-data:/data
+    depends_on:
+      redis-session-j:
+        condition: service_healthy
+
+  redis-sentinel-s:
+    <<: *sentinel-common
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: surabaya
+      teduh.role: redis-sentinel
+    networks: [xsite-session]
+    environment:
+      REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+    volumes:
+      - sentinel-s-data:/data
+      - ./infra/multisite/redis/sentinel-entrypoint.sh:/sentinel-entrypoint.sh:ro
+    depends_on:
+      redis-session-s:
+        condition: service_healthy
+
+  redis-cache-s:
+    <<: *redis-cache-common
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: surabaya
+      teduh.role: redis-cache
+    networks: [s-app]
+
+  minio-s:
+    build:
+      context: ./infra/minio
+      target: server
+    image: teduh-minio:local
+    command: ["server", "/data"]
+    mem_limit: 256m
+    stop_grace_period: 15s
+    restart: "no"
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: surabaya
+      teduh.role: minio
+    networks: [s-assets, xsite-assets, recovery-net]
+    environment:
+      MINIO_ROOT_USER: ${FLASH_MINIO_USER:?Set FLASH_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${FLASH_MINIO_PASSWORD:?Set FLASH_MINIO_PASSWORD}
+    volumes:
+      - minio-s-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9000/minio/health/ready || exit 1"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  edge-s:
+    image: nginx:1.28-alpine
+    mem_limit: 64m
+    stop_grace_period: 10s
+    restart: "no"
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: surabaya
+      teduh.role: cdn-edge
+    networks: [s-app, s-assets, xsite-assets]
+    environment:
+      NGINX_ENVSUBST_FILTER: "^FLASH_|^SITE_|^LOCAL_|^PEER_"
+      SITE_NAME: surabaya
+      LOCAL_MINIO_HOST: minio-s
+      PEER_MINIO_HOST: minio-j
+      FLASH_CACHE_TTL: ${FLASH_CACHE_TTL:-5m}
+      FLASH_CACHE_SIZE: ${FLASH_CACHE_SIZE:-100m}
+    volumes:
+      - ./infra/multisite/nginx/cdn-edge.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - edge-s-cache:/var/cache/nginx/cdn
+    depends_on:
+      minio-s:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_edge/live | grep -q ok"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  asset-admin:
+    profiles: [asset-ops]
+    build:
+      context: ./infra/minio
+      target: client
+    image: teduh-mc:local
+    labels:
+      teduh.project: ${COMPOSE_PROJECT_NAME}
+      teduh.site: recovery
+      teduh.role: asset-admin
+    networks: [xsite-assets, recovery-net]
+    entrypoint: ["/bin/sh", "/assets-admin-multisite.sh"]
+    environment:
+      MINIO_ROOT_USER: ${FLASH_MINIO_USER:?Set FLASH_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${FLASH_MINIO_PASSWORD:?Set FLASH_MINIO_PASSWORD}
+    volumes:
+      - ./scripts/multisite/assets-admin.sh:/assets-admin-multisite.sh:ro
+      - ./frontend:/frontend:ro
+      - ./frontend/asset-manifest.sha256:/asset-manifest.sha256:ro
+      - ${TEDUH_RECOVERY_ROOT:-./.multisite-recovery/teduh-multisite}/asset-snapshots:/snapshots
+
+networks:
+  global-ingress:
+  j-app:
+    internal: true
+  j-data:
+    internal: true
+  j-assets:
+    internal: true
+  s-app:
+    internal: true
+  s-data:
+    internal: true
+  s-assets:
+    internal: true
+  xsite-db:
+    internal: true
+  xsite-session:
+    internal: true
+  xsite-assets:
+    internal: true
+  recovery-net:
+    internal: true
+
+volumes:
+  redis-session-j-data:
+  redis-session-s-data:
+  sentinel-j-data:
+  sentinel-s-data:
+  sentinel-r-data:
+  minio-j-data:
+  minio-s-data:
+  edge-j-cache:
+  edge-s-cache:

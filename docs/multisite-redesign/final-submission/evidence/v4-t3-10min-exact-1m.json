@@ -1,0 +1,870 @@
+{
+  "run": "v4-t3-10min-exact-1m",
+  "runId": "v4-t3-10min-exact-1m-2026-11-26T23-10-57-422Z",
+  "startedAtUtc": "2026-11-26T23:10:57.422Z",
+  "endedAtUtc": "2026-11-26T23:21:11.635Z",
+  "exitCode": 0,
+  "elapsedMs": 611708,
+  "elapsedSec": 611.71,
+  "k6HttpReqs": 376583,
+  "q1HttpReqs": 376583,
+  "k6Rps": 619.72,
+  "iterationsCompleted": 342727,
+  "droppedIterations": 657274,
+  "observedMaxVUs": 1100,
+  "visitorsStarted": 342727,
+  "visitorsCompleted": 282658,
+  "visitorsFailed": 60069,
+  "preDeadlineCompleted": 281930,
+  "postDeadlineCompleted": 728,
+  "visitorIdOutOfRange": 0,
+  "visitorPartitionCounts": [
+    100000,
+    100000,
+    100000,
+    42727,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "visitorPartitionSum": 342727,
+  "catalogRequests": 342727,
+  "assetRequests": 28238,
+  "loginRequests": 2811,
+  "loginOk": 2807,
+  "checkoutAttempts": 2807,
+  "offeredValidCheckouts": 2807,
+  "checkoutCreated": 2798,
+  "validConfirmRatioPct": 99.68,
+  "bizRejects": 0,
+  "bizSoldOut": 0,
+  "bizLocalStock": 0,
+  "bizUserLimit": 0,
+  "techErrorPct": 15.95,
+  "err5xx": 2756,
+  "errTransport": 57313,
+  "errUnexpected": 0,
+  "commitInDoubtObservedDelta": 0,
+  "latencyMs": {
+    "catalog": {
+      "med": 1152.68,
+      "p95": 7999.31,
+      "p99": 8028.69
+    },
+    "asset": {
+      "med": 1196.69,
+      "p95": 2866.68,
+      "p99": 4107.61
+    },
+    "login": {
+      "med": 1126.68,
+      "p95": 2472.84
+    },
+    "checkoutSuccess": {
+      "med": 1200.85,
+      "p95": 2539.85,
+      "p99": 3399.62
+    },
+    "journey": {
+      "med": 1240,
+      "p95": 8002,
+      "p99": 8040
+    }
+  },
+  "walGrowthMiB": 8.59,
+  "dbOrderDelta": 2798,
+  "auditAfter": {
+    "ok": true,
+    "orders": 2798,
+    "negative_stock": 0,
+    "stock_mismatches": 0,
+    "duplicate_keys": 0,
+    "quota_violations": 0
+  },
+  "minHostFreeRamMb": 3587,
+  "resourceSamples": [
+    {
+      "ts": "2026-11-26T23:10:57.422Z",
+      "hostFreeRamMb": 8074,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|0.03%|47.6MiB / 96MiB|49.58%",
+        "teduh-ms-q1-v4-pool-b-j-1|6.98%|77.34MiB / 128MiB|60.42%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.07%|77.95MiB / 128MiB|60.90%",
+        "teduh-ms-q1-v4-pool-a-s-1|0.54%|70.6MiB / 128MiB|55.16%",
+        "teduh-ms-q1-v4-ingress-s-1|0.00%|47.66MiB / 96MiB|49.65%",
+        "teduh-ms-q1-v4-pg-b-j-1|0.06%|79.41MiB / 448MiB|17.73%",
+        "teduh-ms-q1-v4-pg-c-s-1|0.92%|80.41MiB / 448MiB|17.95%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.45%|81.56MiB / 448MiB|18.21%",
+        "teduh-ms-q1-v4-backend-s-2|0.01%|32.86MiB / 192MiB|17.12%",
+        "teduh-ms-q1-v4-ingress-j-1|0.02%|47.31MiB / 96MiB|49.28%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.66%|74.16MiB / 128MiB|57.94%",
+        "teduh-ms-q1-v4-pool-a-j-1|0.86%|53.21MiB / 128MiB|41.57%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:11:16.278Z",
+      "hostFreeRamMb": 7647,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|20.74%|49.8MiB / 96MiB|51.88%",
+        "teduh-ms-q1-v4-pool-b-j-1|9.08%|78.07MiB / 128MiB|60.99%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.40%|79.76MiB / 128MiB|62.31%",
+        "teduh-ms-q1-v4-pool-a-s-1|8.04%|71.33MiB / 128MiB|55.73%",
+        "teduh-ms-q1-v4-ingress-s-1|0.00%|47.95MiB / 96MiB|49.95%",
+        "teduh-ms-q1-v4-pg-b-j-1|0.63%|80.8MiB / 448MiB|18.04%",
+        "teduh-ms-q1-v4-pg-c-s-1|0.87%|78.72MiB / 448MiB|17.57%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.53%|81.8MiB / 448MiB|18.26%",
+        "teduh-ms-q1-v4-backend-s-2|0.01%|33.6MiB / 192MiB|17.50%",
+        "teduh-ms-q1-v4-ingress-j-1|0.02%|47.47MiB / 96MiB|49.45%",
+        "teduh-ms-q1-v4-pool-b-s-1|0.64%|74.41MiB / 128MiB|58.14%",
+        "teduh-ms-q1-v4-pool-a-j-1|0.78%|53.5MiB / 128MiB|41.79%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:11:31.000Z",
+      "hostFreeRamMb": 7487,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|25.77%|50.46MiB / 96MiB|52.56%",
+        "teduh-ms-q1-v4-pool-b-j-1|2.48%|78.05MiB / 128MiB|60.98%",
+        "teduh-ms-q1-v4-pool-c-s-1|10.02%|79.87MiB / 128MiB|62.40%",
+        "teduh-ms-q1-v4-pool-a-s-1|2.79%|71.86MiB / 128MiB|56.14%",
+        "teduh-ms-q1-v4-ingress-s-1|18.30%|48.54MiB / 96MiB|50.57%",
+        "teduh-ms-q1-v4-pg-b-j-1|7.42%|82.23MiB / 448MiB|18.36%",
+        "teduh-ms-q1-v4-pg-c-s-1|11.47%|75.76MiB / 448MiB|16.91%",
+        "teduh-ms-q1-v4-pg-a-s-1|6.96%|83.04MiB / 448MiB|18.54%",
+        "teduh-ms-q1-v4-backend-s-2|18.12%|33.66MiB / 192MiB|17.53%",
+        "teduh-ms-q1-v4-ingress-j-1|27.75%|48.05MiB / 96MiB|50.06%",
+        "teduh-ms-q1-v4-pool-b-s-1|10.85%|74.32MiB / 128MiB|58.07%",
+        "teduh-ms-q1-v4-pool-a-j-1|13.02%|53.41MiB / 128MiB|41.72%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:11:46.487Z",
+      "hostFreeRamMb": 7369,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|39.11%|50.29MiB / 96MiB|52.38%",
+        "teduh-ms-q1-v4-pool-b-j-1|5.88%|78.07MiB / 128MiB|60.99%",
+        "teduh-ms-q1-v4-pool-c-s-1|20.00%|79.69MiB / 128MiB|62.26%",
+        "teduh-ms-q1-v4-pool-a-s-1|4.69%|72.1MiB / 128MiB|56.33%",
+        "teduh-ms-q1-v4-ingress-s-1|23.13%|48.68MiB / 96MiB|50.71%",
+        "teduh-ms-q1-v4-pg-b-j-1|8.75%|82.29MiB / 448MiB|18.37%",
+        "teduh-ms-q1-v4-pg-c-s-1|7.47%|78.75MiB / 448MiB|17.58%",
+        "teduh-ms-q1-v4-pg-a-s-1|10.59%|83.05MiB / 448MiB|18.54%",
+        "teduh-ms-q1-v4-backend-s-2|29.80%|33.63MiB / 192MiB|17.52%",
+        "teduh-ms-q1-v4-ingress-j-1|20.43%|48.07MiB / 96MiB|50.08%",
+        "teduh-ms-q1-v4-pool-b-s-1|13.20%|74.28MiB / 128MiB|58.03%",
+        "teduh-ms-q1-v4-pool-a-j-1|14.89%|53.38MiB / 128MiB|41.70%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:12:02.057Z",
+      "hostFreeRamMb": 7240,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|35.53%|49.85MiB / 96MiB|51.93%",
+        "teduh-ms-q1-v4-pool-b-j-1|0.39%|78.07MiB / 128MiB|60.99%",
+        "teduh-ms-q1-v4-pool-c-s-1|12.18%|79.7MiB / 128MiB|62.26%",
+        "teduh-ms-q1-v4-pool-a-s-1|0.72%|71.9MiB / 128MiB|56.17%",
+        "teduh-ms-q1-v4-ingress-s-1|17.27%|48.02MiB / 96MiB|50.02%",
+        "teduh-ms-q1-v4-pg-b-j-1|11.71%|79.38MiB / 448MiB|17.72%",
+        "teduh-ms-q1-v4-pg-c-s-1|13.81%|80.23MiB / 448MiB|17.91%",
+        "teduh-ms-q1-v4-pg-a-s-1|6.74%|80.04MiB / 448MiB|17.87%",
+        "teduh-ms-q1-v4-backend-s-2|40.56%|40.2MiB / 192MiB|20.94%",
+        "teduh-ms-q1-v4-ingress-j-1|22.22%|47.67MiB / 96MiB|49.66%",
+        "teduh-ms-q1-v4-pool-b-s-1|16.46%|74.46MiB / 128MiB|58.18%",
+        "teduh-ms-q1-v4-pool-a-j-1|9.33%|54.02MiB / 128MiB|42.21%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:12:17.575Z",
+      "hostFreeRamMb": 7189,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|28.87%|49.72MiB / 96MiB|51.79%",
+        "teduh-ms-q1-v4-pool-b-j-1|4.90%|77.4MiB / 128MiB|60.47%",
+        "teduh-ms-q1-v4-pool-c-s-1|1.90%|79.7MiB / 128MiB|62.26%",
+        "teduh-ms-q1-v4-pool-a-s-1|5.03%|71.84MiB / 128MiB|56.12%",
+        "teduh-ms-q1-v4-ingress-s-1|19.70%|47.79MiB / 96MiB|49.78%",
+        "teduh-ms-q1-v4-pg-b-j-1|2.29%|80.89MiB / 448MiB|18.06%",
+        "teduh-ms-q1-v4-pg-c-s-1|2.41%|82.02MiB / 448MiB|18.31%",
+        "teduh-ms-q1-v4-pg-a-s-1|3.75%|83.07MiB / 448MiB|18.54%",
+        "teduh-ms-q1-v4-backend-s-2|58.80%|33.61MiB / 192MiB|17.50%",
+        "teduh-ms-q1-v4-ingress-j-1|12.81%|50.87MiB / 96MiB|52.99%",
+        "teduh-ms-q1-v4-pool-b-s-1|3.13%|74.39MiB / 128MiB|58.11%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.75%|54.01MiB / 128MiB|42.20%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:12:33.766Z",
+      "hostFreeRamMb": 6956,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|24.54%|50.02MiB / 96MiB|52.10%",
+        "teduh-ms-q1-v4-pool-b-j-1|2.49%|77.37MiB / 128MiB|60.45%",
+        "teduh-ms-q1-v4-pool-c-s-1|13.31%|79.75MiB / 128MiB|62.30%",
+        "teduh-ms-q1-v4-pool-a-s-1|4.36%|71.85MiB / 128MiB|56.13%",
+        "teduh-ms-q1-v4-ingress-s-1|13.72%|48MiB / 96MiB|50.00%",
+        "teduh-ms-q1-v4-pg-b-j-1|7.51%|80.91MiB / 448MiB|18.06%",
+        "teduh-ms-q1-v4-pg-c-s-1|12.62%|83.19MiB / 448MiB|18.57%",
+        "teduh-ms-q1-v4-pg-a-s-1|9.19%|80.14MiB / 448MiB|17.89%",
+        "teduh-ms-q1-v4-backend-s-2|22.67%|33.7MiB / 192MiB|17.55%",
+        "teduh-ms-q1-v4-ingress-j-1|17.76%|47.53MiB / 96MiB|49.51%",
+        "teduh-ms-q1-v4-pool-b-s-1|14.19%|74.41MiB / 128MiB|58.14%",
+        "teduh-ms-q1-v4-pool-a-j-1|8.42%|53.26MiB / 128MiB|41.61%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:12:49.345Z",
+      "hostFreeRamMb": 6789,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|15.91%|49.75MiB / 96MiB|51.82%",
+        "teduh-ms-q1-v4-pool-b-j-1|4.28%|77.41MiB / 128MiB|60.48%",
+        "teduh-ms-q1-v4-pool-c-s-1|12.17%|81.33MiB / 128MiB|63.54%",
+        "teduh-ms-q1-v4-pool-a-s-1|1.52%|71.81MiB / 128MiB|56.10%",
+        "teduh-ms-q1-v4-ingress-s-1|11.96%|47.68MiB / 96MiB|49.66%",
+        "teduh-ms-q1-v4-pg-b-j-1|8.41%|77.73MiB / 448MiB|17.35%",
+        "teduh-ms-q1-v4-pg-c-s-1|8.80%|83.19MiB / 448MiB|18.57%",
+        "teduh-ms-q1-v4-pg-a-s-1|10.39%|81.65MiB / 448MiB|18.23%",
+        "teduh-ms-q1-v4-backend-s-2|55.80%|72.11MiB / 192MiB|37.56%",
+        "teduh-ms-q1-v4-ingress-j-1|15.58%|47.48MiB / 96MiB|49.46%",
+        "teduh-ms-q1-v4-pool-b-s-1|15.12%|74.37MiB / 128MiB|58.10%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.83%|54.91MiB / 128MiB|42.90%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:13:03.272Z",
+      "hostFreeRamMb": 6722,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|15.59%|51.07MiB / 96MiB|53.20%",
+        "teduh-ms-q1-v4-pool-b-j-1|9.01%|77.38MiB / 128MiB|60.45%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.69%|81.2MiB / 128MiB|63.44%",
+        "teduh-ms-q1-v4-pool-a-s-1|9.73%|71.93MiB / 128MiB|56.20%",
+        "teduh-ms-q1-v4-ingress-s-1|10.88%|48.2MiB / 96MiB|50.21%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.37%|76.29MiB / 448MiB|17.03%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.17%|80.23MiB / 448MiB|17.91%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.92%|80.15MiB / 448MiB|17.89%",
+        "teduh-ms-q1-v4-backend-s-2|56.98%|33.61MiB / 192MiB|17.50%",
+        "teduh-ms-q1-v4-ingress-j-1|7.48%|47.5MiB / 96MiB|49.48%",
+        "teduh-ms-q1-v4-pool-b-s-1|2.68%|74.38MiB / 128MiB|58.11%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.05%|54.82MiB / 128MiB|42.83%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:13:18.916Z",
+      "hostFreeRamMb": 6677,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|10.27%|49.94MiB / 96MiB|52.02%",
+        "teduh-ms-q1-v4-pool-b-j-1|3.45%|77.36MiB / 128MiB|60.43%",
+        "teduh-ms-q1-v4-pool-c-s-1|14.68%|81.24MiB / 128MiB|63.47%",
+        "teduh-ms-q1-v4-pool-a-s-1|3.07%|71.82MiB / 128MiB|56.11%",
+        "teduh-ms-q1-v4-ingress-s-1|14.47%|47.72MiB / 96MiB|49.71%",
+        "teduh-ms-q1-v4-pg-b-j-1|0.97%|76.32MiB / 448MiB|17.04%",
+        "teduh-ms-q1-v4-pg-c-s-1|2.07%|80.24MiB / 448MiB|17.91%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.49%|81.61MiB / 448MiB|18.22%",
+        "teduh-ms-q1-v4-backend-s-2|56.13%|33.69MiB / 192MiB|17.55%",
+        "teduh-ms-q1-v4-ingress-j-1|4.60%|47.54MiB / 96MiB|49.52%",
+        "teduh-ms-q1-v4-pool-b-s-1|15.75%|74.38MiB / 128MiB|58.11%",
+        "teduh-ms-q1-v4-pool-a-j-1|0.83%|54.85MiB / 128MiB|42.85%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:13:31.676Z",
+      "hostFreeRamMb": 6585,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|19.61%|49.71MiB / 96MiB|51.78%",
+        "teduh-ms-q1-v4-pool-b-j-1|12.75%|77.41MiB / 128MiB|60.48%",
+        "teduh-ms-q1-v4-pool-c-s-1|0.74%|81.23MiB / 128MiB|63.46%",
+        "teduh-ms-q1-v4-pool-a-s-1|15.07%|71.84MiB / 128MiB|56.12%",
+        "teduh-ms-q1-v4-ingress-s-1|12.08%|48.28MiB / 96MiB|50.29%",
+        "teduh-ms-q1-v4-pg-b-j-1|4.10%|78.04MiB / 448MiB|17.42%",
+        "teduh-ms-q1-v4-pg-c-s-1|0.38%|80.25MiB / 448MiB|17.91%",
+        "teduh-ms-q1-v4-pg-a-s-1|3.74%|80.24MiB / 448MiB|17.91%",
+        "teduh-ms-q1-v4-backend-s-2|64.23%|33.62MiB / 192MiB|17.51%",
+        "teduh-ms-q1-v4-ingress-j-1|7.89%|47.43MiB / 96MiB|49.41%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.45%|74.38MiB / 128MiB|58.11%",
+        "teduh-ms-q1-v4-pool-a-j-1|2.03%|54.82MiB / 128MiB|42.83%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:13:46.490Z",
+      "hostFreeRamMb": 6455,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|8.33%|50.01MiB / 96MiB|52.10%",
+        "teduh-ms-q1-v4-pool-b-j-1|10.34%|79.09MiB / 128MiB|61.79%",
+        "teduh-ms-q1-v4-pool-c-s-1|14.22%|81.24MiB / 128MiB|63.47%",
+        "teduh-ms-q1-v4-pool-a-s-1|15.41%|72MiB / 128MiB|56.25%",
+        "teduh-ms-q1-v4-ingress-s-1|3.82%|47.78MiB / 96MiB|49.77%",
+        "teduh-ms-q1-v4-pg-b-j-1|2.41%|76.52MiB / 448MiB|17.08%",
+        "teduh-ms-q1-v4-pg-c-s-1|4.63%|80.28MiB / 448MiB|17.92%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.80%|78.81MiB / 448MiB|17.59%",
+        "teduh-ms-q1-v4-backend-s-2|61.79%|33.74MiB / 192MiB|17.57%",
+        "teduh-ms-q1-v4-ingress-j-1|4.51%|47.58MiB / 96MiB|49.56%",
+        "teduh-ms-q1-v4-pool-b-s-1|22.09%|74.35MiB / 128MiB|58.09%",
+        "teduh-ms-q1-v4-pool-a-j-1|12.54%|54.93MiB / 128MiB|42.91%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:14:02.416Z",
+      "hostFreeRamMb": 6344,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|42.59%|49.58MiB / 96MiB|51.64%",
+        "teduh-ms-q1-v4-pool-b-j-1|12.25%|77.38MiB / 128MiB|60.45%",
+        "teduh-ms-q1-v4-pool-c-s-1|5.13%|81.21MiB / 128MiB|63.44%",
+        "teduh-ms-q1-v4-pool-a-s-1|12.15%|71.83MiB / 128MiB|56.12%",
+        "teduh-ms-q1-v4-ingress-s-1|22.38%|47.68MiB / 96MiB|49.67%",
+        "teduh-ms-q1-v4-pg-b-j-1|2.07%|76.46MiB / 448MiB|17.07%",
+        "teduh-ms-q1-v4-pg-c-s-1|2.09%|77.32MiB / 448MiB|17.26%",
+        "teduh-ms-q1-v4-pg-a-s-1|3.15%|75.81MiB / 448MiB|16.92%",
+        "teduh-ms-q1-v4-backend-s-2|28.25%|33.61MiB / 192MiB|17.50%",
+        "teduh-ms-q1-v4-ingress-j-1|17.67%|47.43MiB / 96MiB|49.41%",
+        "teduh-ms-q1-v4-pool-b-s-1|4.14%|74.36MiB / 128MiB|58.09%",
+        "teduh-ms-q1-v4-pool-a-j-1|10.30%|54.78MiB / 128MiB|42.80%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:14:15.810Z",
+      "hostFreeRamMb": 6300,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|35.83%|50MiB / 96MiB|52.08%",
+        "teduh-ms-q1-v4-pool-b-j-1|5.27%|78.07MiB / 128MiB|60.99%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.21%|81.21MiB / 128MiB|63.44%",
+        "teduh-ms-q1-v4-pool-a-s-1|3.50%|71.79MiB / 128MiB|56.09%",
+        "teduh-ms-q1-v4-ingress-s-1|19.71%|47.87MiB / 96MiB|49.86%",
+        "teduh-ms-q1-v4-pg-b-j-1|7.37%|76.43MiB / 448MiB|17.06%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.84%|74.41MiB / 448MiB|16.61%",
+        "teduh-ms-q1-v4-pg-a-s-1|9.94%|75.25MiB / 448MiB|16.80%",
+        "teduh-ms-q1-v4-backend-s-2|40.11%|33.59MiB / 192MiB|17.49%",
+        "teduh-ms-q1-v4-ingress-j-1|20.95%|47.84MiB / 96MiB|49.83%",
+        "teduh-ms-q1-v4-pool-b-s-1|2.36%|74.4MiB / 128MiB|58.12%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.11%|54.84MiB / 128MiB|42.84%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:14:31.339Z",
+      "hostFreeRamMb": 6264,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|18.71%|50.44MiB / 96MiB|52.54%",
+        "teduh-ms-q1-v4-pool-b-j-1|16.25%|77.92MiB / 128MiB|60.88%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.11%|81.23MiB / 128MiB|63.46%",
+        "teduh-ms-q1-v4-pool-a-s-1|20.57%|71.77MiB / 128MiB|56.07%",
+        "teduh-ms-q1-v4-ingress-s-1|10.37%|47.7MiB / 96MiB|49.69%",
+        "teduh-ms-q1-v4-pg-b-j-1|8.89%|77.9MiB / 448MiB|17.39%",
+        "teduh-ms-q1-v4-pg-c-s-1|3.44%|77.54MiB / 448MiB|17.31%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.91%|76.14MiB / 448MiB|17.00%",
+        "teduh-ms-q1-v4-backend-s-2|46.17%|55.62MiB / 192MiB|28.97%",
+        "teduh-ms-q1-v4-ingress-j-1|10.80%|47.47MiB / 96MiB|49.45%",
+        "teduh-ms-q1-v4-pool-b-s-1|3.66%|74.48MiB / 128MiB|58.18%",
+        "teduh-ms-q1-v4-pool-a-j-1|3.02%|54.86MiB / 128MiB|42.86%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:14:46.513Z",
+      "hostFreeRamMb": 6214,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|30.36%|49.54MiB / 96MiB|51.61%",
+        "teduh-ms-q1-v4-pool-b-j-1|7.47%|82.5MiB / 128MiB|64.45%",
+        "teduh-ms-q1-v4-pool-c-s-1|3.02%|81.22MiB / 128MiB|63.45%",
+        "teduh-ms-q1-v4-pool-a-s-1|10.49%|71.8MiB / 128MiB|56.10%",
+        "teduh-ms-q1-v4-ingress-s-1|15.80%|47.92MiB / 96MiB|49.92%",
+        "teduh-ms-q1-v4-pg-b-j-1|6.90%|82.21MiB / 448MiB|18.35%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.17%|77.51MiB / 448MiB|17.30%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.13%|77.51MiB / 448MiB|17.30%",
+        "teduh-ms-q1-v4-backend-s-2|47.68%|33.62MiB / 192MiB|17.51%",
+        "teduh-ms-q1-v4-ingress-j-1|11.04%|47.45MiB / 96MiB|49.42%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.28%|74.39MiB / 128MiB|58.12%",
+        "teduh-ms-q1-v4-pool-a-j-1|10.04%|54.82MiB / 128MiB|42.83%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:15:02.369Z",
+      "hostFreeRamMb": 6157,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|22.79%|49.78MiB / 96MiB|51.85%",
+        "teduh-ms-q1-v4-pool-b-j-1|8.69%|78.66MiB / 128MiB|61.46%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.72%|81.2MiB / 128MiB|63.44%",
+        "teduh-ms-q1-v4-pool-a-s-1|12.85%|71.83MiB / 128MiB|56.12%",
+        "teduh-ms-q1-v4-ingress-s-1|13.56%|47.75MiB / 96MiB|49.74%",
+        "teduh-ms-q1-v4-pg-b-j-1|6.55%|82.19MiB / 448MiB|18.35%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.78%|78.99MiB / 448MiB|17.63%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.28%|77.54MiB / 448MiB|17.31%",
+        "teduh-ms-q1-v4-backend-s-2|16.69%|33.62MiB / 192MiB|17.51%",
+        "teduh-ms-q1-v4-ingress-j-1|13.36%|51.6MiB / 96MiB|53.75%",
+        "teduh-ms-q1-v4-pool-b-s-1|2.57%|74.38MiB / 128MiB|58.11%",
+        "teduh-ms-q1-v4-pool-a-j-1|6.94%|54.87MiB / 128MiB|42.86%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:15:16.940Z",
+      "hostFreeRamMb": 5999,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|19.50%|49.62MiB / 96MiB|51.69%",
+        "teduh-ms-q1-v4-pool-b-j-1|3.45%|77.89MiB / 128MiB|60.85%",
+        "teduh-ms-q1-v4-pool-c-s-1|14.29%|81.25MiB / 128MiB|63.47%",
+        "teduh-ms-q1-v4-pool-a-s-1|5.39%|71.78MiB / 128MiB|56.08%",
+        "teduh-ms-q1-v4-ingress-s-1|14.07%|47.6MiB / 96MiB|49.58%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.69%|76.47MiB / 448MiB|17.07%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.47%|81.91MiB / 448MiB|18.28%",
+        "teduh-ms-q1-v4-pg-a-s-1|9.61%|77.55MiB / 448MiB|17.31%",
+        "teduh-ms-q1-v4-backend-s-2|55.08%|75.65MiB / 192MiB|39.40%",
+        "teduh-ms-q1-v4-ingress-j-1|7.97%|47.44MiB / 96MiB|49.42%",
+        "teduh-ms-q1-v4-pool-b-s-1|7.23%|74.37MiB / 128MiB|58.10%",
+        "teduh-ms-q1-v4-pool-a-j-1|10.93%|54.82MiB / 128MiB|42.83%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:15:31.885Z",
+      "hostFreeRamMb": 5976,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|37.47%|50.02MiB / 96MiB|52.10%",
+        "teduh-ms-q1-v4-pool-b-j-1|2.88%|77.86MiB / 128MiB|60.83%",
+        "teduh-ms-q1-v4-pool-c-s-1|10.78%|83.45MiB / 128MiB|65.19%",
+        "teduh-ms-q1-v4-pool-a-s-1|1.64%|71.79MiB / 128MiB|56.09%",
+        "teduh-ms-q1-v4-ingress-s-1|13.42%|47.72MiB / 96MiB|49.71%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.68%|77.94MiB / 448MiB|17.40%",
+        "teduh-ms-q1-v4-pg-c-s-1|2.19%|77.48MiB / 448MiB|17.29%",
+        "teduh-ms-q1-v4-pg-a-s-1|8.07%|76.14MiB / 448MiB|17.00%",
+        "teduh-ms-q1-v4-backend-s-2|62.10%|33.6MiB / 192MiB|17.50%",
+        "teduh-ms-q1-v4-ingress-j-1|13.60%|47.48MiB / 96MiB|49.46%",
+        "teduh-ms-q1-v4-pool-b-s-1|14.97%|74.41MiB / 128MiB|58.14%",
+        "teduh-ms-q1-v4-pool-a-j-1|2.62%|54.81MiB / 128MiB|42.82%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:15:46.929Z",
+      "hostFreeRamMb": 5852,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|14.98%|49.73MiB / 96MiB|51.80%",
+        "teduh-ms-q1-v4-pool-b-j-1|0.53%|77.94MiB / 128MiB|60.89%",
+        "teduh-ms-q1-v4-pool-c-s-1|3.70%|81.2MiB / 128MiB|63.43%",
+        "teduh-ms-q1-v4-pool-a-s-1|8.54%|71.85MiB / 128MiB|56.13%",
+        "teduh-ms-q1-v4-ingress-s-1|10.06%|47.93MiB / 96MiB|49.93%",
+        "teduh-ms-q1-v4-pg-b-j-1|2.51%|77.96MiB / 448MiB|17.40%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.86%|77.48MiB / 448MiB|17.29%",
+        "teduh-ms-q1-v4-pg-a-s-1|11.10%|77.6MiB / 448MiB|17.32%",
+        "teduh-ms-q1-v4-backend-s-2|68.69%|33.64MiB / 192MiB|17.52%",
+        "teduh-ms-q1-v4-ingress-j-1|13.21%|47.54MiB / 96MiB|49.52%",
+        "teduh-ms-q1-v4-pool-b-s-1|2.68%|74.37MiB / 128MiB|58.10%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.30%|54.83MiB / 128MiB|42.83%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:16:02.112Z",
+      "hostFreeRamMb": 5784,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|23.47%|49.77MiB / 96MiB|51.84%",
+        "teduh-ms-q1-v4-pool-b-j-1|8.93%|79.91MiB / 128MiB|62.43%",
+        "teduh-ms-q1-v4-pool-c-s-1|4.72%|81.25MiB / 128MiB|63.47%",
+        "teduh-ms-q1-v4-pool-a-s-1|13.06%|71.81MiB / 128MiB|56.10%",
+        "teduh-ms-q1-v4-ingress-s-1|13.06%|47.76MiB / 96MiB|49.75%",
+        "teduh-ms-q1-v4-pg-b-j-1|14.54%|79.45MiB / 448MiB|17.74%",
+        "teduh-ms-q1-v4-pg-c-s-1|17.52%|77.51MiB / 448MiB|17.30%",
+        "teduh-ms-q1-v4-pg-a-s-1|10.22%|79.03MiB / 448MiB|17.64%",
+        "teduh-ms-q1-v4-backend-s-2|18.24%|33.61MiB / 192MiB|17.50%",
+        "teduh-ms-q1-v4-ingress-j-1|13.72%|47.54MiB / 96MiB|49.52%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.11%|74.38MiB / 128MiB|58.11%",
+        "teduh-ms-q1-v4-pool-a-j-1|4.33%|54.86MiB / 128MiB|42.86%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:16:17.922Z",
+      "hostFreeRamMb": 5628,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|28.22%|49.93MiB / 96MiB|52.01%",
+        "teduh-ms-q1-v4-pool-b-j-1|14.63%|78.34MiB / 128MiB|61.20%",
+        "teduh-ms-q1-v4-pool-c-s-1|14.16%|81.22MiB / 128MiB|63.45%",
+        "teduh-ms-q1-v4-pool-a-s-1|8.45%|75.34MiB / 128MiB|58.86%",
+        "teduh-ms-q1-v4-ingress-s-1|14.58%|47.91MiB / 96MiB|49.90%",
+        "teduh-ms-q1-v4-pg-b-j-1|10.49%|79.42MiB / 448MiB|17.73%",
+        "teduh-ms-q1-v4-pg-c-s-1|7.88%|80.36MiB / 448MiB|17.94%",
+        "teduh-ms-q1-v4-pg-a-s-1|8.21%|81.74MiB / 448MiB|18.25%",
+        "teduh-ms-q1-v4-backend-s-2|24.41%|33.67MiB / 192MiB|17.54%",
+        "teduh-ms-q1-v4-ingress-j-1|21.56%|47.66MiB / 96MiB|49.64%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.06%|74.46MiB / 128MiB|58.18%",
+        "teduh-ms-q1-v4-pool-a-j-1|9.09%|54.84MiB / 128MiB|42.85%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:16:32.931Z",
+      "hostFreeRamMb": 5466,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|41.52%|49.91MiB / 96MiB|51.99%",
+        "teduh-ms-q1-v4-pool-b-j-1|4.41%|78.02MiB / 128MiB|60.95%",
+        "teduh-ms-q1-v4-pool-c-s-1|10.37%|81.2MiB / 128MiB|63.44%",
+        "teduh-ms-q1-v4-pool-a-s-1|7.41%|71.81MiB / 128MiB|56.10%",
+        "teduh-ms-q1-v4-ingress-s-1|10.90%|47.91MiB / 96MiB|49.90%",
+        "teduh-ms-q1-v4-pg-b-j-1|2.63%|80.88MiB / 448MiB|18.05%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.07%|77.56MiB / 448MiB|17.31%",
+        "teduh-ms-q1-v4-pg-a-s-1|3.83%|76.06MiB / 448MiB|16.98%",
+        "teduh-ms-q1-v4-backend-s-2|28.42%|33.69MiB / 192MiB|17.55%",
+        "teduh-ms-q1-v4-ingress-j-1|13.14%|47.52MiB / 96MiB|49.50%",
+        "teduh-ms-q1-v4-pool-b-s-1|12.69%|74.43MiB / 128MiB|58.15%",
+        "teduh-ms-q1-v4-pool-a-j-1|3.35%|58.55MiB / 128MiB|45.75%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:16:46.451Z",
+      "hostFreeRamMb": 5399,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|29.07%|49.98MiB / 96MiB|52.07%",
+        "teduh-ms-q1-v4-pool-b-j-1|12.67%|78.13MiB / 128MiB|61.04%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.70%|81.22MiB / 128MiB|63.46%",
+        "teduh-ms-q1-v4-pool-a-s-1|13.01%|73.58MiB / 128MiB|57.48%",
+        "teduh-ms-q1-v4-ingress-s-1|13.61%|47.84MiB / 96MiB|49.83%",
+        "teduh-ms-q1-v4-pg-b-j-1|13.17%|80.84MiB / 448MiB|18.04%",
+        "teduh-ms-q1-v4-pg-c-s-1|10.35%|74.56MiB / 448MiB|16.64%",
+        "teduh-ms-q1-v4-pg-a-s-1|8.24%|78.96MiB / 448MiB|17.62%",
+        "teduh-ms-q1-v4-backend-s-2|36.66%|33.98MiB / 192MiB|17.70%",
+        "teduh-ms-q1-v4-ingress-j-1|15.66%|48.02MiB / 96MiB|50.02%",
+        "teduh-ms-q1-v4-pool-b-s-1|0.41%|74.4MiB / 128MiB|58.12%",
+        "teduh-ms-q1-v4-pool-a-j-1|2.49%|54.82MiB / 128MiB|42.83%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:17:02.648Z",
+      "hostFreeRamMb": 5266,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|15.19%|50.25MiB / 96MiB|52.34%",
+        "teduh-ms-q1-v4-pool-b-j-1|18.02%|77.91MiB / 128MiB|60.87%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.46%|81.25MiB / 128MiB|63.47%",
+        "teduh-ms-q1-v4-pool-a-s-1|4.09%|73.41MiB / 128MiB|57.35%",
+        "teduh-ms-q1-v4-ingress-s-1|11.28%|47.94MiB / 96MiB|49.93%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.13%|82.3MiB / 448MiB|18.37%",
+        "teduh-ms-q1-v4-pg-c-s-1|3.37%|76.13MiB / 448MiB|16.99%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.57%|80.39MiB / 448MiB|17.94%",
+        "teduh-ms-q1-v4-backend-s-2|8.48%|34MiB / 192MiB|17.71%",
+        "teduh-ms-q1-v4-ingress-j-1|5.12%|48.12MiB / 96MiB|50.13%",
+        "teduh-ms-q1-v4-pool-b-s-1|0.25%|74.39MiB / 128MiB|58.12%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.23%|54.83MiB / 128MiB|42.83%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:17:16.745Z",
+      "hostFreeRamMb": 5212,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|38.31%|49.72MiB / 96MiB|51.79%",
+        "teduh-ms-q1-v4-pool-b-j-1|2.98%|78.43MiB / 128MiB|61.27%",
+        "teduh-ms-q1-v4-pool-c-s-1|19.75%|81.8MiB / 128MiB|63.91%",
+        "teduh-ms-q1-v4-pool-a-s-1|2.90%|73.37MiB / 128MiB|57.32%",
+        "teduh-ms-q1-v4-ingress-s-1|15.26%|47.73MiB / 96MiB|49.72%",
+        "teduh-ms-q1-v4-pg-b-j-1|11.43%|83.78MiB / 448MiB|18.70%",
+        "teduh-ms-q1-v4-pg-c-s-1|3.40%|76.16MiB / 448MiB|17.00%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.84%|80.39MiB / 448MiB|17.94%",
+        "teduh-ms-q1-v4-backend-s-2|33.71%|33.93MiB / 192MiB|17.67%",
+        "teduh-ms-q1-v4-ingress-j-1|25.80%|48.02MiB / 96MiB|50.02%",
+        "teduh-ms-q1-v4-pool-b-s-1|11.34%|74.41MiB / 128MiB|58.13%",
+        "teduh-ms-q1-v4-pool-a-j-1|10.88%|54.86MiB / 128MiB|42.86%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:17:32.850Z",
+      "hostFreeRamMb": 5145,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|22.08%|49.74MiB / 96MiB|51.81%",
+        "teduh-ms-q1-v4-pool-b-j-1|6.07%|78.09MiB / 128MiB|61.01%",
+        "teduh-ms-q1-v4-pool-c-s-1|12.95%|81.69MiB / 128MiB|63.82%",
+        "teduh-ms-q1-v4-pool-a-s-1|3.77%|73.41MiB / 128MiB|57.35%",
+        "teduh-ms-q1-v4-ingress-s-1|8.33%|47.65MiB / 96MiB|49.63%",
+        "teduh-ms-q1-v4-pg-b-j-1|9.02%|82.66MiB / 448MiB|18.45%",
+        "teduh-ms-q1-v4-pg-c-s-1|17.03%|76.15MiB / 448MiB|17.00%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.37%|79.02MiB / 448MiB|17.64%",
+        "teduh-ms-q1-v4-backend-s-2|12.91%|33.98MiB / 192MiB|17.70%",
+        "teduh-ms-q1-v4-ingress-j-1|14.16%|47.56MiB / 96MiB|49.54%",
+        "teduh-ms-q1-v4-pool-b-s-1|9.62%|74.4MiB / 128MiB|58.13%",
+        "teduh-ms-q1-v4-pool-a-j-1|7.86%|54.78MiB / 128MiB|42.80%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:17:47.663Z",
+      "hostFreeRamMb": 4965,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|12.94%|50.54MiB / 96MiB|52.64%",
+        "teduh-ms-q1-v4-pool-b-j-1|2.27%|78.02MiB / 128MiB|60.95%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.11%|81.77MiB / 128MiB|63.88%",
+        "teduh-ms-q1-v4-pool-a-s-1|1.84%|73.41MiB / 128MiB|57.35%",
+        "teduh-ms-q1-v4-ingress-s-1|6.76%|47.62MiB / 96MiB|49.60%",
+        "teduh-ms-q1-v4-pg-b-j-1|8.03%|82.4MiB / 448MiB|18.39%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.64%|77.65MiB / 448MiB|17.33%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.76%|80.38MiB / 448MiB|17.94%",
+        "teduh-ms-q1-v4-backend-s-2|54.80%|33.89MiB / 192MiB|17.65%",
+        "teduh-ms-q1-v4-ingress-j-1|12.38%|47.43MiB / 96MiB|49.40%",
+        "teduh-ms-q1-v4-pool-b-s-1|9.99%|74.42MiB / 128MiB|58.14%",
+        "teduh-ms-q1-v4-pool-a-j-1|10.20%|54.81MiB / 128MiB|42.82%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:18:01.723Z",
+      "hostFreeRamMb": 4907,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|24.63%|49.55MiB / 96MiB|51.61%",
+        "teduh-ms-q1-v4-pool-b-j-1|14.46%|77.98MiB / 128MiB|60.92%",
+        "teduh-ms-q1-v4-pool-c-s-1|5.85%|81.84MiB / 128MiB|63.94%",
+        "teduh-ms-q1-v4-pool-a-s-1|9.59%|73.42MiB / 128MiB|57.36%",
+        "teduh-ms-q1-v4-ingress-s-1|24.64%|47.68MiB / 96MiB|49.67%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.38%|80.98MiB / 448MiB|18.08%",
+        "teduh-ms-q1-v4-pg-c-s-1|12.68%|79.04MiB / 448MiB|17.64%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.48%|77.54MiB / 448MiB|17.31%",
+        "teduh-ms-q1-v4-backend-s-2|53.23%|33.92MiB / 192MiB|17.67%",
+        "teduh-ms-q1-v4-ingress-j-1|12.80%|47.46MiB / 96MiB|49.44%",
+        "teduh-ms-q1-v4-pool-b-s-1|0.30%|74.4MiB / 128MiB|58.12%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.18%|54.8MiB / 128MiB|42.82%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:18:16.695Z",
+      "hostFreeRamMb": 4726,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|31.98%|49.64MiB / 96MiB|51.71%",
+        "teduh-ms-q1-v4-pool-b-j-1|4.71%|77.93MiB / 128MiB|60.88%",
+        "teduh-ms-q1-v4-pool-c-s-1|1.30%|81.72MiB / 128MiB|63.84%",
+        "teduh-ms-q1-v4-pool-a-s-1|11.95%|73.36MiB / 128MiB|57.31%",
+        "teduh-ms-q1-v4-ingress-s-1|22.48%|47.98MiB / 96MiB|49.98%",
+        "teduh-ms-q1-v4-pg-b-j-1|2.39%|77.97MiB / 448MiB|17.40%",
+        "teduh-ms-q1-v4-pg-c-s-1|6.35%|77.59MiB / 448MiB|17.32%",
+        "teduh-ms-q1-v4-pg-a-s-1|11.59%|77.58MiB / 448MiB|17.32%",
+        "teduh-ms-q1-v4-backend-s-2|33.34%|34.03MiB / 192MiB|17.72%",
+        "teduh-ms-q1-v4-ingress-j-1|16.31%|47.96MiB / 96MiB|49.96%",
+        "teduh-ms-q1-v4-pool-b-s-1|3.87%|74.42MiB / 128MiB|58.14%",
+        "teduh-ms-q1-v4-pool-a-j-1|10.31%|54.83MiB / 128MiB|42.84%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:18:31.247Z",
+      "hostFreeRamMb": 4763,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|36.02%|49.68MiB / 96MiB|51.75%",
+        "teduh-ms-q1-v4-pool-b-j-1|5.74%|78.09MiB / 128MiB|61.01%",
+        "teduh-ms-q1-v4-pool-c-s-1|1.60%|81.85MiB / 128MiB|63.95%",
+        "teduh-ms-q1-v4-pool-a-s-1|8.20%|73.36MiB / 128MiB|57.31%",
+        "teduh-ms-q1-v4-ingress-s-1|23.83%|48.56MiB / 96MiB|50.59%",
+        "teduh-ms-q1-v4-pg-b-j-1|11.77%|79.5MiB / 448MiB|17.75%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.92%|77.61MiB / 448MiB|17.32%",
+        "teduh-ms-q1-v4-pg-a-s-1|2.35%|73.32MiB / 448MiB|16.37%",
+        "teduh-ms-q1-v4-backend-s-2|42.75%|33.92MiB / 192MiB|17.67%",
+        "teduh-ms-q1-v4-ingress-j-1|25.49%|47.48MiB / 96MiB|49.45%",
+        "teduh-ms-q1-v4-pool-b-s-1|15.72%|74.52MiB / 128MiB|58.22%",
+        "teduh-ms-q1-v4-pool-a-j-1|2.99%|56.45MiB / 128MiB|44.10%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:18:47.971Z",
+      "hostFreeRamMb": 4132,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|46.78%|21.7MiB / 96MiB|22.60%",
+        "teduh-ms-q1-v4-pool-b-j-1|3.86%|78.05MiB / 128MiB|60.98%",
+        "teduh-ms-q1-v4-pool-c-s-1|15.74%|81.94MiB / 128MiB|64.01%",
+        "teduh-ms-q1-v4-pool-a-s-1|2.99%|73.52MiB / 128MiB|57.43%",
+        "teduh-ms-q1-v4-ingress-s-1|8.81%|53.41MiB / 96MiB|55.64%",
+        "teduh-ms-q1-v4-pg-b-j-1|9.11%|81.04MiB / 448MiB|18.09%",
+        "teduh-ms-q1-v4-pg-c-s-1|3.11%|79.1MiB / 448MiB|17.66%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.26%|76.13MiB / 448MiB|16.99%",
+        "teduh-ms-q1-v4-backend-s-2|43.93%|35.78MiB / 192MiB|18.63%",
+        "teduh-ms-q1-v4-ingress-j-1|10.66%|52.85MiB / 96MiB|55.05%",
+        "teduh-ms-q1-v4-pool-b-s-1|9.33%|76.05MiB / 128MiB|59.41%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.43%|57.73MiB / 128MiB|45.10%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:19:00.221Z",
+      "hostFreeRamMb": 3655,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|43.82%|21MiB / 96MiB|21.88%",
+        "teduh-ms-q1-v4-pool-b-j-1|15.38%|78.07MiB / 128MiB|60.99%",
+        "teduh-ms-q1-v4-pool-c-s-1|4.50%|81.74MiB / 128MiB|63.86%",
+        "teduh-ms-q1-v4-pool-a-s-1|15.69%|73.74MiB / 128MiB|57.61%",
+        "teduh-ms-q1-v4-ingress-s-1|22.48%|52.71MiB / 96MiB|54.90%",
+        "teduh-ms-q1-v4-pg-b-j-1|3.40%|81.05MiB / 448MiB|18.09%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.90%|80.78MiB / 448MiB|18.03%",
+        "teduh-ms-q1-v4-pg-a-s-1|9.18%|79.09MiB / 448MiB|17.65%",
+        "teduh-ms-q1-v4-backend-s-2|92.11%|35.35MiB / 192MiB|18.41%",
+        "teduh-ms-q1-v4-ingress-j-1|20.87%|52.46MiB / 96MiB|54.65%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.02%|75.94MiB / 128MiB|59.33%",
+        "teduh-ms-q1-v4-pool-a-j-1|2.18%|57.42MiB / 128MiB|44.86%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:19:15.765Z",
+      "hostFreeRamMb": 3587,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|62.40%|19.33MiB / 96MiB|20.14%",
+        "teduh-ms-q1-v4-pool-b-j-1|8.85%|80.18MiB / 128MiB|62.64%",
+        "teduh-ms-q1-v4-pool-c-s-1|1.31%|81.84MiB / 128MiB|63.94%",
+        "teduh-ms-q1-v4-pool-a-s-1|12.94%|73.48MiB / 128MiB|57.41%",
+        "teduh-ms-q1-v4-ingress-s-1|30.82%|51.71MiB / 96MiB|53.87%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.01%|81.05MiB / 448MiB|18.09%",
+        "teduh-ms-q1-v4-pg-c-s-1|0.75%|82MiB / 448MiB|18.30%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.98%|77.53MiB / 448MiB|17.31%",
+        "teduh-ms-q1-v4-backend-s-2|49.44%|35.4MiB / 192MiB|18.44%",
+        "teduh-ms-q1-v4-ingress-j-1|30.34%|51.23MiB / 96MiB|53.37%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.14%|76.01MiB / 128MiB|59.38%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.50%|57.38MiB / 128MiB|44.83%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:19:31.372Z",
+      "hostFreeRamMb": 3992,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|32.81%|18.6MiB / 96MiB|19.37%",
+        "teduh-ms-q1-v4-pool-b-j-1|12.33%|82.29MiB / 128MiB|64.29%",
+        "teduh-ms-q1-v4-pool-c-s-1|4.03%|81.75MiB / 128MiB|63.87%",
+        "teduh-ms-q1-v4-pool-a-s-1|7.48%|73.37MiB / 128MiB|57.32%",
+        "teduh-ms-q1-v4-ingress-s-1|14.32%|51.2MiB / 96MiB|53.33%",
+        "teduh-ms-q1-v4-pg-b-j-1|2.47%|82.62MiB / 448MiB|18.44%",
+        "teduh-ms-q1-v4-pg-c-s-1|4.82%|79.24MiB / 448MiB|17.69%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.33%|77.7MiB / 448MiB|17.34%",
+        "teduh-ms-q1-v4-backend-s-2|30.27%|35.81MiB / 192MiB|18.65%",
+        "teduh-ms-q1-v4-ingress-j-1|15.87%|50.16MiB / 96MiB|52.25%",
+        "teduh-ms-q1-v4-pool-b-s-1|2.18%|76.01MiB / 128MiB|59.38%",
+        "teduh-ms-q1-v4-pool-a-j-1|2.45%|57.43MiB / 128MiB|44.86%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:19:46.024Z",
+      "hostFreeRamMb": 4463,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|33.84%|15.53MiB / 96MiB|16.17%",
+        "teduh-ms-q1-v4-pool-b-j-1|8.55%|82.16MiB / 128MiB|64.18%",
+        "teduh-ms-q1-v4-pool-c-s-1|10.73%|82.47MiB / 128MiB|64.43%",
+        "teduh-ms-q1-v4-pool-a-s-1|1.63%|73.36MiB / 128MiB|57.31%",
+        "teduh-ms-q1-v4-ingress-s-1|21.56%|49.76MiB / 96MiB|51.83%",
+        "teduh-ms-q1-v4-pg-b-j-1|3.45%|81.13MiB / 448MiB|18.11%",
+        "teduh-ms-q1-v4-pg-c-s-1|8.60%|82.24MiB / 448MiB|18.36%",
+        "teduh-ms-q1-v4-pg-a-s-1|6.09%|77.76MiB / 448MiB|17.36%",
+        "teduh-ms-q1-v4-backend-s-2|73.14%|58.75MiB / 192MiB|30.60%",
+        "teduh-ms-q1-v4-ingress-j-1|22.04%|49.3MiB / 96MiB|51.36%",
+        "teduh-ms-q1-v4-pool-b-s-1|9.03%|76.03MiB / 128MiB|59.40%",
+        "teduh-ms-q1-v4-pool-a-j-1|11.46%|57.45MiB / 128MiB|44.89%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:20:01.778Z",
+      "hostFreeRamMb": 4788,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|20.87%|13.87MiB / 96MiB|14.44%",
+        "teduh-ms-q1-v4-pool-b-j-1|4.04%|82.23MiB / 128MiB|64.24%",
+        "teduh-ms-q1-v4-pool-c-s-1|18.25%|82.3MiB / 128MiB|64.30%",
+        "teduh-ms-q1-v4-pool-a-s-1|4.05%|73.41MiB / 128MiB|57.35%",
+        "teduh-ms-q1-v4-ingress-s-1|6.27%|48.71MiB / 96MiB|50.74%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.35%|79.77MiB / 448MiB|17.81%",
+        "teduh-ms-q1-v4-pg-c-s-1|17.28%|80.88MiB / 448MiB|18.05%",
+        "teduh-ms-q1-v4-pg-a-s-1|13.64%|79.22MiB / 448MiB|17.68%",
+        "teduh-ms-q1-v4-backend-s-2|16.53%|35.19MiB / 192MiB|18.33%",
+        "teduh-ms-q1-v4-ingress-j-1|13.42%|48.54MiB / 96MiB|50.56%",
+        "teduh-ms-q1-v4-pool-b-s-1|11.14%|75.95MiB / 128MiB|59.34%",
+        "teduh-ms-q1-v4-pool-a-j-1|9.56%|57.42MiB / 128MiB|44.86%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:20:17.625Z",
+      "hostFreeRamMb": 5155,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|24.72%|13.64MiB / 96MiB|14.21%",
+        "teduh-ms-q1-v4-pool-b-j-1|3.48%|82.11MiB / 128MiB|64.15%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.66%|82.28MiB / 128MiB|64.28%",
+        "teduh-ms-q1-v4-pool-a-s-1|5.32%|73.48MiB / 128MiB|57.40%",
+        "teduh-ms-q1-v4-ingress-s-1|13.64%|48.48MiB / 96MiB|50.50%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.73%|78.29MiB / 448MiB|17.47%",
+        "teduh-ms-q1-v4-pg-c-s-1|12.24%|80.95MiB / 448MiB|18.07%",
+        "teduh-ms-q1-v4-pg-a-s-1|6.36%|79.21MiB / 448MiB|17.68%",
+        "teduh-ms-q1-v4-backend-s-2|29.37%|36.05MiB / 192MiB|18.78%",
+        "teduh-ms-q1-v4-ingress-j-1|14.47%|48.36MiB / 96MiB|50.37%",
+        "teduh-ms-q1-v4-pool-b-s-1|8.79%|75.95MiB / 128MiB|59.34%",
+        "teduh-ms-q1-v4-pool-a-j-1|11.90%|57.39MiB / 128MiB|44.84%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:20:32.525Z",
+      "hostFreeRamMb": 5400,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|14.47%|13.55MiB / 96MiB|14.11%",
+        "teduh-ms-q1-v4-pool-b-j-1|11.77%|82.1MiB / 128MiB|64.14%",
+        "teduh-ms-q1-v4-pool-c-s-1|4.54%|82.28MiB / 128MiB|64.28%",
+        "teduh-ms-q1-v4-pool-a-s-1|13.61%|73.38MiB / 128MiB|57.33%",
+        "teduh-ms-q1-v4-ingress-s-1|5.43%|48.38MiB / 96MiB|50.39%",
+        "teduh-ms-q1-v4-pg-b-j-1|1.42%|79.8MiB / 448MiB|17.81%",
+        "teduh-ms-q1-v4-pg-c-s-1|2.62%|82.5MiB / 448MiB|18.42%",
+        "teduh-ms-q1-v4-pg-a-s-1|6.93%|79.2MiB / 448MiB|17.68%",
+        "teduh-ms-q1-v4-backend-s-2|48.85%|56.32MiB / 192MiB|29.33%",
+        "teduh-ms-q1-v4-ingress-j-1|10.58%|48.25MiB / 96MiB|50.26%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.04%|75.99MiB / 128MiB|59.37%",
+        "teduh-ms-q1-v4-pool-a-j-1|1.93%|57.42MiB / 128MiB|44.86%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:20:47.518Z",
+      "hostFreeRamMb": 5572,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|17.67%|14.23MiB / 96MiB|14.82%",
+        "teduh-ms-q1-v4-pool-b-j-1|6.42%|84.27MiB / 128MiB|65.83%",
+        "teduh-ms-q1-v4-pool-c-s-1|3.84%|82.25MiB / 128MiB|64.26%",
+        "teduh-ms-q1-v4-pool-a-s-1|2.87%|73.39MiB / 128MiB|57.34%",
+        "teduh-ms-q1-v4-ingress-s-1|17.98%|48.25MiB / 96MiB|50.26%",
+        "teduh-ms-q1-v4-pg-b-j-1|11.13%|79.84MiB / 448MiB|17.82%",
+        "teduh-ms-q1-v4-pg-c-s-1|2.33%|79.55MiB / 448MiB|17.76%",
+        "teduh-ms-q1-v4-pg-a-s-1|1.32%|79.3MiB / 448MiB|17.70%",
+        "teduh-ms-q1-v4-backend-s-2|44.92%|55.59MiB / 192MiB|28.95%",
+        "teduh-ms-q1-v4-ingress-j-1|5.41%|48.3MiB / 96MiB|50.31%",
+        "teduh-ms-q1-v4-pool-b-s-1|1.89%|77.58MiB / 128MiB|60.61%",
+        "teduh-ms-q1-v4-pool-a-j-1|0.92%|57.61MiB / 128MiB|45.01%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:21:09.129Z",
+      "hostFreeRamMb": 6148,
+      "containers": 31,
+      "sampleStats": [
+        "teduh-ms-q1-v4-global-router-1|7.92%|15.41MiB / 96MiB|16.05%",
+        "teduh-ms-q1-v4-pool-b-j-1|7.20%|84.19MiB / 128MiB|65.77%",
+        "teduh-ms-q1-v4-pool-c-s-1|0.09%|82.27MiB / 128MiB|64.28%",
+        "teduh-ms-q1-v4-pool-a-s-1|1.74%|73.44MiB / 128MiB|57.38%",
+        "teduh-ms-q1-v4-ingress-s-1|4.40%|50.1MiB / 96MiB|52.19%",
+        "teduh-ms-q1-v4-pg-b-j-1|5.03%|79.88MiB / 448MiB|17.83%",
+        "teduh-ms-q1-v4-pg-c-s-1|8.71%|79.58MiB / 448MiB|17.76%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.81%|82.23MiB / 448MiB|18.36%",
+        "teduh-ms-q1-v4-backend-s-2|31.59%|35.36MiB / 192MiB|18.42%",
+        "teduh-ms-q1-v4-ingress-j-1|4.73%|53.91MiB / 96MiB|56.16%",
+        "teduh-ms-q1-v4-pool-b-s-1|0.14%|77.49MiB / 128MiB|60.54%",
+        "teduh-ms-q1-v4-pool-a-j-1|0.75%|57.38MiB / 128MiB|44.83%"
+      ]
+    }
+  ],
+  "tailErr": "11-27T06:21:05+07:00\" level=warning msg=\"Request Failed\" error=\"Get \\\"http://127.0.0.1:18082/api/products\\\": request timeout\"\ntime=\"2026-11-27T06:21:05+07:00\" level=warning msg=\"Request Failed\" error=\"Get \\\"http://127.0.0.1:18082/api/products\\\": request timeout\"\ntime=\"2026-11-27T06:21:05+07:00\" level=warning msg=\"Request Failed\" error=\"Get \\\"http://127.0.0.1:18082/api/products\\\": request timeout\"\n"
+}

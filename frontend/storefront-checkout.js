@@ -77,6 +77,7 @@
     if ([400,409,410].includes(response.status)) updatePending(null);
     throw new Error({
       SOLD_OUT: 'Stok salah satu produk tidak cukup.',
+      LOCAL_STOCK_UNAVAILABLE: 'Alokasi stok lokal pada shard akun habis; stok tersedia di shard lain sedang diseimbangkan.',
       USER_LIMIT: 'Jumlah pembelian melampaui batas akun.',
       SALE_CLOSED: 'Sesi salah satu produk sudah tutup.',
     }[result.code] || 'Checkout belum berhasil (' + (result.code || response.status) + ').');

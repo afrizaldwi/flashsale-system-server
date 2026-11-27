@@ -1,0 +1,348 @@
+{
+  "ok": true,
+  "timestamp": "2026-11-26T02:31:56.910Z",
+  "matchedParams": {
+    "vus": 500,
+    "duration": "30s",
+    "profile": "c-standard (40/60 multi-item)",
+    "supplyMult": 40,
+    "initialTotalStockUnits": 37600,
+    "buyerCount": 12000,
+    "seed": 20261125,
+    "durability": "PROTECTED (sync_standby_names)",
+    "backendReplicas": "2 Jakarta + 2 Surabaya"
+  },
+  "matrix": [
+    {
+      "run": "r1-inc-n3",
+      "mode": "incremental_budget",
+      "shards": 3,
+      "pgMemLimit": "448m",
+      "pgCpusPerContainer": null,
+      "elapsedMs": 34835,
+      "createdOrders": 6669,
+      "offeredValidCheckouts": 6669,
+      "validConfirmRatioPct": 100,
+      "wallConfPerSec": 191.45,
+      "k6ConfPerSec": 209.26,
+      "p50CoSuccMs": 1486.54,
+      "p95CoSuccMs": 3121.69,
+      "p99CoSuccMs": 3765.94,
+      "p95CoRejectMs": 0,
+      "p95CatMs": 235.15,
+      "techErrorRatePct": 2.09,
+      "totalBizRejects": 0,
+      "perShard": {
+        "a": {
+          "state": "active",
+          "orders": 2235,
+          "remainingStock": 8870,
+          "walSyncMs": 13554.99,
+          "walWriteMs": 481.3,
+          "avgWalSyncPerCommitMs": 4.082
+        },
+        "b": {
+          "state": "active",
+          "orders": 2194,
+          "remainingStock": 8939,
+          "walSyncMs": 12874.15,
+          "walWriteMs": 497.07,
+          "avgWalSyncPerCommitMs": 3.921
+        },
+        "c": {
+          "state": "active",
+          "orders": 2240,
+          "remainingStock": 8850,
+          "walSyncMs": 13167.27,
+          "walWriteMs": 254.33,
+          "avgWalSyncPerCommitMs": 4.034
+        }
+      },
+      "sameShardAvgTotalMs": 1119.01,
+      "crossShardAvgTotalMs": 2100.22
+    },
+    {
+      "run": "r1-fixed-n3",
+      "mode": "fixed_budget",
+      "shards": 3,
+      "pgMemLimit": "448m",
+      "pgCpusPerContainer": 1.2,
+      "elapsedMs": 33941,
+      "createdOrders": 7421,
+      "offeredValidCheckouts": 7426,
+      "validConfirmRatioPct": 99.93,
+      "wallConfPerSec": 218.64,
+      "k6ConfPerSec": 232.69,
+      "p50CoSuccMs": 1365.12,
+      "p95CoSuccMs": 2848.26,
+      "p99CoSuccMs": 3459.68,
+      "p95CoRejectMs": 1865.88,
+      "p95CatMs": 145.14,
+      "techErrorRatePct": 1.91,
+      "totalBizRejects": 5,
+      "perShard": {
+        "a": {
+          "state": "active",
+          "orders": 2458,
+          "remainingStock": 8496,
+          "walSyncMs": 13355.12,
+          "walWriteMs": 441.98,
+          "avgWalSyncPerCommitMs": 3.774
+        },
+        "b": {
+          "state": "active",
+          "orders": 2483,
+          "remainingStock": 8458,
+          "walSyncMs": 13917.58,
+          "walWriteMs": 391.56,
+          "avgWalSyncPerCommitMs": 3.821
+        },
+        "c": {
+          "state": "active",
+          "orders": 2480,
+          "remainingStock": 8446,
+          "walSyncMs": 13403.37,
+          "walWriteMs": 395.75,
+          "avgWalSyncPerCommitMs": 3.748
+        }
+      },
+      "sameShardAvgTotalMs": 1173.91,
+      "crossShardAvgTotalMs": 2231.46
+    },
+    {
+      "run": "r1-inc-n4",
+      "mode": "incremental_budget",
+      "shards": 4,
+      "pgMemLimit": "448m",
+      "pgCpusPerContainer": null,
+      "elapsedMs": 35352,
+      "createdOrders": 7168,
+      "offeredValidCheckouts": 7168,
+      "validConfirmRatioPct": 100,
+      "wallConfPerSec": 202.76,
+      "k6ConfPerSec": 228.5,
+      "p50CoSuccMs": 1369.55,
+      "p95CoSuccMs": 2813.19,
+      "p99CoSuccMs": 3460.29,
+      "p95CoRejectMs": 0,
+      "p95CatMs": 201.9,
+      "techErrorRatePct": 2.21,
+      "totalBizRejects": 0,
+      "perShard": {
+        "a": {
+          "state": "active",
+          "orders": 1778,
+          "remainingStock": 6484,
+          "walSyncMs": 13150.11,
+          "walWriteMs": 256.94,
+          "avgWalSyncPerCommitMs": 4.676
+        },
+        "b": {
+          "state": "active",
+          "orders": 1837,
+          "remainingStock": 6382,
+          "walSyncMs": 12855.59,
+          "walWriteMs": 330.19,
+          "avgWalSyncPerCommitMs": 4.552
+        },
+        "c": {
+          "state": "active",
+          "orders": 1760,
+          "remainingStock": 6510,
+          "walSyncMs": 13161.61,
+          "walWriteMs": 221.67,
+          "avgWalSyncPerCommitMs": 4.79
+        },
+        "d": {
+          "state": "active",
+          "orders": 1793,
+          "remainingStock": 6460,
+          "walSyncMs": 13102.78,
+          "walWriteMs": 212.09,
+          "avgWalSyncPerCommitMs": 4.705
+        }
+      },
+      "sameShardAvgTotalMs": 862.2,
+      "crossShardAvgTotalMs": 1521.31
+    },
+    {
+      "run": "r1-fixed-n4",
+      "mode": "fixed_budget",
+      "shards": 4,
+      "pgMemLimit": "336m",
+      "pgCpusPerContainer": 0.9,
+      "elapsedMs": 35771,
+      "createdOrders": 7388,
+      "offeredValidCheckouts": 7436,
+      "validConfirmRatioPct": 99.35,
+      "wallConfPerSec": 206.54,
+      "k6ConfPerSec": 232.86,
+      "p50CoSuccMs": 1281.8,
+      "p95CoSuccMs": 2899.59,
+      "p99CoSuccMs": 3662.96,
+      "p95CoRejectMs": 2772.64,
+      "p95CatMs": 173.38,
+      "techErrorRatePct": 2.32,
+      "totalBizRejects": 48,
+      "perShard": {
+        "a": {
+          "state": "active",
+          "orders": 1867,
+          "remainingStock": 6337,
+          "walSyncMs": 13425.26,
+          "walWriteMs": 510.51,
+          "avgWalSyncPerCommitMs": 4.658
+        },
+        "b": {
+          "state": "active",
+          "orders": 1851,
+          "remainingStock": 6361,
+          "walSyncMs": 13213.65,
+          "walWriteMs": 291.58,
+          "avgWalSyncPerCommitMs": 4.612
+        },
+        "c": {
+          "state": "active",
+          "orders": 1836,
+          "remainingStock": 6389,
+          "walSyncMs": 13571.76,
+          "walWriteMs": 293.77,
+          "avgWalSyncPerCommitMs": 4.711
+        },
+        "d": {
+          "state": "active",
+          "orders": 1834,
+          "remainingStock": 6390,
+          "walSyncMs": 13273.08,
+          "walWriteMs": 202.82,
+          "avgWalSyncPerCommitMs": 4.685
+        }
+      },
+      "sameShardAvgTotalMs": 987.05,
+      "crossShardAvgTotalMs": 1823.73
+    },
+    {
+      "run": "r1-inc-n2",
+      "mode": "incremental_budget",
+      "shards": 2,
+      "pgMemLimit": "448m",
+      "pgCpusPerContainer": null,
+      "elapsedMs": 33227,
+      "createdOrders": 7191,
+      "offeredValidCheckouts": 7208,
+      "validConfirmRatioPct": 99.76,
+      "wallConfPerSec": 216.42,
+      "k6ConfPerSec": 228.16,
+      "p50CoSuccMs": 1349.12,
+      "p95CoSuccMs": 3329.74,
+      "p99CoSuccMs": 4103.19,
+      "p95CoRejectMs": 2114.36,
+      "p95CatMs": 154.59,
+      "techErrorRatePct": 2.89,
+      "totalBizRejects": 17,
+      "perShard": {
+        "d": {
+          "state": "retired",
+          "orders": 0,
+          "remainingStock": 0,
+          "walSyncMs": null,
+          "walWriteMs": null,
+          "avgWalSyncPerCommitMs": null
+        },
+        "c": {
+          "state": "retired",
+          "orders": 0,
+          "remainingStock": 0,
+          "walSyncMs": null,
+          "walWriteMs": null,
+          "avgWalSyncPerCommitMs": null
+        },
+        "a": {
+          "state": "active",
+          "orders": 3648,
+          "remainingStock": 12814,
+          "walSyncMs": 14774.48,
+          "walWriteMs": 305.74,
+          "avgWalSyncPerCommitMs": 3.122
+        },
+        "b": {
+          "state": "active",
+          "orders": 3543,
+          "remainingStock": 12986,
+          "walSyncMs": 14408.3,
+          "walWriteMs": 241.77,
+          "avgWalSyncPerCommitMs": 3.101
+        }
+      },
+      "sameShardAvgTotalMs": 1333.13,
+      "crossShardAvgTotalMs": 2624.83
+    },
+    {
+      "run": "r1-fixed-n2",
+      "mode": "fixed_budget",
+      "shards": 2,
+      "pgMemLimit": "672m",
+      "pgCpusPerContainer": 1.8,
+      "elapsedMs": 33210,
+      "createdOrders": 7519,
+      "offeredValidCheckouts": 7584,
+      "validConfirmRatioPct": 99.14,
+      "wallConfPerSec": 226.41,
+      "k6ConfPerSec": 236.8,
+      "p50CoSuccMs": 1206.29,
+      "p95CoSuccMs": 3150.96,
+      "p99CoSuccMs": 3938.14,
+      "p95CoRejectMs": 3748.04,
+      "p95CatMs": 79.3,
+      "techErrorRatePct": 2.25,
+      "totalBizRejects": 65,
+      "perShard": {
+        "d": {
+          "state": "retired",
+          "orders": 0,
+          "remainingStock": 0,
+          "walSyncMs": null,
+          "walWriteMs": null,
+          "avgWalSyncPerCommitMs": null
+        },
+        "c": {
+          "state": "retired",
+          "orders": 0,
+          "remainingStock": 0,
+          "walSyncMs": null,
+          "walWriteMs": null,
+          "avgWalSyncPerCommitMs": null
+        },
+        "a": {
+          "state": "active",
+          "orders": 3817,
+          "remainingStock": 12539,
+          "walSyncMs": 14470.83,
+          "walWriteMs": 308.11,
+          "avgWalSyncPerCommitMs": 2.916
+        },
+        "b": {
+          "state": "active",
+          "orders": 3702,
+          "remainingStock": 12716,
+          "walSyncMs": 14325.62,
+          "walWriteMs": 338.34,
+          "avgWalSyncPerCommitMs": 2.907
+        }
+      },
+      "sameShardAvgTotalMs": 426.11,
+      "crossShardAvgTotalMs": 729.72
+    }
+  ],
+  "autonomousLifecycle": {
+    "ok": true,
+    "scaleOutDetectedAt": "2026-11-26T02:27:58.340Z",
+    "shardDProcessedOrdersDelta": 7,
+    "remainingActiveShardsAfterScaleIn": [
+      "a",
+      "b",
+      "c"
+    ],
+    "auditOk": true
+  }
+}

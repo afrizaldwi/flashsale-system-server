@@ -1,0 +1,148 @@
+{
+  "run": "v4-scarce-940-arrival",
+  "runId": "v4-scarce-940-arrival-2026-11-26T23-36-05-019Z",
+  "startedAtUtc": "2026-11-26T23:36:05.019Z",
+  "endedAtUtc": "2026-11-26T23:36:27.281Z",
+  "exitCode": 0,
+  "elapsedMs": 20927,
+  "elapsedSec": 20.93,
+  "k6HttpReqs": 6790,
+  "q1HttpReqs": 6790,
+  "k6Rps": 419.45,
+  "iterationsCompleted": 4521,
+  "droppedIterations": 4479,
+  "observedMaxVUs": 400,
+  "visitorsStarted": 4521,
+  "visitorsCompleted": 3784,
+  "visitorsFailed": 737,
+  "preDeadlineCompleted": 0,
+  "postDeadlineCompleted": 0,
+  "visitorIdOutOfRange": 0,
+  "visitorPartitionCounts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "visitorPartitionSum": 0,
+  "catalogRequests": 4521,
+  "assetRequests": 377,
+  "loginRequests": 946,
+  "loginOk": 946,
+  "checkoutAttempts": 946,
+  "offeredValidCheckouts": 946,
+  "checkoutCreated": 290,
+  "validConfirmRatioPct": 30.66,
+  "bizRejects": 656,
+  "bizSoldOut": 628,
+  "bizLocalStock": 28,
+  "bizUserLimit": 0,
+  "techErrorPct": 10.85,
+  "err5xx": 0,
+  "errTransport": 737,
+  "errUnexpected": 0,
+  "commitInDoubtObservedDelta": 0,
+  "latencyMs": {
+    "catalog": {
+      "med": 771.15,
+      "p95": 3075.72,
+      "p99": 4386.98
+    },
+    "asset": {
+      "med": 776.92,
+      "p95": 1441.55,
+      "p99": 1648.02
+    },
+    "login": {
+      "med": 778.65,
+      "p95": 1465.67
+    },
+    "checkoutSuccess": {
+      "med": 899.04,
+      "p95": 1386.74,
+      "p99": 1730.13
+    },
+    "journey": {
+      "med": 861,
+      "p95": 3721,
+      "p99": 4946
+    }
+  },
+  "walGrowthMiB": 0.99,
+  "dbOrderDelta": 290,
+  "auditAfter": {
+    "ok": true,
+    "orders": 290,
+    "negative_stock": 0,
+    "stock_mismatches": 0,
+    "duplicate_keys": 0,
+    "quota_violations": 0
+  },
+  "minHostFreeRamMb": 5459,
+  "resourceSamples": [
+    {
+      "ts": "2026-11-26T23:36:05.019Z",
+      "hostFreeRamMb": 5762,
+      "containers": 34,
+      "sampleStats": [
+        "teduh-ms-q1-v4-pool-d-j-1|6.58%|42.77MiB / 128MiB|33.42%",
+        "teduh-ms-q1-v4-pg-d-j-1|0.76%|58.35MiB / 448MiB|13.02%",
+        "teduh-ms-q1-v4-pool-d-s-1|0.74%|29.48MiB / 128MiB|23.03%",
+        "teduh-ms-q1-v4-pg-d-s-1|0.92%|268.6MiB / 448MiB|59.96%",
+        "teduh-ms-q1-v4-global-router-1|0.01%|11.53MiB / 96MiB|12.01%",
+        "teduh-ms-q1-v4-pool-b-j-1|1.44%|80.47MiB / 128MiB|62.87%",
+        "teduh-ms-q1-v4-pool-c-s-1|2.75%|79.23MiB / 128MiB|61.90%",
+        "teduh-ms-q1-v4-pool-a-s-1|1.45%|74.97MiB / 128MiB|58.57%",
+        "teduh-ms-q1-v4-ingress-s-1|0.00%|47.76MiB / 96MiB|49.75%",
+        "teduh-ms-q1-v4-pg-b-j-1|0.57%|76.33MiB / 448MiB|17.04%",
+        "teduh-ms-q1-v4-pg-c-s-1|1.17%|79.19MiB / 448MiB|17.68%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.64%|73.68MiB / 448MiB|16.45%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:36:23.733Z",
+      "hostFreeRamMb": 5459,
+      "containers": 34,
+      "sampleStats": [
+        "teduh-ms-q1-v4-pool-d-j-1|7.75%|42.77MiB / 128MiB|33.42%",
+        "teduh-ms-q1-v4-pg-d-j-1|14.94%|58.39MiB / 448MiB|13.03%",
+        "teduh-ms-q1-v4-pool-d-s-1|0.95%|29.48MiB / 128MiB|23.03%",
+        "teduh-ms-q1-v4-pg-d-s-1|11.41%|284.3MiB / 448MiB|63.45%",
+        "teduh-ms-q1-v4-global-router-1|0.00%|12.25MiB / 96MiB|12.76%",
+        "teduh-ms-q1-v4-pool-b-j-1|0.07%|82.66MiB / 128MiB|64.58%",
+        "teduh-ms-q1-v4-pool-c-s-1|11.93%|81.49MiB / 128MiB|63.67%",
+        "teduh-ms-q1-v4-pool-a-s-1|1.03%|80.79MiB / 128MiB|63.11%",
+        "teduh-ms-q1-v4-ingress-s-1|0.00%|48.12MiB / 96MiB|50.13%",
+        "teduh-ms-q1-v4-pg-b-j-1|0.66%|80.68MiB / 448MiB|18.01%",
+        "teduh-ms-q1-v4-pg-c-s-1|3.60%|79.23MiB / 448MiB|17.69%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.00%|86.42MiB / 448MiB|19.29%"
+      ]
+    },
+    {
+      "ts": "2026-11-26T23:36:25.946Z",
+      "hostFreeRamMb": 5634,
+      "containers": 34,
+      "sampleStats": [
+        "teduh-ms-q1-v4-pool-d-j-1|0.97%|42.77MiB / 128MiB|33.42%",
+        "teduh-ms-q1-v4-pg-d-j-1|4.53%|58.38MiB / 448MiB|13.03%",
+        "teduh-ms-q1-v4-pool-d-s-1|0.84%|29.48MiB / 128MiB|23.03%",
+        "teduh-ms-q1-v4-pg-d-s-1|7.68%|285.8MiB / 448MiB|63.79%",
+        "teduh-ms-q1-v4-global-router-1|1.46%|12.25MiB / 96MiB|12.76%",
+        "teduh-ms-q1-v4-pool-b-j-1|5.54%|82.66MiB / 128MiB|64.58%",
+        "teduh-ms-q1-v4-pool-c-s-1|7.52%|81.5MiB / 128MiB|63.67%",
+        "teduh-ms-q1-v4-pool-a-s-1|0.10%|80.79MiB / 128MiB|63.11%",
+        "teduh-ms-q1-v4-ingress-s-1|0.00%|48.12MiB / 96MiB|50.13%",
+        "teduh-ms-q1-v4-pg-b-j-1|5.67%|80.71MiB / 448MiB|18.02%",
+        "teduh-ms-q1-v4-pg-c-s-1|0.06%|79.2MiB / 448MiB|17.68%",
+        "teduh-ms-q1-v4-pg-a-s-1|0.08%|86.38MiB / 448MiB|19.28%"
+      ]
+    }
+  ],
+  "tailErr": "e=\"2026-11-27T06:36:08+07:00\" level=warning msg=\"Request Failed\" error=\"Get \\\"http://127.0.0.1:18082/api/products\\\": dial tcp 127.0.0.1:18082: connectex: No connection could be made because the target machine actively refused it.\"\ntime=\"2026-11-27T06:36:08+07:00\" level=warning msg=\"Insufficient VUs, reached 400 active VUs and cannot initialize more\" executor=constant-arrival-rate scenario=q1_work\n"
+}

@@ -1,0 +1,90 @@
+{
+  "ok": true,
+  "timestamp": "2026-11-27T00:09:37.163Z",
+  "stackNamespace": "teduh-multisite",
+  "containersCount": 31,
+  "containersAllHealthy": true,
+  "apiHealth": {
+    "writable": true,
+    "site": "jakarta"
+  },
+  "checkoutUnitTest": "13 pass / 2 skipped (live-mutation guard) in tests/checkout.test.cjs + tests/dr-ack-audit.test.cjs (V5)",
+  "chromeE2ETest": "PASS in teduh-ms-scale chrome headless + live storefront :8080 (V5)",
+  "postE2EStats": {
+    "ok": true,
+    "orders": 1,
+    "items": 2,
+    "spendableTotal": 938,
+    "soldTotal": 2,
+    "negative_stock": 0,
+    "stock_mismatches": 0
+  },
+  "minioAssetCount": {
+    "manifest": 28,
+    "j": 28,
+    "s": 28
+  },
+  "assetShaVerify": "Dual-site verified upload complete for origins: minio-j minio-s",
+  "cdnCheck": {
+    "jCacheWarm": "HIT",
+    "sCacheWarm": "HIT"
+  },
+  "scalerObserve": {
+    "activeShards": 3,
+    "action": "SCALE_IN",
+    "reason": "SUSTAINED_LOW_LOAD"
+  },
+  "autonomousDaemons": {
+    "dbScalerDaemon": {
+      "running": true,
+      "pid": 23140,
+      "staleCleaned": false,
+      "pidFile": "D:\\Kuliah\\SEM 5\\Cloud Computing\\Flash-sale_E-Commerce\\.multisite-runtime\\teduh-multisite\\db-scaler.pid",
+      "lockFile": "D:\\Kuliah\\SEM 5\\Cloud Computing\\Flash-sale_E-Commerce\\.multisite-runtime\\teduh-multisite\\db-scaler.lock.json",
+      "logFile": "D:\\Kuliah\\SEM 5\\Cloud Computing\\Flash-sale_E-Commerce\\.multisite-runtime\\teduh-multisite\\db-scaler-daemon.jsonl",
+      "lastEvent": {
+        "utc": "2026-11-27T00:09:33.143Z",
+        "event": "tick",
+        "activeShards": 3,
+        "action": "NONE",
+        "reason": "MIN_SHARDS_FLOOR_REACHED",
+        "bottleneckType": "NONE",
+        "signalsHigh": [],
+        "highStreak": 0,
+        "lowStreak": 3,
+        "totalOrdersPerSec": 0,
+        "maxCpuPct": 7.91,
+        "maxConnRatio": 0,
+        "maxLockWaits": 0,
+        "executed": null
+      }
+    },
+    "recoveryBackupScheduler": {
+      "scheduleId": "sched-20261127T000916Z",
+      "verified": 3
+    }
+  },
+  "scheduledBackupDaemon": {
+    "scheduleId": "sched-20261127T000916Z",
+    "activeBackedUp": 3,
+    "verified": 3
+  },
+  "evidencePngCount": 31,
+  "reportFilesCount": 14,
+  "protectedAndIsolationCheck": [
+    "rapid-mind-nginx-1|exited",
+    "rapid-mind-scheduler-1|exited",
+    "rapid-mind-queue-1|exited",
+    "rapid-mind-reverb-1|exited",
+    "rapid-mind-app-1|exited",
+    "rapid-mind-postgres-1|exited",
+    "kost-nginx|exited",
+    "laravel-api|exited",
+    "kost-db|exited",
+    "frontend|exited"
+  ],
+  "hostBackupsIntact": {
+    "backups/backup_20261120_130108.dump": true,
+    "backups/backup_20261125_final_pre_cleanup.dump": true
+  }
+}

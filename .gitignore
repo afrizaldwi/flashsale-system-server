@@ -10,6 +10,10 @@ backups/**/*.meta.json
 results/**/*.ndjson
 results/**/*.log
 .fixture/
+.multisite-recovery/
+.multisite-runtime/
+.env.multisite.*
+!.env.multisite.example
 .DS_Store
 Thumbs.db
 
@@ -58,6 +62,11 @@ appendonly.aof*
 *.tgz
 *.7z
 *.rar
+*.pyc
+__pycache__/
+docs/multisite-redesign/historical-pre-q0-submission/
+docs/multisite-redesign/historical-pre-v0-submission/
+results/multisite/tmp-*
 *.bak
 
 # Keep only compact evidence and reproduction material in results.

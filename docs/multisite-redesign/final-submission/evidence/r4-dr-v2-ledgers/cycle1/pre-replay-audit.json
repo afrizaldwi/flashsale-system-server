@@ -1,0 +1,297 @@
+{
+  "exportedAtUtc": "2026-11-26T22:42:01.790Z",
+  "counts": {
+    "preCutAcked": 2543,
+    "postCutAcked": 70,
+    "combinedAcked": 2613,
+    "restoredDatabaseOrders": 2613,
+    "uncertainAttempts": 41,
+    "rejectedAttempts": 0,
+    "uncommittedAttempts": 0
+  },
+  "preCutAudit": {
+    "verified": 2543,
+    "missing": [],
+    "mismatches": [],
+    "duplicateAckKeys": [],
+    "duplicateRestoredKeys": [],
+    "duplicateOrderIds": [],
+    "incompleteSnapshots": [],
+    "unverified": []
+  },
+  "postCutAudit": {
+    "verified": 70,
+    "missing": [],
+    "mismatches": [],
+    "duplicateAckKeys": [],
+    "duplicateRestoredKeys": [],
+    "duplicateOrderIds": [],
+    "incompleteSnapshots": [],
+    "unverified": []
+  },
+  "recoveredSnapshotSummary": {
+    "totalRows": 2613,
+    "preCutMatchedRows": 2543,
+    "postCutMatchedRows": 70,
+    "samplePreCutOrderIds": [
+      "2000000000001",
+      "1000000000001",
+      "3000000000001",
+      "3000000000002",
+      "1000000000002"
+    ],
+    "samplePostCutOrderIds": [
+      "2000000000845",
+      "3000000000883",
+      "2000000000846",
+      "2000000000847",
+      "2000000000848"
+    ]
+  },
+  "auditStatsBeforeReplay": {
+    "ok": true,
+    "orders": 2613,
+    "items": 2613,
+    "negative_stock": 0,
+    "stock_mismatches": 0,
+    "duplicate_keys": 0,
+    "duplicate_order_ids": 0,
+    "duplicate_receipt_ids": 0,
+    "invalid_orders": 0,
+    "quota_violations": 0,
+    "ownership_violations": 0,
+    "transfer_violations": 0,
+    "perShard": {
+      "d": {
+        "state": "retired",
+        "orders": 0,
+        "items": 0,
+        "available": []
+      },
+      "a": {
+        "state": "active",
+        "orders": 871,
+        "items": 871,
+        "available": [
+          {
+            "sku": 1,
+            "available": 1183,
+            "initial_stock": 1334,
+            "sold": 151
+          },
+          {
+            "sku": 2,
+            "available": 667,
+            "initial_stock": 667,
+            "sold": 0
+          },
+          {
+            "sku": 3,
+            "available": 2516,
+            "initial_stock": 2667,
+            "sold": 151
+          },
+          {
+            "sku": 4,
+            "available": 1856,
+            "initial_stock": 2000,
+            "sold": 144
+          },
+          {
+            "sku": 5,
+            "available": 1847,
+            "initial_stock": 2000,
+            "sold": 153
+          },
+          {
+            "sku": 6,
+            "available": 667,
+            "initial_stock": 667,
+            "sold": 0
+          },
+          {
+            "sku": 7,
+            "available": 1860,
+            "initial_stock": 2000,
+            "sold": 140
+          },
+          {
+            "sku": 8,
+            "available": 868,
+            "initial_stock": 1000,
+            "sold": 132
+          }
+        ]
+      },
+      "b": {
+        "state": "active",
+        "orders": 868,
+        "items": 868,
+        "available": [
+          {
+            "sku": 1,
+            "available": 1190,
+            "initial_stock": 1333,
+            "sold": 143
+          },
+          {
+            "sku": 2,
+            "available": 667,
+            "initial_stock": 667,
+            "sold": 0
+          },
+          {
+            "sku": 3,
+            "available": 2517,
+            "initial_stock": 2667,
+            "sold": 150
+          },
+          {
+            "sku": 4,
+            "available": 1847,
+            "initial_stock": 2000,
+            "sold": 153
+          },
+          {
+            "sku": 5,
+            "available": 1857,
+            "initial_stock": 2000,
+            "sold": 143
+          },
+          {
+            "sku": 6,
+            "available": 667,
+            "initial_stock": 667,
+            "sold": 0
+          },
+          {
+            "sku": 7,
+            "available": 1861,
+            "initial_stock": 2000,
+            "sold": 139
+          },
+          {
+            "sku": 8,
+            "available": 860,
+            "initial_stock": 1000,
+            "sold": 140
+          }
+        ]
+      },
+      "c": {
+        "state": "active",
+        "orders": 874,
+        "items": 874,
+        "available": [
+          {
+            "sku": 1,
+            "available": 1178,
+            "initial_stock": 1333,
+            "sold": 155
+          },
+          {
+            "sku": 2,
+            "available": 666,
+            "initial_stock": 666,
+            "sold": 0
+          },
+          {
+            "sku": 3,
+            "available": 2521,
+            "initial_stock": 2666,
+            "sold": 145
+          },
+          {
+            "sku": 4,
+            "available": 1854,
+            "initial_stock": 2000,
+            "sold": 146
+          },
+          {
+            "sku": 5,
+            "available": 1845,
+            "initial_stock": 2000,
+            "sold": 155
+          },
+          {
+            "sku": 6,
+            "available": 666,
+            "initial_stock": 666,
+            "sold": 0
+          },
+          {
+            "sku": 7,
+            "available": 1867,
+            "initial_stock": 2000,
+            "sold": 133
+          },
+          {
+            "sku": 8,
+            "available": 860,
+            "initial_stock": 1000,
+            "sold": 140
+          }
+        ]
+      }
+    },
+    "rights": [
+      {
+        "sku": 1,
+        "supply": 4000,
+        "spendable": 3551,
+        "inFlight": 0,
+        "sold": 449
+      },
+      {
+        "sku": 2,
+        "supply": 2000,
+        "spendable": 2000,
+        "inFlight": 0,
+        "sold": 0
+      },
+      {
+        "sku": 3,
+        "supply": 8000,
+        "spendable": 7554,
+        "inFlight": 0,
+        "sold": 446
+      },
+      {
+        "sku": 4,
+        "supply": 6000,
+        "spendable": 5557,
+        "inFlight": 0,
+        "sold": 443
+      },
+      {
+        "sku": 5,
+        "supply": 6000,
+        "spendable": 5549,
+        "inFlight": 0,
+        "sold": 451
+      },
+      {
+        "sku": 6,
+        "supply": 2000,
+        "spendable": 2000,
+        "inFlight": 0,
+        "sold": 0
+      },
+      {
+        "sku": 7,
+        "supply": 6000,
+        "spendable": 5588,
+        "inFlight": 0,
+        "sold": 412
+      },
+      {
+        "sku": 8,
+        "supply": 3000,
+        "spendable": 2588,
+        "inFlight": 0,
+        "sold": 412
+      }
+    ],
+    "transfers": 0
+  }
+}

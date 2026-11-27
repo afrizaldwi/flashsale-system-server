@@ -1,0 +1,466 @@
+{
+  "ok": true,
+  "timestamp": "2026-11-26T13:38:59.051Z",
+  "modelClassification": "ANCHORED_AT_QUALIFYING_16MS_WAN_LADDER",
+  "honestyScope": "Recalculated from empirical LAN + real 16ms TCP WAN SyncRep ladder. NOT a live 1M-user production benchmark. Nginx global-router limit_req is classified strictly as rate-limiting; distributed waiting room & power-of-two virtual bucket expansion are proposed design protocols.",
+  "wanQualifyingLadder16ms": {
+    "wanRttMs": 16,
+    "syncMode": "PROTECTED (streaming|sync)",
+    "runs": [
+      {
+        "wanRttMs": 16,
+        "vus": 10,
+        "duration": "20s",
+        "createdOrders": 366,
+        "offeredValidCheckouts": 366,
+        "wallConfPerSec": 15.27,
+        "k6ConfPerSec": 15.63,
+        "catP95Ms": 21.37,
+        "coSuccP50Ms": 73.88,
+        "coSuccP95Ms": 1346.07,
+        "coSuccP99Ms": 1946.18,
+        "sameShardCommitAvgMs": 31.47,
+        "crossShardCommitAvgMs": 105.69,
+        "techErrorPct": 0,
+        "auditOk": true
+      },
+      {
+        "wanRttMs": 16,
+        "vus": 20,
+        "duration": "20s",
+        "createdOrders": 837,
+        "offeredValidCheckouts": 837,
+        "wallConfPerSec": 35.04,
+        "k6ConfPerSec": 35.82,
+        "catP95Ms": 14.09,
+        "coSuccP50Ms": 77.9,
+        "coSuccP95Ms": 163.29,
+        "coSuccP99Ms": 1778.44,
+        "sameShardCommitAvgMs": 39.14,
+        "crossShardCommitAvgMs": 48.19,
+        "techErrorPct": 0,
+        "auditOk": true
+      },
+      {
+        "wanRttMs": 16,
+        "vus": 35,
+        "duration": "20s",
+        "createdOrders": 1178,
+        "offeredValidCheckouts": 1178,
+        "wallConfPerSec": 49.09,
+        "k6ConfPerSec": 50.22,
+        "catP95Ms": 10.84,
+        "coSuccP50Ms": 111.65,
+        "coSuccP95Ms": 1131.48,
+        "coSuccP99Ms": 2456.17,
+        "sameShardCommitAvgMs": 77.85,
+        "crossShardCommitAvgMs": 80.68,
+        "techErrorPct": 0,
+        "auditOk": true
+      },
+      {
+        "wanRttMs": 16,
+        "vus": 50,
+        "duration": "20s",
+        "createdOrders": 1412,
+        "offeredValidCheckouts": 1412,
+        "wallConfPerSec": 58.58,
+        "k6ConfPerSec": 59.93,
+        "catP95Ms": 13.26,
+        "coSuccP50Ms": 227.06,
+        "coSuccP95Ms": 1533.92,
+        "coSuccP99Ms": 2359.23,
+        "sameShardCommitAvgMs": 78.58,
+        "crossShardCommitAvgMs": 91.63,
+        "techErrorPct": 0,
+        "auditOk": true
+      },
+      {
+        "wanRttMs": 16,
+        "vus": 75,
+        "duration": "20s",
+        "createdOrders": 1586,
+        "offeredValidCheckouts": 1586,
+        "wallConfPerSec": 63.53,
+        "k6ConfPerSec": 65.34,
+        "catP95Ms": 27.43,
+        "coSuccP50Ms": 422.04,
+        "coSuccP95Ms": 1965.69,
+        "coSuccP99Ms": 3228.34,
+        "sameShardCommitAvgMs": 99.93,
+        "crossShardCommitAvgMs": 119.38,
+        "techErrorPct": 0,
+        "auditOk": true
+      },
+      {
+        "wanRttMs": 16,
+        "vus": 100,
+        "duration": "20s",
+        "createdOrders": 1579,
+        "offeredValidCheckouts": 1579,
+        "wallConfPerSec": 62.92,
+        "k6ConfPerSec": 64.58,
+        "catP95Ms": 37.27,
+        "coSuccP50Ms": 695.83,
+        "coSuccP95Ms": 2541.76,
+        "coSuccP99Ms": 3175.26,
+        "sameShardCommitAvgMs": 136.5,
+        "crossShardCommitAvgMs": 121.59,
+        "techErrorPct": 0,
+        "auditOk": true
+      }
+    ],
+    "anchorSelected": {
+      "wanRttMs": 16,
+      "vus": 20,
+      "duration": "20s",
+      "createdOrders": 837,
+      "offeredValidCheckouts": 837,
+      "wallConfPerSec": 35.04,
+      "k6ConfPerSec": 35.82,
+      "catP95Ms": 14.09,
+      "coSuccP50Ms": 77.9,
+      "coSuccP95Ms": 163.29,
+      "coSuccP99Ms": 1778.44,
+      "sameShardCommitAvgMs": 39.14,
+      "crossShardCommitAvgMs": 48.19,
+      "techErrorPct": 0,
+      "auditOk": true
+    },
+    "anchorMeetsSub1000msAndLt1PctErr": true,
+    "lanVsWanComparison": {
+      "lan200PeakConfS": 240.56,
+      "lan200SafePerShardConfS": 60,
+      "f1Warm200MeanConfS": 217.12,
+      "wan16msQualifyingTotalConfS": 35.82,
+      "wan16msQualifyingPerShardPeakConfS": 11.94,
+      "wan16msSafePerShardDesignConfS": 9.55,
+      "wanToLanQualifyingRatio": 0.149,
+      "previousNonQualifying100VuWanRun": {
+        "wanRttMs": 16,
+        "vus": 100,
+        "duration": "20s",
+        "createdOrders": 1669,
+        "wallConfPerSec": 66.51,
+        "k6ConfPerSec": 68.44,
+        "coSuccP50Ms": 634.95,
+        "coSuccP95Ms": 2615.97,
+        "sameShardCommitAvgMs": 119.5,
+        "crossShardCommitAvgMs": 118.87,
+        "techErrorPct": 0.06
+      }
+    }
+  },
+  "poolInstantiationAudit": {
+    "sourceCodeLocation": "backend/src/api/multisite-shard-router.js:104-119",
+    "envDefaults": {
+      "writerMax": 6,
+      "keyMax": 4,
+      "catalogMax": 4,
+      "totalPerShardPerBackend": 14
+    },
+    "howPoolsInstantiate": "Each Express backend initializes 3 pg.Pool objects (writer=6, key=4, catalog=4; 14 max lazy slots) FOR EVERY ACTIVE SHARD connecting exclusively to its site-local Pgpool endpoint (pool-<shard>-<site>:5432, dynamic num_init_children=64).",
+    "whyOldR5MathWasWrong": "run-r5-capacity.cjs divided totalBackends * 14 across N_shards, underestimating Pgpool endpoint fan-in and ignoring that BOTH sites route writes/keys to one shard Primary.",
+    "perBackendPoolObjectsFormula": "3 * N_shards",
+    "perBackendMaxSlotsFormula": "14 * N_shards",
+    "perPgpoolEndpointSlotsFormula": "14 * B_site",
+    "perPgPrimaryAcrossBothSitesFormula": "(6 + 4) * B_total",
+    "unmeasuredLoginAssumptionNote": "expressLoginCapPerBackend = 150 req/s is an analytical planning assumption (login was co-measured inside mixed workloads rather than an isolated login-only stress test)."
+  },
+  "reconciliations": {
+    "rec1_cand4aGainPct": {
+      "r2PreOptOrders": 6729,
+      "r2PreOptWallConfS": 178.89,
+      "r2PreOptK6ConfS": 187.39,
+      "r2Cand4aOrders": 8026,
+      "r2Cand4aWallConfS": 218.56,
+      "r2Cand4aK6ConfS": 227.34,
+      "wallClockGainPct": 22.18,
+      "k6WindowGainPct": 21.32,
+      "ordersCountGainPct": 19.27,
+      "explanation": "+22.2% (+22.18%) compares bench-runner wall-clock confirmedPerSec (178.89 -> 218.56/s over 37.615s and 36.723s elapsedMs), whereas k6 ms_checkout_created.rate compares active k6 runtime (187.39 -> 227.34/s = +21.32%)."
+    },
+    "rec2_8285OrdersAndDurationWindow": {
+      "configuredSteadySeconds": 30,
+      "rampSeconds": 4,
+      "impliedK6ExecSeconds": 34.44,
+      "wallElapsedSeconds": 35.287,
+      "createdOrders": 8285,
+      "naive30sDivisionConfS": 276.17,
+      "k6WindowConfS": 240.56,
+      "wallClockConfS": 234.79,
+      "explanation": "8,285 confirmed orders occurred over ~34.44s actual k6 window (30s hold + 4s ramp + ~0.44s graceful stop => 8285/34.44 = 240.56/s) and 35.287s subprocess wall time (234.79/s), NOT naive 8,285/30 = 276.17/s."
+    },
+    "rec3_r1Fsync291Vs311": {
+      "fixedAggregateN2": {
+        "run": "r1-fixed-n2",
+        "budget": "672m / 1.8 vCPU per PG",
+        "shardA": 2.916,
+        "shardB": 2.907,
+        "meanMs": 2.912
+      },
+      "incrementalN2": {
+        "run": "r1-inc-n2",
+        "budget": "448m / uncapped vCPU per PG",
+        "shardA": 3.122,
+        "shardB": 3.101,
+        "meanMs": 3.112
+      },
+      "explanation": "2.91 ms comes from the fixed-aggregate 2-shard run (r1-fixed-n2 mean=2.912 ms under 672m RAM / 1.8 vCPU/PG), whereas 3.11 ms comes from the incremental 2-shard run (r1-inc-n2 mean=3.112 ms under 448m RAM / uncapped CPU -> higher concurrency fsync queuing)."
+    },
+    "rec4_lan60VsWanSafeCapacity": {
+      "lanSafeConfPerShard": 60,
+      "oldWanMultiplierNonQualifying": 0.399,
+      "oldWanDerivedPerShard": 23.94,
+      "newQualifyingWanAnchorVUs": 20,
+      "newQualifyingWanTotalConfS": 35.82,
+      "newQualifyingWanPerShardPeakConfS": 11.94,
+      "newQualifyingWanSafePerShardConfS": 9.55,
+      "explanation": "Old R5 multiplied LAN 60/s/shard by 0.399 from a non-qualifying 100-VU WAN run (coSucc p95=2,615.97 ms). F2 replaces this directly with the highest <=1,000ms qualifying 16ms WAN step (20 VU -> 11.94/s/shard peak, 9.55/s/shard at 80% safe utilization)."
+    },
+    "rec5_waitingRoom91UnaccountedAttempts": {
+      "checkoutAttempts": 19609,
+      "createdOrders": 5508,
+      "http429RateLimited": 14010,
+      "remainingCheckoutAttempts": 91,
+      "totalHttp503DbAcrossAllOps": 140,
+      "exactCheck": "19609 - 5508 - 14010 = 91 HTTP 503 DB_UNAVAILABLE responses on /checkout (remainder 49 HTTP 503 occurred on /login and /products; 14010 + 140 = 14150 total tech errors out of 38223 reqs = 37.02%; all business 409 rejections = 0).",
+      "classification": "Tested mechanism is Nginx global-router limit_req rate-limiting (HTTP 429), NOT a full distributed Redis edge waiting room."
+    }
+  },
+  "scenarios": {
+    "scenario1_1MTotalVisitorsEvent": {
+      "name": "S1: 1,000,000 Event Visitors (10-min Flash Sale, 3x Burst)",
+      "derivation": {
+        "totalUsers": 1000000,
+        "concurrentActiveVUs": 25000,
+        "readsPerSec": 20000,
+        "peakWritesPerSec": 500,
+        "loginsPerSec": 500,
+        "skewFactor": 1.25,
+        "crossShardOverhead": 1.12,
+        "headroom": 1.3,
+        "utilizationTargetPct": 80,
+        "perShardEffectiveSafeWriteConfS": 9.55,
+        "readBackendEquiv": 32.78,
+        "writeBackendEquiv": 9.09,
+        "loginBackendEquiv": 3.33
+      },
+      "sizing": {
+        "expressBackendsTotal": 60,
+        "expressBackendsPerSite": 30,
+        "shardsRequired": 96,
+        "shardsSensitivityRange": [
+          69,
+          152
+        ],
+        "totalPgInstancesWithSyncStandby": 192,
+        "totalPgpoolEndpoints": 192,
+        "virtualBucketCount": 8192,
+        "dynamicApiBandwidthMbps": 648,
+        "edgeCdnAssetBandwidthGbps": 7.68,
+        "poolInstantiationFormula": {
+          "poolsPerShardPerBackend": 3,
+          "poolObjectsPerBackend": 288,
+          "totalPoolObjectsCluster": 17280,
+          "perBackendPerShardSlots": 14,
+          "totalMaxSlotsPerExpressBackend": 1344,
+          "totalMaxSlotsClusterWide": 80640,
+          "incomingMaxSlotsPerPgpoolEndpointAtSite": 420,
+          "rawPgPrimaryLogicalDemandBothSites": 600,
+          "currentPgpoolDynamicInitChildren": 64,
+          "currentPgpoolMaxServerProcessesBothSites": 256,
+          "exceedsCurrentLocalPoolAndPgpoolArchitecture": true,
+          "proposedConnectionArchitecture": "PROPOSED ONLY (not implemented): bounded shard-aware proxy/router or cell-affinity routing with upstream connection multiplexing + queue control in front of PG; placing PgBouncer behind Pgpool does NOT reduce app-to-Pgpool client socket fan-in."
+        },
+        "walAndStorage": {
+          "syncWanWalBandwidthMbps": 9.61,
+          "eventWindowSeconds": 600,
+          "walGeneratedWindowMiB": 687.22,
+          "heapAndIndexGrowthWindowMiB": 915.53,
+          "totalStorageGrowthWindowMiB": 1602.75
+        }
+      },
+      "singleSiteSurvivalHeadroom": {
+        "survivingSiteMinVcpu": 248,
+        "survivingSiteMinRamGiB": 68
+      }
+    },
+    "scenario2_1MConcurrentHumanWaitingRoom": {
+      "name": "S2: 1,000,000 Concurrent Humans + Edge Waiting Room (1,000 conf/s Cap)",
+      "derivation": {
+        "totalUsers": 1000000,
+        "concurrentActiveVUs": 1000000,
+        "readsPerSec": 180000,
+        "peakWritesPerSec": 1000,
+        "loginsPerSec": 2500,
+        "skewFactor": 1.25,
+        "crossShardOverhead": 1.12,
+        "headroom": 1.3,
+        "utilizationTargetPct": 80,
+        "perShardEffectiveSafeWriteConfS": 9.55,
+        "readBackendEquiv": 295.04,
+        "writeBackendEquiv": 18.18,
+        "loginBackendEquiv": 16.67
+      },
+      "sizing": {
+        "expressBackendsTotal": 430,
+        "expressBackendsPerSite": 215,
+        "shardsRequired": 191,
+        "shardsSensitivityRange": [
+          138,
+          304
+        ],
+        "totalPgInstancesWithSyncStandby": 382,
+        "totalPgpoolEndpoints": 382,
+        "virtualBucketCount": 16384,
+        "dynamicApiBandwidthMbps": 5776,
+        "edgeCdnAssetBandwidthGbps": 69.12,
+        "poolInstantiationFormula": {
+          "poolsPerShardPerBackend": 3,
+          "poolObjectsPerBackend": 573,
+          "totalPoolObjectsCluster": 246390,
+          "perBackendPerShardSlots": 14,
+          "totalMaxSlotsPerExpressBackend": 2674,
+          "totalMaxSlotsClusterWide": 1149820,
+          "incomingMaxSlotsPerPgpoolEndpointAtSite": 3010,
+          "rawPgPrimaryLogicalDemandBothSites": 4300,
+          "currentPgpoolDynamicInitChildren": 64,
+          "currentPgpoolMaxServerProcessesBothSites": 256,
+          "exceedsCurrentLocalPoolAndPgpoolArchitecture": true,
+          "proposedConnectionArchitecture": "PROPOSED ONLY (not implemented): bounded shard-aware proxy/router or cell-affinity routing with upstream connection multiplexing + queue control in front of PG; placing PgBouncer behind Pgpool does NOT reduce app-to-Pgpool client socket fan-in."
+        },
+        "walAndStorage": {
+          "syncWanWalBandwidthMbps": 19.22,
+          "eventWindowSeconds": 600,
+          "walGeneratedWindowMiB": 1374.44,
+          "heapAndIndexGrowthWindowMiB": 1831.05,
+          "totalStorageGrowthWindowMiB": 3205.49
+        }
+      },
+      "singleSiteSurvivalHeadroom": {
+        "survivingSiteMinVcpu": 679,
+        "survivingSiteMinRamGiB": 191
+      }
+    },
+    "scenario3_1MConcurrentHumanUnthrottled": {
+      "name": "S3: 1,000,000 Concurrent Humans Unthrottled (5s Pacing, 90/10 Mix)",
+      "derivation": {
+        "totalUsers": 1000000,
+        "concurrentActiveVUs": 1000000,
+        "readsPerSec": 180000,
+        "peakWritesPerSec": 20000,
+        "loginsPerSec": 10000,
+        "skewFactor": 1.35,
+        "crossShardOverhead": 1.15,
+        "headroom": 1.3,
+        "utilizationTargetPct": 80,
+        "perShardEffectiveSafeWriteConfS": 9.55,
+        "readBackendEquiv": 295.04,
+        "writeBackendEquiv": 363.64,
+        "loginBackendEquiv": 66.67
+      },
+      "sizing": {
+        "expressBackendsTotal": 944,
+        "expressBackendsPerSite": 472,
+        "shardsRequired": 4227,
+        "shardsSensitivityRange": [
+          2831,
+          6639
+        ],
+        "totalPgInstancesWithSyncStandby": 8454,
+        "totalPgpoolEndpoints": 8454,
+        "virtualBucketCount": 524288,
+        "dynamicApiBandwidthMbps": 6080,
+        "edgeCdnAssetBandwidthGbps": 69.12,
+        "poolInstantiationFormula": {
+          "poolsPerShardPerBackend": 3,
+          "poolObjectsPerBackend": 12681,
+          "totalPoolObjectsCluster": 11970864,
+          "perBackendPerShardSlots": 14,
+          "totalMaxSlotsPerExpressBackend": 59178,
+          "totalMaxSlotsClusterWide": 55864032,
+          "incomingMaxSlotsPerPgpoolEndpointAtSite": 6608,
+          "rawPgPrimaryLogicalDemandBothSites": 9440,
+          "currentPgpoolDynamicInitChildren": 64,
+          "currentPgpoolMaxServerProcessesBothSites": 256,
+          "exceedsCurrentLocalPoolAndPgpoolArchitecture": true,
+          "proposedConnectionArchitecture": "PROPOSED ONLY (not implemented): bounded shard-aware proxy/router or cell-affinity routing with upstream connection multiplexing + queue control in front of PG; placing PgBouncer behind Pgpool does NOT reduce app-to-Pgpool client socket fan-in."
+        },
+        "walAndStorage": {
+          "syncWanWalBandwidthMbps": 384.32,
+          "eventWindowSeconds": 300,
+          "walGeneratedWindowMiB": 13744.35,
+          "heapAndIndexGrowthWindowMiB": 18310.55,
+          "totalStorageGrowthWindowMiB": 32054.9
+        }
+      },
+      "singleSiteSurvivalHeadroom": {
+        "survivingSiteMinVcpu": 9866,
+        "survivingSiteMinRamGiB": 2557
+      }
+    },
+    "scenario4_1MConcurrentAggressiveBots": {
+      "name": "S4: 1,000,000 Concurrent Aggressive Bots (0.25s Theoretical Upper Bound)",
+      "derivation": {
+        "totalUsers": 1000000,
+        "concurrentActiveVUs": 1000000,
+        "readsPerSec": 976120,
+        "peakWritesPerSec": 240560,
+        "loginsPerSec": 40000,
+        "skewFactor": 1.5,
+        "crossShardOverhead": 1.18,
+        "headroom": 1.3,
+        "utilizationTargetPct": 80,
+        "perShardEffectiveSafeWriteConfS": 9.55,
+        "readBackendEquiv": 1599.99,
+        "writeBackendEquiv": 4373.82,
+        "loginBackendEquiv": 266.67
+      },
+      "sizing": {
+        "expressBackendsTotal": 8114,
+        "expressBackendsPerSite": 4057,
+        "shardsRequired": 57962,
+        "shardsSensitivityRange": [
+          34935,
+          89610
+        ],
+        "totalPgInstancesWithSyncStandby": 115924,
+        "totalPgpoolEndpoints": 115924,
+        "virtualBucketCount": 4194304,
+        "dynamicApiBandwidthMbps": 35084.8,
+        "edgeCdnAssetBandwidthGbps": 374.83,
+        "poolInstantiationFormula": {
+          "poolsPerShardPerBackend": 3,
+          "poolObjectsPerBackend": 173886,
+          "totalPoolObjectsCluster": 1410911004,
+          "perBackendPerShardSlots": 14,
+          "totalMaxSlotsPerExpressBackend": 811468,
+          "totalMaxSlotsClusterWide": 6584251352,
+          "incomingMaxSlotsPerPgpoolEndpointAtSite": 56798,
+          "rawPgPrimaryLogicalDemandBothSites": 81140,
+          "currentPgpoolDynamicInitChildren": 64,
+          "currentPgpoolMaxServerProcessesBothSites": 256,
+          "exceedsCurrentLocalPoolAndPgpoolArchitecture": true,
+          "proposedConnectionArchitecture": "PROPOSED ONLY (not implemented): bounded shard-aware proxy/router or cell-affinity routing with upstream connection multiplexing + queue control in front of PG; placing PgBouncer behind Pgpool does NOT reduce app-to-Pgpool client socket fan-in."
+        },
+        "walAndStorage": {
+          "syncWanWalBandwidthMbps": 4622.6,
+          "eventWindowSeconds": 60,
+          "walGeneratedWindowMiB": 33063.42,
+          "heapAndIndexGrowthWindowMiB": 44047.85,
+          "totalStorageGrowthWindowMiB": 77111.27
+        }
+      },
+      "singleSiteSurvivalHeadroom": {
+        "survivingSiteMinVcpu": 132385,
+        "survivingSiteMinRamGiB": 34127
+      }
+    }
+  },
+  "virtualBucketOnlineExpansionProtocol": {
+    "currentBuckets": 4096,
+    "splitTriggerThresholdShards": 64,
+    "safeZeroRemapRule": "Never silently change (id*37)%B on live rows! Instead perform power-of-two virtual bucket split (B=4096 -> 8192 -> 16384 -> 65536) via versioned dual-mask manifest epoch where old bucket b maps identically to sub-buckets {b, b+B, ...} during background split migration, preserving buyer_id/key_id affinity with zero broken order lookups."
+  }
+}

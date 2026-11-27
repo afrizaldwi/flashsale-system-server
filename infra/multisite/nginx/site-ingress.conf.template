@@ -1,0 +1,76 @@
+resolver 127.0.0.11 valid=5s ipv6=off;
+resolver_timeout 1s;
+
+upstream local_backends {
+    zone local_backends 64k;
+    server ${LOCAL_BACKEND_HOST}:3000 resolve max_fails=1 fail_timeout=5s;
+    keepalive 128;
+}
+
+upstream local_edges {
+    zone local_edges 64k;
+    server ${LOCAL_EDGE_HOST}:80 resolve max_fails=2 fail_timeout=3s;
+    server ${PEER_EDGE_HOST}:80 resolve backup max_fails=2 fail_timeout=3s;
+    keepalive 64;
+}
+
+map $request_id $sample_timing { default 0; ~00$ 1; }
+log_format fixture_timing 'upstream_sample $msec ${SITE_NAME} $request_method $uri $status $request_time $upstream_status $upstream_response_time';
+
+server {
+    listen 127.0.0.1:8091;
+    location = /status { stub_status; }
+}
+
+server {
+    listen 80 backlog=4096;
+    access_log /dev/stdout fixture_timing if=$sample_timing;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    client_max_body_size 32k;
+    proxy_connect_timeout 300ms;
+    proxy_read_timeout 15s;
+    proxy_send_timeout 10s;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header X-Site-Ingress "${SITE_NAME}";
+
+    add_header X-Site-Id "${SITE_NAME}" always;
+    add_header X-Ingress-Id $hostname always;
+
+    location = /_ingress/live {
+        access_log off;
+        default_type application/json;
+        return 200 '{"live":true,"site":"${SITE_NAME}"}';
+    }
+
+    location /api/ {
+        proxy_pass http://local_backends;
+        proxy_next_upstream error timeout http_502 http_504;
+        proxy_next_upstream_tries 3;
+        add_header X-Site-Id "${SITE_NAME}" always;
+        add_header X-Ingress-Id $hostname always;
+    }
+
+    location /assets/ {
+        limit_except GET { deny all; }
+        proxy_pass http://local_edges;
+        proxy_next_upstream error timeout http_502 http_503 http_504;
+        proxy_next_upstream_tries 3;
+        proxy_read_timeout 8s;
+        proxy_intercept_errors on;
+        error_page 502 503 504 = @asset_backend_fallback;
+        add_header X-Site-Id "${SITE_NAME}" always;
+        add_header X-Ingress-Id $hostname always;
+    }
+
+    location @asset_backend_fallback {
+        proxy_pass http://local_backends;
+        add_header X-Site-Id "${SITE_NAME}" always;
+        add_header X-Asset-Fallback "express" always;
+    }
+
+    location / { try_files $uri $uri/ =404; }
+}

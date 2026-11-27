@@ -1,0 +1,93 @@
+{
+  "ok": true,
+  "timestamp": "2026-11-26T08:46:08.422Z",
+  "drProject": "teduh-ms-r4",
+  "results": {
+    "DR-R4-ALL-BE-DOWN": {
+      "ok": true,
+      "rtoSeconds": 8,
+      "ackedVerified": 54,
+      "missing": 0
+    },
+    "DR-R4-NET-ISOLATE": {
+      "ok": true,
+      "disconnectedEdgesCount": 37,
+      "failoverRtoSec": 63,
+      "fencedOldPrimaryExitCode": 78,
+      "ackedVerified": 240,
+      "missing": 0
+    },
+    "DR-R4-CRASH-PROV-RETIRE": {
+      "ok": true,
+      "provisionResumedFrom": "sync_init",
+      "retireResumedFrom": "drained_buckets",
+      "finalActiveShards": [
+        "a",
+        "b",
+        "c"
+      ],
+      "auditOk": true
+    },
+    "DR-R4-SCHED-RESTORE": {
+      "ok": true,
+      "scheduleId": "sched-20261126T084024Z",
+      "rtoSeconds": 29,
+      "preDestroyShardAOrders": 100,
+      "restoredShardAOrders": 100,
+      "missingOrdersFromCut": 0,
+      "auditOk": true
+    },
+    "DR-R4-SHARD-PAIR-WAL-PASS": {
+      "ok": true,
+      "rtoSeconds": 29,
+      "rpoSeconds": 0,
+      "postCutOrderId": "1000000000119",
+      "postCutOrderRecoveredByWal": true,
+      "positiveControlNote": "Direct WAL-replay contrast against DR-S07 cut-only (walReplay:false) negative control."
+    },
+    "DR-R4-DUAL-SITE-FULL-1": {
+      "ok": true,
+      "cycle": "cycle1",
+      "rtoSeconds": 103,
+      "rpoSeconds": 0,
+      "timingVerdict": {
+        "rto": "PASS",
+        "rpo": "PASS"
+      },
+      "preCutOrdersVerified": 0,
+      "postCutWalOrdersRecovered": 64,
+      "totalRecoveredBeforeLive": 2582,
+      "missingPreOrPost": 0,
+      "mismatches": 0,
+      "replayPreDisasterIdempotentOk": true,
+      "livePostRestoreCheckoutStatus": 201,
+      "cdnRestoredAssetStatus": 200,
+      "auditOk": true,
+      "negativeStock": 0,
+      "duplicateKeys": 0,
+      "stockMismatches": 0
+    },
+    "DR-R4-DUAL-SITE-FULL-2": {
+      "ok": true,
+      "cycle": "cycle2",
+      "rtoSeconds": 105,
+      "rpoSeconds": 0,
+      "timingVerdict": {
+        "rto": "PASS",
+        "rpo": "PASS"
+      },
+      "preCutOrdersVerified": 0,
+      "postCutWalOrdersRecovered": 63,
+      "totalRecoveredBeforeLive": 2969,
+      "missingPreOrPost": 0,
+      "mismatches": 0,
+      "replayPreDisasterIdempotentOk": true,
+      "livePostRestoreCheckoutStatus": 201,
+      "cdnRestoredAssetStatus": 200,
+      "auditOk": true,
+      "negativeStock": 0,
+      "duplicateKeys": 0,
+      "stockMismatches": 0
+    }
+  }
+}

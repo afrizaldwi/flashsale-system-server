@@ -1,0 +1,42 @@
+# 05 — Disaster recovery plan (P1 design; P4 execution)
+## Objectives, SLA, and evidence
+Adopt a **proposed service-level availability target (SLA) of `99.9%` per 30-day month** (`43.2 minutes` / `2,592 seconds` maximum planned + unplanned downtime budget per 30 days) for external storefront and checkout continuity across dual sites. Distinguish this **monthly availability SLA** strictly from:
+1. **Incident recovery targets:** `RTO <= 300 s` and `RPO <= 60 s` per outage event (`0` lost acknowledged orders in `PROTECTED` SyncRep mode; conservative upper-bound `temporalRpoBoundSeconds = t0InjectionUtc - lastAckedAtUtc` explicitly reported rather than asserting synthetic `rpoSeconds: 0`).
+2. **Theoretical composite dual-site model (`99.9975%`):** an analytical reliability upper-bound (`A = 1 - (1 - 0.995)^2`) assuming independent datacenters — not directly claimed on a single shared laptop Docker host, and consistent with a single-site full failover measured in the sub-90s band vs dual-site cold restore (`175.13–183.76 s` in V2 `FULL-1/2`) remaining well inside a `43.2 min/month` availability budget.
+3. **Preserved negative control (`DR-S07`):** cut-only recovery without WAL replay recorded `rpoBoundaryAgeSeconds = 117 s` -> `FAIL` against `RPO <= 60 s`, proving WAL shipping/replay is mandatory to meet `RPO <= 60 s`.
+
+Retain zero duplicate receipts, negative stock, overselling, quota violations, split-brain, and lost/unaccounted rights. RTO is measured by phase from verified injection timestamp `T0` (`infraRestoreSeconds`, `dbRestoreSeconds`, `serviceRtoExactSeconds`, `firstBusinessOpSeconds`, and `redundancyRestoredSeconds`). Every post-audit DR test must verify 100% of external client HTTP ACK ledger snapshots (`pre-cut` and `post-cut`) BEFORE executing idempotent replay or new post-restore orders.
+
+## Backup strategy
+Per shard (including key partitions): scheduled verified logical dump (initial cadence 15–60 s, measure completion/size), periodic physical base backup + continuous WAL archive (initial archive_timeout ≤30 s where feasible). Do not claim RPO from configuration; archive retries and complete markers, source identity, timeline, checksum, backup start/end, verified restore points, retention and storage capacity. Use dedicated recovery directory/volume outside both site groups, protect against destructive script; local disk still shared. Periodically restore into distinct fresh volumes, validate dump archive and WAL replay, do not overwrite old data. Recovery zone also holds versioned topology manifests, controller journal, transfer intent history and versioned asset manifests/snapshots. Sessions/cache disposable or separately persisted; not order backup.
+
+For all-shard restore, use a compatible recovery cut: quiesce new mutations/transfer/migration, drain, record per-shard restore points and durable binding/receipt/transfer digests, archive necessary WAL, publish global cut manifest only when verified. Maintain periodic cuts; measure age and overhead. For unexpected fault, validate recovery against surviving authorities and receipt ledger. Do not restore mismatched latest snapshots independently and reopen. If later WAL can bring all groups to a verified compatible point, replay and audit; otherwise freeze affected buyer/key/transfer ranges, reconcile exact durable evidence (no synthetic receipt reconstruction), disclose lost ACKs. Never replay payment as a new order. RPO target may fail if latest compatible cut stale; report honestly.
+
+## Test matrix
+Preserve original assigned primary removal under live checkout and restoration from backup; do not replace it by simple restart. Historical DR-T01/T02 labels remain historical; new IDs below have separate logs.
+| ID | Injection / precondition | Expected recovery / gate |
+|---|---|---|
+| DR-S01 | kill active backend in one site under checkout | healthy backends route, Redis session retained, same-key retry correct |
+| DR-S02 | kill primary A, then B in separate runs | fence, promote opposite-site standby, protected→degraded→protected; no lost protected ACKs |
+| DR-S03 | network isolation of one site, old processes may be alive | no unsafe promotion; verify explicit fencing, then recover; probe old write rejection |
+| DR-S04 | stop ALL Jakarta site containers during load | Surabaya ingress/backend + both shard writers, Redis failover and assets; both buyer/key groups recover |
+| DR-S05 | mirrored full Surabaya loss | Jakarta serves all groups; same gates |
+| DR-S06 | return failed site with old volume/timeline | old writer denied; rebuild standby, verify catch-up, re-protect; no rollback of newer orders |
+| DR-S07 | forced removal of a site and its scoped volumes; separate mandatory forced loss of both DB copies for one shard during checkout | recover site from surviving peers; shard-pair loss must restore fresh volume from verified backup/WAL, reconcile before opening |
+| DR-S08 | surviving site under peak/burst load | bounded admission, no cascading crash; report completion and latency, not just accepted requests |
+| DR-S09 | both logical site groups and their volumes lost; recovery zone retained | reconstruct services and all compatible shard state from independent backups; measure RTO/RPO and ACK loss separately |
+| DR-C01 | Pgpool endpoint lost | alternate/restart with same shard authority; no unintended promotion |
+| DR-C02 | Redis session primary loss / both cache losses | Sentinel or explicit verified session failover; re-login if lost; order intact; bounded cache fallback |
+| DR-C03 | one edge/origin, then both edges/origins separately | surviving verified content; rebuild from snapshot for dual loss; no false success |
+| DR-C04 | global router / controller interruption | restart or recover persistent journal; fail closed for ambiguous authority; report shared-zone SPOF |
+| DR-C05 | crash after binding, after commit before response, and during stock transfer / bucket movement | idempotent resumption, no duplicate, conserve inventory; reject old epoch |
+
+## Execution protocol (every destructive drill)
+1. Generate unique fixture project, port, seed and backup path; print exact affected identities, labels and volumes. Refuse protected project, unverified target, unscoped prune, or running production mutation. Confirm sufficient disk and Docker headroom. Capture baseline route, role, LSN, versions, stock, orders, asset hashes and backup proof.
+2. Start k6 via global ingress, multiple distinct buyers assigned to both groups and UUID partitions, realistic carts and paced load; external ACK ledger includes raw key, buyer, canonical hash, receipt ID, items, totals, timestamp and response class. Warm up, start measurement and record T0 fault injection in UTC and monotonic elapsed time. Preserve all pre/post events. Use same key for retry. Run lower-VU smoke first, then 1,000-VU site loss once normal workload passes; if not reached record blocked.
+3. Execute fault with exact IDs. Capture failed site/process/network and HTTP outcomes. Fence before promotion, update role epochs and durability mode, verify all affected groups; restore from backup only where needed. Reopen gradually with bounded load; probe history and assets.
+4. Audit authoritative state across shards and binding partitions after drain, verify order/receipt and stock conservation, verify old primary cannot write, check session outcomes separately. Capture T1 and recovery point, ACK difference and replication rebuild T2. Retain raw logs, screenshots, commands and manifest.
+5. Restore redundancy or explicitly retain degraded fixture for investigation. Remove only exact disposable resources, preserve logs and backups. Verify protected deployment fingerprints unchanged. Stop and record FAIL/BLOCKED on unsafe evidence; never mark PASS on a simulated plan or timing-only success.
+
+## Incident record template
+Test ID / timestamp / commit / exact Compose project and topology / workload and seed / initial state and backup IDs / injection / detection and fencing proof / promotion or restore commands / routing and durability transitions / T0, T1, recovery point and T2 / per-group error and ACK ledger / invariants / screenshots of failure, recovery and verification / limitations and corrective actions / PASS, FAIL or BLOCKED. Keep historical figures (e.g. R4 isolated writer recovery and old T02 missing ACKs) as history, not proof for new system.

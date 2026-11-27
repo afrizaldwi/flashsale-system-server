@@ -1,0 +1,263 @@
+{
+  "ok": true,
+  "timestamp": "2026-11-27T00:07:22.200Z",
+  "fixture": "teduh-ms-scale",
+  "daemonLaunch": {
+    "started": true,
+    "alreadyRunning": false,
+    "pid": 32984,
+    "intervalMs": 2500,
+    "method": "win32_wmi_detached"
+  },
+  "duplicateStartPrevented": true,
+  "stalePidCleaned": true,
+  "tickCount": 8,
+  "scaleOutEvent": {
+    "utc": "2026-11-27T00:05:54.371Z",
+    "event": "tick",
+    "activeShards": 3,
+    "action": "SCALE_OUT",
+    "reason": "SUSTAINED_MULTI_SIGNAL_PRESSURE",
+    "bottleneckType": "DB_SATURATION",
+    "signalsHigh": [
+      "db_cpu=97.97%",
+      "db_conn=0.438",
+      "orders_ps=233.09",
+      "tx_lat=41.34ms",
+      "locks=10"
+    ],
+    "highStreak": 2,
+    "lowStreak": 0,
+    "totalOrdersPerSec": 233.09,
+    "maxCpuPct": 97.97,
+    "maxConnRatio": 0.438,
+    "maxLockWaits": 10,
+    "executed": {
+      "action": "SCALE_OUT",
+      "shard": "d"
+    }
+  },
+  "scaleInEvent": {
+    "utc": "2026-11-27T00:07:12.151Z",
+    "event": "tick",
+    "activeShards": 4,
+    "action": "SCALE_IN",
+    "reason": "SUSTAINED_LOW_LOAD",
+    "bottleneckType": "NONE",
+    "signalsHigh": [],
+    "highStreak": 0,
+    "lowStreak": 3,
+    "totalOrdersPerSec": 0,
+    "maxCpuPct": 14.72,
+    "maxConnRatio": 0,
+    "maxLockWaits": 0,
+    "executed": {
+      "action": "SCALE_IN",
+      "shard": "d"
+    }
+  },
+  "gracefulStopLogged": true,
+  "activeShardsAtPeak": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "activeShardsAfterScaleIn": [
+    "a",
+    "b",
+    "c"
+  ],
+  "statsAt4": {
+    "ok": true,
+    "orders": 4920,
+    "negative_stock": 0,
+    "stock_mismatches": 0
+  },
+  "statsAfterScaleIn": {
+    "ok": true,
+    "orders": 4920,
+    "negative_stock": 0,
+    "stock_mismatches": 0
+  },
+  "chromeE2EPassed": true,
+  "eventsLog": [
+    {
+      "utc": "2026-11-27T00:03:34.048Z",
+      "event": "daemon_start",
+      "pid": 32984,
+      "project": "teduh-ms-scale",
+      "intervalMs": 2500,
+      "maxDurationMs": 0,
+      "policy": {
+        "dbCpuHighPct": 25,
+        "dbCpuLowPct": 8,
+        "dbConnHighRatio": 0.12,
+        "dbConnLowRatio": 0.04,
+        "ordersPerSecHigh": 6,
+        "ordersPerSecLow": 0.5,
+        "txLatencyHighMs": 25,
+        "lockWaitHigh": 2,
+        "skewHighRatio": 1.65,
+        "backendCpuHighPct": 75,
+        "scaleOutSustainTicks": 2,
+        "scaleInSustainTicks": 3,
+        "cooldownMs": 6000,
+        "ramBudgetMb": 5200,
+        "scaleInFloorShards": 3
+      }
+    },
+    {
+      "utc": "2026-11-27T00:03:37.286Z",
+      "event": "tick",
+      "activeShards": 3,
+      "action": "NONE",
+      "reason": "MONITORING_LOW_LOAD",
+      "bottleneckType": "NONE",
+      "signalsHigh": [],
+      "highStreak": 0,
+      "lowStreak": 1,
+      "totalOrdersPerSec": 0,
+      "maxCpuPct": 4.8,
+      "maxConnRatio": 0,
+      "maxLockWaits": 0,
+      "executed": null
+    },
+    {
+      "utc": "2026-11-27T00:03:40.779Z",
+      "event": "tick",
+      "activeShards": 3,
+      "action": "NONE",
+      "reason": "MONITORING_LOW_LOAD",
+      "bottleneckType": "NONE",
+      "signalsHigh": [],
+      "highStreak": 0,
+      "lowStreak": 2,
+      "totalOrdersPerSec": 0,
+      "maxCpuPct": 7.01,
+      "maxConnRatio": 0,
+      "maxLockWaits": 0,
+      "executed": null
+    },
+    {
+      "utc": "2026-11-27T00:03:45.080Z",
+      "event": "tick",
+      "activeShards": 3,
+      "action": "NONE",
+      "reason": "WITHIN_TARGET_BAND",
+      "bottleneckType": "DB_SATURATION",
+      "signalsHigh": [
+        "db_conn=0.375",
+        "orders_ps=34.2",
+        "tx_lat=25.01ms",
+        "locks=10",
+        "skew=2.1"
+      ],
+      "highStreak": 1,
+      "lowStreak": 0,
+      "totalOrdersPerSec": 34.2,
+      "maxCpuPct": 5.4,
+      "maxConnRatio": 0.375,
+      "maxLockWaits": 10,
+      "executed": null
+    },
+    {
+      "utc": "2026-11-27T00:05:54.371Z",
+      "event": "tick",
+      "activeShards": 3,
+      "action": "SCALE_OUT",
+      "reason": "SUSTAINED_MULTI_SIGNAL_PRESSURE",
+      "bottleneckType": "DB_SATURATION",
+      "signalsHigh": [
+        "db_cpu=97.97%",
+        "db_conn=0.438",
+        "orders_ps=233.09",
+        "tx_lat=41.34ms",
+        "locks=10"
+      ],
+      "highStreak": 2,
+      "lowStreak": 0,
+      "totalOrdersPerSec": 233.09,
+      "maxCpuPct": 97.97,
+      "maxConnRatio": 0.438,
+      "maxLockWaits": 10,
+      "executed": {
+        "action": "SCALE_OUT",
+        "shard": "d"
+      }
+    },
+    {
+      "utc": "2026-11-27T00:05:58.164Z",
+      "event": "tick",
+      "activeShards": 4,
+      "action": "NONE",
+      "reason": "MONITORING_LOW_LOAD",
+      "bottleneckType": "NONE",
+      "signalsHigh": [],
+      "highStreak": 0,
+      "lowStreak": 1,
+      "totalOrdersPerSec": 0,
+      "maxCpuPct": 7.56,
+      "maxConnRatio": 0,
+      "maxLockWaits": 0,
+      "executed": null
+    },
+    {
+      "utc": "2026-11-27T00:06:01.878Z",
+      "event": "tick",
+      "activeShards": 4,
+      "action": "NONE",
+      "reason": "MONITORING_LOW_LOAD",
+      "bottleneckType": "NONE",
+      "signalsHigh": [],
+      "highStreak": 0,
+      "lowStreak": 2,
+      "totalOrdersPerSec": 0,
+      "maxCpuPct": 8.75,
+      "maxConnRatio": 0,
+      "maxLockWaits": 0,
+      "executed": null
+    },
+    {
+      "utc": "2026-11-27T00:07:12.151Z",
+      "event": "tick",
+      "activeShards": 4,
+      "action": "SCALE_IN",
+      "reason": "SUSTAINED_LOW_LOAD",
+      "bottleneckType": "NONE",
+      "signalsHigh": [],
+      "highStreak": 0,
+      "lowStreak": 3,
+      "totalOrdersPerSec": 0,
+      "maxCpuPct": 14.72,
+      "maxConnRatio": 0,
+      "maxLockWaits": 0,
+      "executed": {
+        "action": "SCALE_IN",
+        "shard": "d"
+      }
+    },
+    {
+      "utc": "2026-11-27T00:07:15.664Z",
+      "event": "tick",
+      "activeShards": 3,
+      "action": "NONE",
+      "reason": "MONITORING_LOW_LOAD",
+      "bottleneckType": "NONE",
+      "signalsHigh": [],
+      "highStreak": 0,
+      "lowStreak": 1,
+      "totalOrdersPerSec": 0,
+      "maxCpuPct": 3.8,
+      "maxConnRatio": 0,
+      "maxLockWaits": 0,
+      "executed": null
+    },
+    {
+      "utc": "2026-11-27T00:07:15.667Z",
+      "event": "daemon_stop",
+      "pid": 32984,
+      "elapsedMs": 221622
+    }
+  ]
+}

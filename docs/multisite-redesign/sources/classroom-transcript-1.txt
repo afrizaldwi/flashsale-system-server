@@ -1,0 +1,85 @@
+**Dosen:** Angkanya jelas beda. 10 lantai dengan 200 lantai apakah sama? Jelas beda. Harus tahu bebannya. Oke, coba silakan sampean lanjutkan presentasinya.
+
+**Mahasiswa:** Selanjutnya di pertemuan ini tugasnya itu kan *stress testing*. Jadi di sini kita menggunakan K6 yang nanti akan langsung mengirim *request* ke Nginx-nya. Terus di Nginx-nya nanti akan diteruskan ke *backend*, yang mana di *backend*-nya tadi yang awalnya dua, di sini kita menerapkan *auto scaling* hingga 6, yang mana setiap beban CPU-nya lebih besar dari 75% akan menambah satu *backend*.
+
+**Dosen:** Oke. Terus?
+
+**Mahasiswa:** Sudah, Pak. Terus yang *database*-nya sama seperti di pertemuan dua tadi desainnya enggak berhubung, yang berkembang *backend*-nya saja.
+
+**Dosen:** *Database*-nya enggak?
+
+**Mahasiswa:** Enggak.
+
+**Dosen:** Hasilnya gimana? Oh ini katanya ada *checkout*. Bagaimana sampean mensimulasikan *checkout* dan *read* tadi? Katanya ada melihat *website*-nya kemudian ada *checkout* yang disimulasikan di bagian mananya, Mas? Yang ini hasilnya ada enggak *screenshot*-nya atau apanya gitu?
+
+**Mahasiswa:** Ada.
+
+**Dosen:** Atau demo langsung? Coba kita coba langsung aja, Pak. Boleh.
+
+**Mahasiswa:** Demo langsung di *command* ini, 1000 *virtual user*. Bismillah.
+
+**Dosen:** Ini pengujian apa?
+
+**Mahasiswa:** Ini pengujian *stress*.
+
+**Dosen:** Yang di-*stress test* itu proses yang mana? Apakah *read*-nya? Apakah POST, apakah *check out*-nya?
+
+**Mahasiswa:** Belum. Belum tahu ya, masih asal nyoba aja ini.
+
+**Dosen:** Ya. Benar ya?
+
+**Mahasiswa:** Iya, Pak.
+
+**Dosen:** Ya, berarti itu harusnya setidaknya sampean punya dua URL, Mas. URL untuk *read*, URL untuk tes. Pada waktu tes, alamat yang saya kirimkan adalah sekaligus mengirimkan data juga. Misalkan alamatnya adalah IP-nya 192.168.0.1/kirim/kode barang/username-nya. Dicoba di misalnya 10 orang *check out*, apakah yang berhasil 10 atau dua atau 10-nya *check out*? Jelas kacau kalau cuma satu, toh?
+
+**Mahasiswa:** Enggeh.
+
+**Dosen:** Yang berhasil menembak ke *database*, sisanya diblok: "Maaf ini sudah habis". Enggak butuh aplikasi yang tampilannya sesuai itu, enggak. Sesuaikan dengan skenariomu. Ada skenario *checkout*. Setidaknya *checkout* ya, ada barangnya sama itu, berhasil apa enggak dan jangan sampai *crash*. *Crash*-nya dalam artian sudah dibeli sama saya barangnya cuma satu malah terjual kepada 10 orang. Wah itu masalah sampean. Silakan pakai AI untuk itu. Tapi setidaknya kontrol logika itu ada di sampean. Coba di sini bisa dipahami ya Mas, ya.
+
+**Mahasiswa:** Iya, Pak.
+
+**Dosen:** Oke. Selanjutnya silakan dilanjutkan, ini pertemuan empat berarti sampai *execution* DRP (*Disaster Recovery Plan*). Silakan dilanjutkan. Dibesarkan, Mas. Nah, RTO *check out* kembali. Oke, 60 detik. DRP itu apa? Maksudnya target DRP itu apa? Apakah pokoknya 300 detik harus kembali *online*? Apakah seperti itu?
+
+**Mahasiswa:** Itu maksimal 300 itu, Pak.
+
+**Dosen:** Berarti bisa *online* lagi setelah 300 detik, ya. Betul, ya.
+
+**Mahasiswa:** Iya, Pak.
+
+**Dosen:** Oke, lanjutkan.
+
+**Mahasiswa:** Ini untuk Docker-nya tadi yang digunakan untuk pengujiannya. Nah, ini untuk *baseline* sebelum melakukan pengujian awalnya yang mana stok ini ada segini.
+
+**Dosen:** Jangan saya suruh baca, sampean yang ngomong.
+
+**Mahasiswa:** Langsung dipraktikkan aja gimana, Pak?
+
+**Dosen:** Iya sampean ngomong, jangan dipraktikkan tapi enggak ngomong apa-apa, mau ngapain ini?
+
+**Mahasiswa:** Ini untuk pertama itu *backup* langsung melakukan *disaster recovery*, terus untuk *recovery*-nya...
+
+**Dosen:** Kayak gini loh, Mas. Sampean ke struktur sampean dulu. Struktur desainmu dulu. Kembali ke desain dulu. Cara *testing*-nya itu enggak langsung muncul angka-angka kayak gini, tapi tunjukkan dulu desainmu. Mana desainnya tadi? Desain arsitektur yang terbaru yang di pertemuan dua. Desain, bukan tulisan desain.
+
+**Mahasiswa:** Kalau desainnya buat...
+
+**Dosen:** Ya berarti kan enggak bisa presentasi katanya. Sudah tadi yang gambar pertemuan dua tadi. Jadinya saya bisa ngomonglah gambar itu. Misalnya DB *primary* di-*shutdown*, apa yang terjadi?
+
+**Mahasiswa:** Kalau DB *primary*-nya di-*shutdown* maka akan langsung dipindah ke replika, Pak.
+
+**Dosen:** Kalau dua-duanya mati, apa yang sampean lakukan? Replika-nya juga mati.
+
+**Mahasiswa:** Kalau keduanya mati, ya enggak bisa jalan aplikasinya.
+
+**Dosen:** Itu yang dimaksud DRP. Saya tahu tsunami. Tsunami itu satu Pulau Aceh habis, Mas, tapi bank baik-baik saja. Perhatikan DRP-nya jalan. Ini ada yang salah dengan desain DRP-mu. Berarti enggak bisa menjawab itu tadi. Nginx-nya mati. Kalau Nginx-nya mati satu, aman enggak, Mas?
+
+**Mahasiswa:** Kalau *backend*-nya masih satu kan masih ada yang lain, Pak. *Backend* yang lain.
+
+**Dosen:** Ya, berarti itu tadi. Jadi cepat ya. Misalkan semua *backend* mati, membuat baru susah enggak atau cepat?
+
+**Mahasiswa:** Dipikirkan kalau itu...
+
+**Dosen:** Ya itu direncanakan sedetail mungkin. Namanya bencana itu enggak bisa diprediksi, tapi setidaknya prosedurnya disiapkan, Pak. Kalau ininya mati kita instal di PC baru, Pak. Tahapannya begini begini begini. Tapi kalau kayak gitu caranya enggak hilang, *backup*-annya harus di lokasi lain, Pak. Misalkan kayak gitu contohnya. Karena di mana-mana bank ketika ada banjir satu pulau kena itu ya masih aman, baik-baik saja. Pikirkan sebagai yang ini tadi. Jadi untuk *execution*-nya belum bisa didemokan?
+
+**Mahasiswa:** Satu mati masih jalan gitu? Belum bisa ya?
+
+**Mahasiswa:** Belum, Pak.

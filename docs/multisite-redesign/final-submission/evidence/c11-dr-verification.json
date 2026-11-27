@@ -1,0 +1,125 @@
+{
+  "ok": true,
+  "timestamp": "2026-11-25T22:44:50.295Z",
+  "drProject": "teduh-ms-dr",
+  "results": {
+    "DR-S01": {
+      "ok": true,
+      "ackedCount": 18,
+      "errorCount": 0,
+      "idempotentReplayPreserved": true
+    },
+    "DR-S02": {
+      "ok": true,
+      "ackedVerified": 83,
+      "missing": 0,
+      "mismatches": 0
+    },
+    "DR-S03": {
+      "ok": true,
+      "fencedOldWriterExitCode": 78,
+      "recoveredProtected": true
+    },
+    "DR-S04": {
+      "ok": true,
+      "rtoMs": 48464,
+      "failover": true,
+      "ackedDuringAndAfter": 66,
+      "missing": 0
+    },
+    "DR-S06": {
+      "ok": true,
+      "stalePrimaryDeniedExit78": true,
+      "rewindProtected": [
+        {
+          "shard": "a",
+          "method": "pg_rewind",
+          "durability": "PROTECTED"
+        },
+        {
+          "shard": "b",
+          "method": "pg_rewind",
+          "durability": "PROTECTED"
+        },
+        {
+          "shard": "c",
+          "method": "pg_rewind",
+          "durability": "PROTECTED"
+        }
+      ]
+    },
+    "DR-S08": {
+      "ok": true,
+      "degradedSurvivingBurstVUs": 80,
+      "auditOk": true
+    },
+    "DR-S05": {
+      "ok": true,
+      "rtoMs": 46085,
+      "ackedVerified": 56,
+      "missing": 0,
+      "recovered": true
+    },
+    "DR-ELASTIC": {
+      "ok": true,
+      "lossAt4Ok": true,
+      "lossAt2Ok": true,
+      "midMigSiteLossAndResumeOk": true,
+      "auditOk": true
+    },
+    "DR-S09": {
+      "ok": true,
+      "restoredShards": [
+        "a",
+        "b",
+        "e"
+      ],
+      "rtoSeconds": 262,
+      "preCutVerified": 0,
+      "postCutWalRecovered": 9,
+      "postCutMissing": 0,
+      "postRestoreOrders": 720,
+      "negativeStock": 0
+    },
+    "DR-S07": {
+      "ok": true,
+      "rtoSeconds": 85,
+      "rpoBoundaryAgeSeconds": 117,
+      "timingVerdict": {
+        "rto": "PASS",
+        "rpo": "FAIL"
+      },
+      "shardAPreCutVerified": 0,
+      "shardAPreCutMissing": 0,
+      "uncapturedPostCutOrderExcluded": true,
+      "auditOk": true
+    },
+    "DR-C01": {
+      "ok": true,
+      "alternatePoolPrimaryUp": true,
+      "restoredPoolAJ": true
+    },
+    "DR-C02": {
+      "ok": true,
+      "dualCacheBypassStatus": 200,
+      "cacheHeader": "BYPASS"
+    },
+    "DR-C03": {
+      "ok": true,
+      "edgeOriginFailoverStatus": 200,
+      "servedByEdge": "surabaya"
+    },
+    "DR-C04": {
+      "ok": true,
+      "globalRouterRestartOk": true,
+      "globalRouterRecoveryMs": 2693,
+      "lockBlockedFailClosed": true,
+      "controlPlaneNote": "Single shared Docker host recovery zone is a single logical zone for lab simulation."
+    },
+    "DR-C05": {
+      "ok": true,
+      "idempotentOrderId": "1000000000340",
+      "replayDuplicate": true
+    }
+  }
+}

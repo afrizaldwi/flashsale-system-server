@@ -1,0 +1,453 @@
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
+const { siteShort } = require('./topology.cjs');
+const { sqlSingle } = require('./bootstrap-shards.cjs');
+const { appendJournal, showPoolNodes } = require('./ha-coordinator.cjs');
+const { provisionShard, rebalanceOnScaleOut, scaleInRetireShard, loadMigState, resumePendingMigration } = require('./live-migration.cjs');
+
+function defaultPolicy(overrides = {}) {
+  return {
+    dbCpuHighPct: Number(process.env.SCALER_DB_CPU_HIGH_PCT || 25),
+    dbCpuLowPct: Number(process.env.SCALER_DB_CPU_LOW_PCT || 8),
+    dbConnHighRatio: Number(process.env.SCALER_DB_CONN_HIGH_RATIO || 0.12),
+    dbConnLowRatio: Number(process.env.SCALER_DB_CONN_LOW_RATIO || 0.04),
+    ordersPerSecHigh: Number(process.env.SCALER_ORDERS_PER_SEC_HIGH || 6),
+    ordersPerSecLow: Number(process.env.SCALER_ORDERS_PER_SEC_LOW || 0.5),
+    txLatencyHighMs: Number(process.env.SCALER_TX_LAT_HIGH_MS || 25),
+    lockWaitHigh: Number(process.env.SCALER_LOCK_WAIT_HIGH || 2),
+    skewHighRatio: Number(process.env.SCALER_SKEW_HIGH_RATIO || 1.65),
+    backendCpuHighPct: Number(process.env.SCALER_BACKEND_CPU_HIGH_PCT || 75),
+    scaleOutSustainTicks: Number(process.env.SCALER_OUT_TICKS || 2),
+    scaleInSustainTicks: Number(process.env.SCALER_IN_TICKS || 3),
+    cooldownMs: Number(process.env.SCALER_COOLDOWN_MS || 6000),
+    ramBudgetMb: Number(process.env.SCALER_RAM_BUDGET_MB || 5200),
+    scaleInFloorShards: Number(process.env.SCALER_SCALE_IN_FLOOR || 0),
+    ...overrides,
+  };
+}
+
+function statePath(ctx) {
+  return path.join(ctx.runtimeRoot, 'db-scaler-state.json');
+}
+
+function loadState(ctx) {
+  const p = statePath(ctx);
+  if (!fs.existsSync(p)) {
+    return {
+      highStreak: 0,
+      lowStreak: 0,
+      lastScaleOutAt: 0,
+      lastScaleInAt: 0,
+      lastSamples: {},
+      history: [],
+    };
+  }
+  return JSON.parse(fs.readFileSync(p, 'utf8'));
+}
+
+function saveState(ctx, st) {
+  fs.mkdirSync(ctx.runtimeRoot, { recursive: true });
+  const p = statePath(ctx);
+  const tmp = p + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(st, null, 2));
+  fs.renameSync(tmp, p);
+}
+
+function parseMemMb(str) {
+  const m = String(str || '').trim().match(/^([\d.]+)\s*([KMG]i?B)/i);
+  if (!m) return 0;
+  const val = Number(m[1]);
+  const unit = m[2].toUpperCase();
+  if (unit.startsWith('G')) return val * 1024;
+  if (unit.startsWith('K')) return val / 1024;
+  return val;
+}
+
+function readDockerStats(ctx) {
+  const raw = execFileSync('docker', ['stats', '--no-stream', '--format', '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}'], {
+    env: ctx.env,
+    encoding: 'utf8',
+    timeout: 20000,
+  }).trim();
+  const map = new Map();
+  for (const line of raw.split(/\r?\n/).filter(Boolean)) {
+    const [name, cpuStr, memStr, memPctStr] = line.split('|');
+    if (!name.startsWith(ctx.project + '-')) continue;
+    const [usedStr, limitStr] = String(memStr || '').split('/').map((s) => s.trim());
+    map.set(name, {
+      cpuPct: Number(String(cpuStr || '0').replace('%', '')) || 0,
+      memUsedMb: Math.round(parseMemMb(usedStr) * 10) / 10,
+      memLimitMb: Math.round(parseMemMb(limitStr) * 10) / 10,
+      memPct: Number(String(memPctStr || '0').replace('%', '')) || 0,
+    });
+  }
+  return map;
+}
+
+function collectClusterMetrics(ctx, prevState = loadState(ctx)) {
+  const manifest = ensureTopology(ctx);
+  const activeShards = Object.values(manifest.shards).filter((s) => s.state === 'active').sort((a, b) => a.seq - b.seq);
+  const drainingShards = Object.values(manifest.shards).filter((s) => s.state === 'draining' || s.state === 'provisioning');
+  const statsMap = readDockerStats(ctx);
+  const now = Date.now();
+
+  let lockHeld = fs.existsSync(path.join(ctx.runtimeRoot, 'topology.lock'));
+  let pendingMig = Boolean(loadMigState(ctx));
+  const perShard = [];
+  const nextSamples = {};
+
+  for (const shard of activeShards) {
+    const pSvc = `pg-${shard.id}-${siteShort(shard.primarySite)}`;
+    const sSvc = `pg-${shard.id}-${siteShort(shard.standbySite)}`;
+    const pCtn = `${ctx.project}-${pSvc}-1`;
+    const pStats = statsMap.get(pCtn) || { cpuPct: 0, memUsedMb: 0, memLimitMb: 384, memPct: 0 };
+
+    const row = sqlSingle(
+      ctx,
+      pSvc,
+      `WITH probe AS (SELECT COALESCE(sum(stock),0)::bigint AS stock_sum FROM products)
+       SELECT (SELECT count(*)::int FROM pg_stat_activity WHERE datname='flashsale_db' AND state='active' AND pid <> pg_backend_pid()) || '|' ||
+              (SELECT count(*)::int FROM pg_stat_activity WHERE datname='flashsale_db' AND pid <> pg_backend_pid()) || '|' ||
+              current_setting('max_connections')::int || '|' ||
+              (SELECT count(*)::int FROM pg_stat_activity WHERE wait_event_type='Lock') || '|' ||
+              (SELECT count(*)::bigint FROM orders) || '|' ||
+              probe.stock_sum || '|' ||
+              COALESCE((SELECT pg_wal_lsn_diff(sent_lsn, replay_lsn)::bigint FROM pg_stat_replication WHERE application_name='${sSvc}' LIMIT 1), -1) || '|' ||
+              (SELECT durability_mode FROM shard_tx.local_identity WHERE id=1) || '|' ||
+              round((extract(epoch FROM (clock_timestamp() - statement_timestamp())) * 1000)::numeric, 2)
+       FROM probe`,
+    );
+    const [activeConns, totalConns, maxConns, lockWaits, ordersCnt, totalStock, replLag, dbDurability, sqlLatMs] = row.split('|');
+    const probeLatencyMs = Number(sqlLatMs) || 0;
+
+    const prev = prevState.lastSamples?.[shard.id];
+    const dtSec = prev ? Math.max(0.5, (now - prev.ts) / 1000) : 0;
+    const ordersPerSec = prev && dtSec > 0 ? Math.max(0, (Number(ordersCnt) - Number(prev.orders)) / dtSec) : 0;
+    nextSamples[shard.id] = { ts: now, orders: Number(ordersCnt), conns: Number(totalConns) };
+    const poolSlots = 32; // Two Pgpool-II endpoints per shard (J+S) x 16 child slots
+    const activeConnRatio = Math.min(1, Math.round((Number(activeConns) / poolSlots) * 1000) / 1000);
+    const totalConnRatio = Math.round((Number(totalConns) / Math.max(1, Number(maxConns))) * 1000) / 1000;
+
+    perShard.push({
+      id: shard.id,
+      seq: shard.seq,
+      primarySite: shard.primarySite,
+      standbySite: shard.standbySite,
+      durabilityMode: shard.durabilityMode,
+      dbDurability,
+      standbyFenced: Boolean(shard.standbyFenced),
+      cpuPct: pStats.cpuPct,
+      memUsedMb: pStats.memUsedMb,
+      memPct: pStats.memPct,
+      activeConns: Number(activeConns),
+      totalConns: Number(totalConns),
+      maxConns: Number(maxConns),
+      poolSlots,
+      connRatio: activeConnRatio,
+      totalConnRatio,
+      lockWaits: Number(lockWaits),
+      ordersTotal: Number(ordersCnt),
+      ordersPerSec: Math.round(ordersPerSec * 100) / 100,
+      totalStock: Number(totalStock),
+      replLagBytes: Number(replLag),
+      probeLatencyMs,
+    });
+  }
+
+  let backendCpuMax = 0;
+  let totalProjectRamMb = 0;
+  for (const [name, st] of statsMap.entries()) {
+    totalProjectRamMb += st.memUsedMb;
+    if (name.includes('-backend-')) backendCpuMax = Math.max(backendCpuMax, st.cpuPct);
+  }
+
+  const totalOrdersPerSec = perShard.reduce((a, s) => a + s.ordersPerSec, 0);
+  const maxCpuPct = perShard.reduce((a, s) => Math.max(a, s.cpuPct), 0);
+  const avgCpuPct = perShard.reduce((a, s) => a + s.cpuPct, 0) / Math.max(1, perShard.length);
+  const maxConnRatio = perShard.reduce((a, s) => Math.max(a, s.connRatio), 0);
+  const avgConnRatio = perShard.reduce((a, s) => a + s.connRatio, 0) / Math.max(1, perShard.length);
+  const maxLockWaits = perShard.reduce((a, s) => Math.max(a, s.lockWaits), 0);
+  const maxProbeMs = perShard.reduce((a, s) => Math.max(a, s.probeLatencyMs), 0);
+  const ordersCounts = perShard.map((s) => s.ordersTotal);
+  const avgOrders = ordersCounts.reduce((a, b) => a + b, 0) / Math.max(1, ordersCounts.length);
+  const skewRatio = avgOrders >= 5 ? Math.round((Math.max(...ordersCounts) / Math.max(1, avgOrders)) * 100) / 100 : 1;
+
+  return {
+    timestamp: now,
+    utc: new Date(now).toISOString(),
+    project: ctx.project,
+    activeShardCount: activeShards.length,
+    minShards: Number(manifest.minShards || 2),
+    maxShards: Number(manifest.maxShards || 4),
+    drActive: drainingShards.length > 0 || lockHeld || pendingMig || perShard.some((s) => s.durabilityMode !== 'PROTECTED' || s.dbDurability !== 'PROTECTED' || s.standbyFenced || s.replLagBytes < 0),
+    perShard,
+    aggregates: {
+      totalOrdersPerSec: Math.round(totalOrdersPerSec * 100) / 100,
+      maxCpuPct,
+      avgCpuPct: Math.round(avgCpuPct * 100) / 100,
+      maxConnRatio,
+      avgConnRatio: Math.round(avgConnRatio * 1000) / 1000,
+      maxLockWaits,
+      maxProbeMs,
+      skewRatio,
+      backendCpuMax,
+      totalProjectRamMb: Math.round(totalProjectRamMb),
+      hostFreeRamMb: Math.round(os.freemem() / 1048576),
+    },
+    nextSamples,
+  };
+}
+
+function evaluateDecision(metrics, state, policy = defaultPolicy()) {
+  const ag = metrics.aggregates;
+  const now = metrics.timestamp;
+
+  // Bottleneck attribution signals (multi-signal — never CPU alone!)
+  const signalsHigh = [];
+  if (ag.maxCpuPct >= policy.dbCpuHighPct) signalsHigh.push(`db_cpu=${ag.maxCpuPct}%`);
+  if (ag.maxConnRatio >= policy.dbConnHighRatio) signalsHigh.push(`db_conn=${ag.maxConnRatio}`);
+  if (ag.totalOrdersPerSec >= policy.ordersPerSecHigh) signalsHigh.push(`orders_ps=${ag.totalOrdersPerSec}`);
+  if (ag.maxProbeMs >= policy.txLatencyHighMs) signalsHigh.push(`tx_lat=${ag.maxProbeMs}ms`);
+  if (ag.maxLockWaits >= policy.lockWaitHigh) signalsHigh.push(`locks=${ag.maxLockWaits}`);
+  if (ag.skewRatio >= policy.skewHighRatio) signalsHigh.push(`skew=${ag.skewRatio}`);
+
+  const signalsLow =
+    ag.avgCpuPct <= policy.dbCpuLowPct &&
+    ag.avgConnRatio <= policy.dbConnLowRatio &&
+    ag.totalOrdersPerSec <= policy.ordersPerSecLow &&
+    ag.maxLockWaits === 0;
+
+  let bottleneckType = 'NONE';
+  if (signalsHigh.length >= 2) bottleneckType = 'DB_SATURATION';
+  else if (ag.backendCpuMax >= policy.backendCpuHighPct && signalsHigh.length <= 1) bottleneckType = 'BACKEND_SATURATION';
+  else if (signalsHigh.length === 1 && signalsHigh[0].startsWith('db_cpu=')) bottleneckType = 'CPU_ONLY_NOT_DB_SCALE';
+
+  if (metrics.drActive) {
+    return { action: 'NONE', reason: 'DR_ACTIVE_OR_UNPROTECTED', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak: 0 };
+  }
+
+  let nextHighStreak = signalsHigh.length >= 2 ? (state.highStreak || 0) + 1 : 0;
+  let nextLowStreak = signalsLow ? (state.lowStreak || 0) + 1 : 0;
+
+  const inCooldown =
+    now - (state.lastScaleOutAt || 0) < policy.cooldownMs ||
+    now - (state.lastScaleInAt || 0) < policy.cooldownMs;
+
+  if (nextHighStreak >= policy.scaleOutSustainTicks) {
+    if (metrics.activeShardCount >= metrics.maxShards) {
+      return { action: 'NONE', reason: 'MAX_SHARDS_CAP_REACHED', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
+    }
+    if (ag.totalProjectRamMb + 450 > policy.ramBudgetMb || ag.hostFreeRamMb < 1024) {
+      return { action: 'NONE', reason: 'RESOURCE_BUDGET_EXCEEDED', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
+    }
+    if (inCooldown) {
+      return { action: 'NONE', reason: 'COOLDOWN_ACTIVE', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
+    }
+    return { action: 'SCALE_OUT', reason: 'SUSTAINED_MULTI_SIGNAL_PRESSURE', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
+  }
+
+  if (nextLowStreak >= policy.scaleInSustainTicks) {
+    const effectiveMinShards = Math.max(metrics.minShards, policy.scaleInFloorShards || 0);
+    if (metrics.activeShardCount <= effectiveMinShards) {
+      return { action: 'NONE', reason: 'MIN_SHARDS_FLOOR_REACHED', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak };
+    }
+    if (inCooldown) {
+      return { action: 'NONE', reason: 'COOLDOWN_ACTIVE', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak };
+    }
+    // Choose least-loaded newest non-primary-home or highest-seq shard cleanly (preserve 'a' & 'b')
+    const candidate = [...metrics.perShard].sort((a, b) => b.seq - a.seq)[0];
+    return { action: 'SCALE_IN', targetShard: candidate.id, reason: 'SUSTAINED_LOW_LOAD', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak };
+  }
+
+  return { action: 'NONE', reason: signalsLow ? 'MONITORING_LOW_LOAD' : 'WITHIN_TARGET_BAND', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak };
+}
+
+async function runSingleControllerStep(ctx, { policy = defaultPolicy(), dryRun = false } = {}) {
+  if (loadMigState(ctx)) {
+    if (dryRun) return { decision: { action: 'NONE', reason: 'PENDING_MIGRATION_IN_FLIGHT' } };
+    await resumePendingMigration(ctx);
+  }
+  const state = loadState(ctx);
+  const metrics = collectClusterMetrics(ctx, state);
+  const decision = evaluateDecision(metrics, state, policy);
+
+  state.highStreak = decision.nextHighStreak;
+  state.lowStreak = decision.nextLowStreak;
+  state.lastSamples = metrics.nextSamples;
+
+  if (!dryRun && decision.action === 'SCALE_OUT') {
+    const prov = await provisionShard(ctx);
+    await rebalanceOnScaleOut(ctx, prov.shard.id);
+    state.highStreak = 0;
+    state.lowStreak = 0;
+    state.lastScaleOutAt = Date.now();
+    state.lastSamples = {};
+    state.history.push({ utc: new Date().toISOString(), action: 'SCALE_OUT', shard: prov.shard.id, generation: prov.generation, signals: decision.signalsHigh });
+    saveState(ctx, state);
+    appendJournal(ctx, { action: 'controller_scale_out', shard: prov.shard.id, signals: decision.signalsHigh });
+    return { metrics, decision, executed: prov };
+  }
+
+  if (!dryRun && decision.action === 'SCALE_IN') {
+    const ret = await scaleInRetireShard(ctx, decision.targetShard);
+    state.highStreak = 0;
+    state.lowStreak = 0;
+    state.lastScaleInAt = Date.now();
+    state.lastSamples = {};
+    state.history.push({ utc: new Date().toISOString(), action: 'SCALE_IN', retiredShard: decision.targetShard, generation: ret.generation });
+    saveState(ctx, state);
+    appendJournal(ctx, { action: 'controller_scale_in', retiredShard: decision.targetShard });
+    return { metrics, decision, executed: ret };
+  }
+
+  saveState(ctx, state);
+  return { metrics, decision, executed: null };
+}
+
+async function runDaemon(ctx, {
+  policy = defaultPolicy(),
+  intervalMs = 3000,
+  maxDurationMs = 300000,
+  exitAfterScaleIn = false,
+  logPath = null,
+} = {}) {
+  const startAt = Date.now();
+  const resolvedLog = logPath || path.join(ctx.runtimeRoot, 'db-scaler-daemon.jsonl');
+  const pidPath = path.join(ctx.runtimeRoot, 'db-scaler.pid');
+  const lockPath = path.join(ctx.runtimeRoot, 'db-scaler.lock.json');
+  const stopFlagPath = path.join(ctx.runtimeRoot, 'db-scaler.stop');
+  fs.mkdirSync(path.dirname(resolvedLog), { recursive: true });
+  try { fs.unlinkSync(stopFlagPath); } catch {}
+
+  let stopRequested = false;
+  let sawScaleOut = false;
+  const onSig = () => { stopRequested = true; };
+  process.once('SIGINT', onSig);
+  process.once('SIGTERM', onSig);
+
+  const appendDaemonLog = (obj) => {
+    fs.appendFileSync(resolvedLog, JSON.stringify({ utc: new Date().toISOString(), ...obj }) + '\n');
+  };
+
+  fs.writeFileSync(pidPath, String(process.pid));
+  fs.writeFileSync(lockPath, JSON.stringify({
+    pid: process.pid,
+    project: ctx.project,
+    intervalMs,
+    maxDurationMs,
+    startedAtUtc: new Date().toISOString(),
+  }, null, 2));
+
+  appendDaemonLog({ event: 'daemon_start', pid: process.pid, project: ctx.project, intervalMs, maxDurationMs, policy });
+
+  try {
+    while (!stopRequested && !fs.existsSync(stopFlagPath) && (maxDurationMs <= 0 || Date.now() - startAt < maxDurationMs)) {
+      const tickStart = Date.now();
+      let res = null;
+      try {
+        res = await runSingleControllerStep(ctx, { policy, dryRun: false });
+        appendDaemonLog({
+          event: 'tick',
+          activeShards: res.metrics.activeShardCount,
+          action: res.decision.action,
+          reason: res.decision.reason,
+          bottleneckType: res.decision.bottleneckType,
+          signalsHigh: res.decision.signalsHigh,
+          highStreak: res.decision.nextHighStreak,
+          lowStreak: res.decision.nextLowStreak,
+          totalOrdersPerSec: res.metrics.aggregates.totalOrdersPerSec,
+          maxCpuPct: res.metrics.aggregates.maxCpuPct,
+          maxConnRatio: res.metrics.aggregates.maxConnRatio,
+          maxLockWaits: res.metrics.aggregates.maxLockWaits,
+          executed: res.executed ? { action: res.decision.action, shard: res.executed.shard?.id || res.executed.retiredShard || null } : null,
+        });
+        if (res.decision.action === 'SCALE_OUT' && res.executed) sawScaleOut = true;
+        if (exitAfterScaleIn && sawScaleOut && res.decision.action === 'SCALE_IN' && res.executed) {
+          appendDaemonLog({ event: 'daemon_exit_after_scale_in', retiredShard: res.executed.retiredShard });
+          break;
+        }
+      } catch (err) {
+        appendDaemonLog({ event: 'tick_error', error: err.message });
+      }
+      const remainingWait = Math.max(250, intervalMs - (Date.now() - tickStart));
+      const sliceEnd = Date.now() + remainingWait;
+      while (Date.now() < sliceEnd && !stopRequested && !fs.existsSync(stopFlagPath)) {
+        await new Promise((r) => setTimeout(r, Math.min(250, Math.max(25, sliceEnd - Date.now()))));
+      }
+    }
+  } finally {
+    process.removeListener('SIGINT', onSig);
+    process.removeListener('SIGTERM', onSig);
+    try { fs.unlinkSync(stopFlagPath); } catch {}
+    try {
+      if (fs.existsSync(lockPath) && JSON.parse(fs.readFileSync(lockPath, 'utf8')).pid === process.pid) {
+        fs.unlinkSync(lockPath);
+      }
+    } catch {}
+    try {
+      if (fs.existsSync(pidPath) && Number(fs.readFileSync(pidPath, 'utf8').trim()) === process.pid) {
+        fs.unlinkSync(pidPath);
+      }
+    } catch {}
+    appendDaemonLog({ event: 'daemon_stop', pid: process.pid, elapsedMs: Date.now() - startAt });
+  }
+  return { ok: true, state: loadState(ctx), logPath: resolvedLog };
+}
+
+if (require.main === module) {
+  const [cmd = 'observe', ...rest] = process.argv.slice(2);
+  const argVal = (prefix, fallback) => {
+    const hit = rest.find((a) => a.startsWith(prefix + '='));
+    return hit ? hit.slice(prefix.length + 1) : fallback;
+  };
+  const scaleInFloor = argVal('--scale-in-floor', null);
+  if (scaleInFloor) process.env.SCALER_SCALE_IN_FLOOR = scaleInFloor;
+  const globalPort = argVal('--global-port', null);
+  if (globalPort) process.env.TEDUH_GLOBAL_PORT = globalPort;
+  const syntheticBuyers = argVal('--synthetic-buyers', null);
+  if (syntheticBuyers) process.env.SESSION_SYNTHETIC_BUYERS = syntheticBuyers;
+  const ctx = getContext({
+    project: argVal('--project', undefined),
+    runtimeRoot: argVal('--runtime-root', undefined),
+    recoveryRoot: argVal('--recovery-root', undefined),
+  });
+  const dryRun = rest.includes('--dry-run');
+  (async () => {
+    if (cmd === 'observe') {
+      const m = collectClusterMetrics(ctx);
+      console.log(JSON.stringify({ metrics: m, decision: evaluateDecision(m, loadState(ctx)) }, null, 2));
+    } else if (cmd === 'step') {
+      console.log(JSON.stringify(await runSingleControllerStep(ctx, { dryRun }), null, 2));
+    } else if (cmd === 'daemon') {
+      const intervalMs = Number(argVal('--interval-ms', 3000));
+      const maxDurationMs = Number(argVal('--max-ms', 300000));
+      const exitAfterScaleIn = rest.includes('--exit-after-scale-in');
+      const logPath = argVal('--log', null);
+      console.log(JSON.stringify(await runDaemon(ctx, { intervalMs, maxDurationMs, exitAfterScaleIn, logPath }), null, 2));
+    } else if (cmd === 'reset-state') {
+      saveState(ctx, { highStreak: 0, lowStreak: 0, lastScaleOutAt: 0, lastScaleInAt: 0, lastSamples: {}, history: [] });
+      console.log(JSON.stringify({ ok: true, reset: true }));
+    } else {
+      throw new Error('Unknown command: ' + cmd);
+    }
+  })().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  defaultPolicy,
+  loadState,
+  saveState,
+  collectClusterMetrics,
+  evaluateDecision,
+  runSingleControllerStep,
+  runDaemon,
+};
+

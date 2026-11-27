@@ -1,0 +1,390 @@
+{
+  "ok": true,
+  "mode": "v2-strict-external-ledger",
+  "timestamp": "2026-11-26T22:46:31.012Z",
+  "drProject": "teduh-ms-r4",
+  "initialBaselineCount": 0,
+  "cumulativeHttpLedgerCounts": {
+    "acked": 3108,
+    "uncertain": 41,
+    "rejected": 0,
+    "uncommitted": 0
+  },
+  "results": {
+    "DR-R4-ALL-BE-DOWN": {
+      "ok": true,
+      "rtoSeconds": 10,
+      "ackedVerified": 36,
+      "missing": 0,
+      "mismatches": 0
+    },
+    "DR-R4-NET-ISOLATE": {
+      "ok": true,
+      "disconnectedEdgesCount": 37,
+      "failoverRtoSec": 79,
+      "fencedOldPrimaryExitCode": 78,
+      "ackedVerified": 97,
+      "missing": 0,
+      "mismatches": 0
+    },
+    "DR-R4-CRASH-PROV-RETIRE": {
+      "ok": true,
+      "provisionResumedFrom": "sync_init",
+      "retireResumedFrom": "drained_buckets",
+      "finalActiveShards": [
+        "a",
+        "b",
+        "c"
+      ],
+      "auditOk": true
+    },
+    "DR-R4-SCHED-RESTORE": {
+      "ok": true,
+      "scheduleId": "sched-20261126T223507Z",
+      "rtoSeconds": 64,
+      "preDestroyShardAOrders": 63,
+      "restoredShardAOrders": 63,
+      "shardAAcksVerified": 63,
+      "missingOrdersFromCut": 0,
+      "mismatches": 0,
+      "auditOk": true
+    },
+    "DR-R4-SHARD-PAIR-WAL-PASS": {
+      "ok": true,
+      "rtoSeconds": 48,
+      "t0InjectionUtc": "2026-11-26T22:36:48.972Z",
+      "lastPostCutAckAtUtc": "2026-11-26T22:36:34.191Z",
+      "observedAcknowledgedOrderLoss": 0,
+      "temporalRpoBoundSeconds": 14.78,
+      "preT0Wal": {
+        "primaryService": "pg-a-j",
+        "lsn": "0/70F3858",
+        "walFile": "000000010000000000000007",
+        "lastArchivedWal": "000000010000000000000006.00000028.backup"
+      },
+      "preCutShardAVerified": 63,
+      "postCutOrderId": "1000000000101",
+      "postCutOrderRecoveredByWal": true,
+      "mismatches": 0,
+      "positiveControlNote": "Direct WAL-replay contrast against DR-S07 cut-only (walReplay:false) negative control."
+    },
+    "DR-R4-DUAL-SITE-FULL-1": {
+      "ok": true,
+      "cycle": "cycle1",
+      "cutId": "cut-2026-11-26T22-38-03-864Z-r4-dual-cycle1",
+      "cutStartedAtUtc": "2026-11-26T22:38:03.865Z",
+      "cutCompletedAtUtc": "2026-11-26T22:38:26.333Z",
+      "lastPreCutAckAtUtc": "2026-11-26T22:38:01.682Z",
+      "lastPostCutAckAtUtc": "2026-11-26T22:38:46.484Z",
+      "walSwitchCompletedAtUtc": "2026-11-26T22:39:02.001Z",
+      "t0InjectionUtc": "2026-11-26T22:39:03.507Z",
+      "t1InfraUpUtc": "2026-11-26T22:39:56.780Z",
+      "t2DbRestoredUtc": "2026-11-26T22:41:38.790Z",
+      "t3ServiceRestoredUtc": "2026-11-26T22:41:58.639Z",
+      "t4FirstBusinessOpUtc": "2026-11-26T22:42:02.325Z",
+      "infraRestoreSeconds": 53.27,
+      "dbRestoreSeconds": 155.28,
+      "rtoSeconds": 175,
+      "serviceRtoExactSeconds": 175.13,
+      "firstBusinessOpSeconds": 178.82,
+      "redundancyRestoredSeconds": 155.28,
+      "cutAgeAtT0Seconds": 37.17,
+      "observedAcknowledgedOrderLoss": 0,
+      "temporalRpoBoundSeconds": 17.02,
+      "rpoNote": "Observed acknowledged order loss = 0 (pre=2543, post=70); temporalRpoBoundSeconds = interval between last acknowledged checkout before T0 and fault injection T0.",
+      "timingVerdict": {
+        "rto": "PASS",
+        "rpo": "PASS"
+      },
+      "preCutOrdersVerified": 2543,
+      "postCutWalOrdersRecovered": 70,
+      "uncertainCommittedInDb": 0,
+      "unaccountedDbRows": 0,
+      "totalRecoveredBeforeReplay": 2613,
+      "missingPreOrPost": 0,
+      "mismatches": 0,
+      "duplicateKeys": 0,
+      "incompleteSnapshots": 0,
+      "preT0WalState": {
+        "a": {
+          "primaryService": "pg-a-j",
+          "lsn": "0/10029EB8",
+          "walFile": "000000020000000000000010",
+          "lastArchivedWal": "00000002000000000000000F"
+        },
+        "b": {
+          "primaryService": "pg-b-s",
+          "lsn": "0/1A010000",
+          "walFile": "00000001000000000000001A",
+          "lastArchivedWal": "000000010000000000000018.00000028.backup"
+        },
+        "c": {
+          "primaryService": "pg-c-j",
+          "lsn": "0/14030290",
+          "walFile": "000000030000000000000014",
+          "lastArchivedWal": "000000030000000000000013.00000028.backup"
+        }
+      },
+      "walSwitchResult": {
+        "a": "000000020000000000000010->000000020000000000000010",
+        "b": "00000001000000000000001A->00000001000000000000001A",
+        "c": "000000030000000000000015->000000030000000000000015"
+      },
+      "postRestoreWalState": {
+        "a": {
+          "primaryService": "pg-a-j",
+          "lsn": "0/15008668",
+          "walFile": "000000030000000000000015",
+          "lastArchivedWal": "000000030000000000000014"
+        },
+        "b": {
+          "primaryService": "pg-b-s",
+          "lsn": "0/1F003630",
+          "walFile": "00000002000000000000001F",
+          "lastArchivedWal": "00000002000000000000001E"
+        },
+        "c": {
+          "primaryService": "pg-c-j",
+          "lsn": "0/1A0067F8",
+          "walFile": "00000004000000000000001A",
+          "lastArchivedWal": "000000040000000000000019"
+        }
+      },
+      "destroyedArtifacts": {
+        "containerCount": 27,
+        "containers": [
+          "global-router",
+          "ingress-j",
+          "backend-j",
+          "edge-j",
+          "minio-j",
+          "redis-cache-j",
+          "redis-sentinel-j",
+          "redis-session-j",
+          "pool-a-j",
+          "pg-a-j",
+          "pool-b-j",
+          "pg-b-j",
+          "pool-c-j",
+          "pg-c-j",
+          "ingress-s",
+          "backend-s",
+          "edge-s",
+          "minio-s",
+          "redis-cache-s",
+          "redis-sentinel-s",
+          "redis-session-s",
+          "pool-a-s",
+          "pg-a-s",
+          "pool-b-s",
+          "pg-b-s",
+          "pool-c-s",
+          "pg-c-s"
+        ],
+        "volumeCount": 14,
+        "volumes": [
+          "teduh-ms-r4_redis-session-j-data",
+          "teduh-ms-r4_redis-session-s-data",
+          "teduh-ms-r4_sentinel-j-data",
+          "teduh-ms-r4_sentinel-s-data",
+          "teduh-ms-r4_minio-j-data",
+          "teduh-ms-r4_minio-s-data",
+          "teduh-ms-r4_edge-j-cache",
+          "teduh-ms-r4_edge-s-cache",
+          "teduh-ms-r4_pg-a-j-data",
+          "teduh-ms-r4_pg-a-s-data",
+          "teduh-ms-r4_pg-b-j-data",
+          "teduh-ms-r4_pg-b-s-data",
+          "teduh-ms-r4_pg-c-j-data",
+          "teduh-ms-r4_pg-c-s-data"
+        ]
+      },
+      "preservedRecoveryArtifacts": {
+        "backupCutManifest": "manifests/cut-2026-11-26T22-38-03-864Z-r4-dual-cycle1.json",
+        "assetSnapshotLabel": "r4-assets-cycle1",
+        "walShardsPreserved": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "ledgerArtifactsDir": "results/multisite/r4-dr-v2/ledgers/cycle1",
+      "ledgerSnapshotCounts": {
+        "preCutAcked": 2543,
+        "postCutAcked": 70,
+        "combinedAcked": 2613,
+        "restoredDatabaseOrders": 2613,
+        "uncertainAttempts": 41,
+        "rejectedAttempts": 0,
+        "uncommittedAttempts": 0
+      },
+      "replayPreDisasterIdempotentOk": true,
+      "livePostRestoreCheckoutStatus": 201,
+      "cdnRestoredAssetStatus": 200,
+      "auditBeforeReplayOk": true,
+      "auditOk": true,
+      "negativeStock": 0,
+      "duplicateDbKeys": 0,
+      "stockMismatches": 0
+    },
+    "DR-R4-DUAL-SITE-FULL-2": {
+      "ok": true,
+      "cycle": "cycle2",
+      "cutId": "cut-2026-11-26T22-42-16-463Z-r4-dual-cycle2",
+      "cutStartedAtUtc": "2026-11-26T22:42:16.464Z",
+      "cutCompletedAtUtc": "2026-11-26T22:42:48.531Z",
+      "lastPreCutAckAtUtc": "2026-11-26T22:42:08.519Z",
+      "lastPostCutAckAtUtc": "2026-11-26T22:43:07.098Z",
+      "walSwitchCompletedAtUtc": "2026-11-26T22:43:17.370Z",
+      "t0InjectionUtc": "2026-11-26T22:43:18.883Z",
+      "t1InfraUpUtc": "2026-11-26T22:44:23.369Z",
+      "t2DbRestoredUtc": "2026-11-26T22:46:05.038Z",
+      "t3ServiceRestoredUtc": "2026-11-26T22:46:22.647Z",
+      "t4FirstBusinessOpUtc": "2026-11-26T22:46:30.580Z",
+      "infraRestoreSeconds": 64.49,
+      "dbRestoreSeconds": 166.16,
+      "rtoSeconds": 184,
+      "serviceRtoExactSeconds": 183.76,
+      "firstBusinessOpSeconds": 191.7,
+      "redundancyRestoredSeconds": 166.16,
+      "cutAgeAtT0Seconds": 30.35,
+      "observedAcknowledgedOrderLoss": 0,
+      "temporalRpoBoundSeconds": 11.79,
+      "rpoNote": "Observed acknowledged order loss = 0 (pre=3037, post=70); temporalRpoBoundSeconds = interval between last acknowledged checkout before T0 and fault injection T0.",
+      "timingVerdict": {
+        "rto": "PASS",
+        "rpo": "PASS"
+      },
+      "preCutOrdersVerified": 3037,
+      "postCutWalOrdersRecovered": 70,
+      "uncertainCommittedInDb": 0,
+      "unaccountedDbRows": 0,
+      "totalRecoveredBeforeReplay": 3107,
+      "missingPreOrPost": 0,
+      "mismatches": 0,
+      "duplicateKeys": 0,
+      "incompleteSnapshots": 0,
+      "preT0WalState": {
+        "a": {
+          "primaryService": "pg-a-j",
+          "lsn": "0/19036300",
+          "walFile": "000000030000000000000019",
+          "lastArchivedWal": "000000030000000000000018"
+        },
+        "b": {
+          "primaryService": "pg-b-s",
+          "lsn": "0/230391B8",
+          "walFile": "000000020000000000000023",
+          "lastArchivedWal": "000000020000000000000021.00000028.backup"
+        },
+        "c": {
+          "primaryService": "pg-c-j",
+          "lsn": "0/1D03D818",
+          "walFile": "00000004000000000000001D",
+          "lastArchivedWal": "00000004000000000000001C.00000028.backup"
+        }
+      },
+      "walSwitchResult": {
+        "a": "000000030000000000000019->000000030000000000000019",
+        "b": "000000020000000000000023->000000020000000000000023",
+        "c": "00000004000000000000001D->00000004000000000000001D"
+      },
+      "postRestoreWalState": {
+        "a": {
+          "primaryService": "pg-a-j",
+          "lsn": "0/1E006138",
+          "walFile": "00000004000000000000001E",
+          "lastArchivedWal": "00000004000000000000001D"
+        },
+        "b": {
+          "primaryService": "pg-b-s",
+          "lsn": "0/28004640",
+          "walFile": "000000030000000000000028",
+          "lastArchivedWal": "000000030000000000000027"
+        },
+        "c": {
+          "primaryService": "pg-c-j",
+          "lsn": "0/22004B00",
+          "walFile": "000000050000000000000022",
+          "lastArchivedWal": "000000050000000000000021"
+        }
+      },
+      "destroyedArtifacts": {
+        "containerCount": 27,
+        "containers": [
+          "global-router",
+          "ingress-j",
+          "backend-j",
+          "edge-j",
+          "minio-j",
+          "redis-cache-j",
+          "redis-sentinel-j",
+          "redis-session-j",
+          "pool-a-j",
+          "pg-a-j",
+          "pool-b-j",
+          "pg-b-j",
+          "pool-c-j",
+          "pg-c-j",
+          "ingress-s",
+          "backend-s",
+          "edge-s",
+          "minio-s",
+          "redis-cache-s",
+          "redis-sentinel-s",
+          "redis-session-s",
+          "pool-a-s",
+          "pg-a-s",
+          "pool-b-s",
+          "pg-b-s",
+          "pool-c-s",
+          "pg-c-s"
+        ],
+        "volumeCount": 14,
+        "volumes": [
+          "teduh-ms-r4_redis-session-j-data",
+          "teduh-ms-r4_redis-session-s-data",
+          "teduh-ms-r4_sentinel-j-data",
+          "teduh-ms-r4_sentinel-s-data",
+          "teduh-ms-r4_minio-j-data",
+          "teduh-ms-r4_minio-s-data",
+          "teduh-ms-r4_edge-j-cache",
+          "teduh-ms-r4_edge-s-cache",
+          "teduh-ms-r4_pg-a-j-data",
+          "teduh-ms-r4_pg-a-s-data",
+          "teduh-ms-r4_pg-b-j-data",
+          "teduh-ms-r4_pg-b-s-data",
+          "teduh-ms-r4_pg-c-j-data",
+          "teduh-ms-r4_pg-c-s-data"
+        ]
+      },
+      "preservedRecoveryArtifacts": {
+        "backupCutManifest": "manifests/cut-2026-11-26T22-42-16-463Z-r4-dual-cycle2.json",
+        "assetSnapshotLabel": "r4-assets-cycle2",
+        "walShardsPreserved": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "ledgerArtifactsDir": "results/multisite/r4-dr-v2/ledgers/cycle2",
+      "ledgerSnapshotCounts": {
+        "preCutAcked": 3037,
+        "postCutAcked": 70,
+        "combinedAcked": 3107,
+        "restoredDatabaseOrders": 3107,
+        "uncertainAttempts": 41,
+        "rejectedAttempts": 0,
+        "uncommittedAttempts": 0
+      },
+      "replayPreDisasterIdempotentOk": true,
+      "livePostRestoreCheckoutStatus": 201,
+      "cdnRestoredAssetStatus": 200,
+      "auditBeforeReplayOk": true,
+      "auditOk": true,
+      "negativeStock": 0,
+      "duplicateDbKeys": 0,
+      "stockMismatches": 0
+    }
+  }
+}

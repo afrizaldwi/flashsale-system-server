@@ -1,0 +1,40 @@
+# Final Verification Corrections and Reproducibility Audit Ledger (`V0–V7`)
+
+- **Project:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2 — `Cand 4a`, Default `N=3`)
+- **Academic Identity:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5 · Dosen Pengampu: Pak Yasin
+- **Historical Git Baseline:** `master` @ `81109fa05755ca1690746e04592b43ed0bfff215` (work local only; zero commits/pushes/PRs)
+- **Host / Docker Envelope:** Windows 11 · Intel Core i5-12450HX · 32 GB physical RAM · Docker Desktop WSL2 (`12` logical CPUs, `15.48 GiB` RAM / `16,616,992,768` bytes; `C: 35.32 GiB`, `D: 31.94 GiB`, `E: 59.14 GiB` free)
+
+---
+
+## Checkpoint Summary (`V0–V7`)
+
+| Checkpoint | Status | Start UTC | End UTC | Primary Deliverable / Verification Link |
+|---|---|---|---|---|
+| **V0** | **PASS** | `2026-11-26T22:04:08Z` | `2026-11-26T22:07:30Z` | [v0-sha256-inventory.json](../../results/multisite/v0-inventory/v0-sha256-inventory.json) (`6,006` files hashed, `gitDiffSha256=5cd914c9...`, `69,395` bytes), archived [historical-pre-v0-submission](historical-pre-v0-submission/), live stack & canonical `940` audit confirmed |
+| **V1** | **PASS** | `2026-11-26T22:07:30Z` | `2026-11-26T22:13:00Z` | [dr-ack-audit.cjs](../../scripts/dr-ack-audit.cjs), [verify-r4-dr.cjs](../../scripts/multisite/verify-r4-dr.cjs), [verify-c11-dr.cjs](../../scripts/multisite/verify-c11-dr.cjs), [dr-ack-audit.test.cjs](../../tests/dr-ack-audit.test.cjs) (`12/12` + `5/5` self-test pass) |
+| **V2** | **PASS** | `2026-11-26T22:13:00Z` | `2026-11-26T22:47:56Z` | [r4-dr-v2-verification.json](../../results/multisite/r4-dr-v2/r4-dr-v2-verification.json) + `ledgers/cycle1..2/*.ndjson` (`2,543+70=2,613` & `3,037+70=3,107` pre-replay `0` missing/`0` mismatch/`0` dup) |
+| **V3** | **PASS** | `2026-11-26T22:13:00Z` | `2026-11-26T22:49:00Z` | Honest RPO bounds (`17.02s`/`11.79s`, `0` acked loss), phase RTOs (`175.13s`/`183.76s`), `DR-S07` `117s FAIL` preserved, [05_DISASTER_RECOVERY_PLAN.md](05_DISASTER_RECOVERY_PLAN.md) `99.9%` (`43.2m`/30d) SLA updated |
+| **V4** | **PASS** | `2026-11-26T22:49:00Z` | `2026-11-26T23:38:50Z` | [v4-summary.json](../../results/multisite/q1-million-v4/v4-summary.json) (`T2` repeat `754,375/1M` in `1204.59s`; exact `5000/3s` `T3` `281,930` / `ops` `318,981` + autonomous `3->4` scale; `940` scarcity `290` + `656` `409`; `5/5` commit-in-doubt `200 DUPLICATE`; `C10=PARTIAL` preserved) |
+| **V5** | **PASS** | `2026-11-26T23:38:50Z` | `2026-11-27T00:08:34Z` | [v5-daemon-scale.json](../../results/multisite/v5-daemon/v5-daemon-scale.json) & [c13-acceptance.json](../../results/multisite/c13-final/c13-acceptance.json) (`win32_wmi_detached` pid `23140` running, `SCALE_OUT 3->4 -> SCALE_IN 4->3` verified, Chrome E2E pass, `31/31` healthy, `10/10` protected) |
+| **V6** | **PASS** | `2026-11-27T00:08:34Z` | `2026-11-27T00:13:52Z` | [build_z4_diagrams.py](../../scripts/multisite/build_z4_diagrams.py), [generate_charts.py](../../scripts/multisite/generate_charts.py), [build_final_reports.py](../../scripts/multisite/build_final_reports.py) -> exact 6 P1–P5 `.docx`/`.md` + portable evidence & sanitized supporting docs |
+| **V7** | **PASS** | `2026-11-27T00:13:52Z` | `2026-11-27T00:25:00Z` | Exact `6` P1–P5 `.docx`/`.md` (`5` meetings, `0` P6), `6/6` embedded master diagram SHA-256 verified, full Word COM PDF visual inspection, `MANIFEST.sha256` & verified `TEDUH_MultiSite_Final_Submission.zip` |
+
+---
+
+## V0 — Baseline Inventory & Evidence Preservation (`PASS`)
+- **Timestamps (UTC):** `2026-11-26T22:04:08Z` -> `2026-11-26T22:07:30Z`
+- **Source Baseline:** `HEAD = 81109fa05755ca1690746e04592b43ed0bfff215`, `10` modified tracked files, `13` untracked entries, `gitDiffSha256 = 5cd914c9418ddc9a4ef1ffca7d464ecb2df616bff01228084ceee05dee1f8d51` (`69,395` bytes), `6,006` repository files SHA-256 inventoried in [v0-sha256-inventory.json](../../results/multisite/v0-inventory/v0-sha256-inventory.json).
+- **Commands Executed:** `git status -sb`, `git rev-parse HEAD`, `docker info`, `docker ps -a`, `Get-PSDrive C,D,E`, `Get-FileHash backups/*.dump`, Python V0 archiver & SHA-256 inventory, `node scripts/multisite/stack.cjs up --no-daemon`, `Invoke-RestMethod http://127.0.0.1:8080/api/stats`.
+- **Changed Files:** `.gitignore` (`historical-pre-v0-submission/`), [v0-sha256-inventory.json](../../results/multisite/v0-inventory/v0-sha256-inventory.json), archived [historical-pre-v0-submission](historical-pre-v0-submission/), created `docs/multisite-redesign/FINAL_REVERIFICATION_LEDGER.md`.
+- **Preservation Verification:** `results/multisite/q1-million/`, `results/multisite/r4-dr/`, `results/multisite/c11-dr/`, both `backups/*.dump` (`15CB986A...` and `2D80391D...`), and `10/10` protected containers (`6` `rapid-mind-*`, `kost-nginx`, `laravel-api`, `kost-db`, `frontend`) untouched (`exited`).
+- **Identified Technical Defects Entering V1/V3/V4/V5:**
+  1. `scripts/multisite/verify-r4-dr.cjs` (and `verify-c11-dr.cjs` `DR-S09`): `preCutOrders` reconstructed from SQL lacks HTTP `.snapshot`, line 274/412 omits `cmpPre.mismatches.length`, and `runFullDualSiteDestructionCycle` hardcodes `rpoSeconds: 0` (line 310).
+  2. `scripts/dr-ack-audit.cjs`: silently buckets snapshotless records into `unverified` even without strict-mode failure, lacks duplicate-recovered / empty-ledger validation.
+  3. `scripts/multisite/run-q1-experiments.cjs` / `tests/multisite/q1-million-bench.js`: `T3` scheduled `1667/s × 600s = 1,000,200` arrivals, `Q1` summary marked `T2/T3` overly optimistically without separating execution from exact 1M completion / 600s deadline gate, & disabled backups.
+  4. `scripts/multisite/stack.cjs` / `db-scaler.cjs`: `ensureScalerDaemon` spawned detached child on Windows bound to parent job object (`ctx.root` undefined; process terminated on subshell exit leaving `dbScalerDaemon.running: false` in `c13-acceptance.json`).
+- **Resolved Defects Across V1–V7:**
+  1. **V1/V2/V3 DR Verifier & Honest RPO Bounds (`PASS`):** `scripts/dr-ack-audit.cjs` enforces full-snapshot comparison (`canonicalMoney`, duplicate ACK/recovered/orderId checks, empty-set & incomplete-snapshot failure); `scripts/multisite/verify-r4-dr.cjs --v2` + `ExternalAckLedger` verified `2,543 + 70 = 2,613` (`Cycle 1`: `175.13s`, `bound 17.02s`) and `3,037 + 70 = 3,107` (`Cycle 2`: `183.76s`, `bound 11.79s`) pre-replay ACKs with `0` missing/`0` mismatches/`0` unaccounted DB rows; `DR-S07` `117s FAIL` preserved; `05_DISASTER_RECOVERY_PLAN.md` documents proposed `99.9%` monthly SLA (`43.2 min / 30 days`).
+  2. **V4 Empirical 1M Reproducibility (`PASS`, `C10 = PARTIAL` Preserved):** Fixed `q1-million-bench.js` exact `rate=5000, timeUnit='3s', duration='600s'`; `v4-summary.json` proved `T2` repeat (`754,375/1M` at 20m cap), `T3` (`281,930 <= 600s` & `318,981` with `FLASH_BACKUP=yes` + autonomous `SCALE_OUT 3->4` processing `789` orders on shard `d`), `940` scarcity (`290` + `656` `409`), and `5/5` commit-in-doubt `200 DUPLICATE`.
+  3. **V5 Windows Daemon Persistence & Autonomous Scaling (`PASS`):** Fixed `ctx.root` and detached spawn in `scripts/multisite/stack.cjs` / `db-scaler.cjs` via `win32_wmi_detached` + Win32 cmdline PID guard + `db-scaler.lock.json`; `v5-daemon-scale.json` verified `stalePidCleaned`, duplicate-start prevention, `SCALE_OUT 3->4` (`97.97%` DB CPU, `233.09 orders/s`, `4,920` orders) & `SCALE_IN 4->3`, plus Chrome E2E `PASS`; default `teduh-multisite` (`Cand 4a`, `N=3`) healthy `31/31` with active daemon PID `23140` (`c13-acceptance.json` `ok: true`).
+  4. **V6/V7 Reports, Visual Inspection & Final Package (`PASS`):** Regenerated all `12` PNGs + `11` charts + `6` P1–P5 `.docx`/`.md` reports (`5` meetings, `0` P6), exported and visually verified all `6` Word COM PDFs page-by-page (`01`: 5p, `02`: 6p, `03`: 11p, `04`: 11p, `05`: 9p, `06`: 5p), generated `final-submission/MANIFEST.sha256`, and verified portable `docs/multisite-redesign/TEDUH_MultiSite_Final_Submission.zip`.
