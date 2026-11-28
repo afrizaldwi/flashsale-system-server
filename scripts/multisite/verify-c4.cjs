@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { randomUUID, createHash } = require('node:crypto');
-const { getContext, ensureTopology } = require('./stack.cjs');
+const { getContext, ensureTopology, adminHeaders } = require('./stack.cjs');
 const { buyerBucketOf, keyBucketOf, siteShort } = require('./topology.cjs');
 const { bootstrapShards, sqlExec, sqlSingle } = require('./bootstrap-shards.cjs');
 
@@ -24,6 +24,7 @@ async function api(method, urlPath, { body, cookie, headers = {} } = {}) {
     headers: { ...headers },
   };
   if (cookie) opts.headers.cookie = cookie;
+  if (urlPath.includes('/api/admin/')) Object.assign(opts.headers, adminHeaders(null));
   if (body !== undefined) {
     opts.headers['content-type'] = 'application/json';
     opts.body = JSON.stringify(body);

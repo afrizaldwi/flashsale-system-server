@@ -283,4 +283,15 @@ if (require.main === module) {
   }
 }
 
-module.exports = { getContext, ensureTopology, composeArgs, runDocker, PROTECTED_PROJECTS, ensureScalerDaemon, stopScalerDaemon, getDaemonStatus };
+module.exports = { getContext, ensureTopology, composeArgs, runDocker, PROTECTED_PROJECTS, ensureScalerDaemon, stopScalerDaemon, getDaemonStatus, adminHeaders };
+
+/**
+ * Returns HTTP headers required for /api/admin/* endpoints.
+ * Usage: fetch(url, { method: 'POST', headers: adminHeaders(ctx) })
+ * @param {object} ctx - context returned by getContext()
+ * @returns {object} headers object with X-Monitor-Token
+ */
+function adminHeaders(ctx) {
+  const token = (ctx && ctx.env && ctx.env.MONITOR_OPERATOR_TOKEN) || process.env.MONITOR_OPERATOR_TOKEN || '';
+  return { 'X-Monitor-Token': token };
+}

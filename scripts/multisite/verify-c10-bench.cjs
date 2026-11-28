@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { getContext, ensureTopology } = require('./stack.cjs');
+const { getContext, ensureTopology, adminHeaders } = require('./stack.cjs');
 const { siteShort } = require('./topology.cjs');
 const { bootstrapShards, sqlExec } = require('./bootstrap-shards.cjs');
 
@@ -26,8 +26,8 @@ async function runRaceTest(ctx, outDir) {
   manifest = await bootstrapShards(ctx, manifest, { openWindow: true, resetRights: true, syntheticBuyers: true, supplyBySku: baseSupply });
   for (const site of ['jakarta', 'surabaya']) {
     for (let i = 0; i < 4; i++) {
-      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST' }).catch(() => {});
-      await fetch(`${BASE_URL}/_site/${site}/api/admin/invalidate-catalog`, { method: 'POST' }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${site}/api/admin/invalidate-catalog`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
     }
   }
 

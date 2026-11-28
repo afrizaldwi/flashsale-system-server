@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
+const { getContext, ensureTopology, composeArgs, adminHeaders } = require('./stack.cjs');
 
 const BASE_URL = process.env.TEDUH_BASE_URL || 'http://127.0.0.1:8080';
 
@@ -23,6 +23,7 @@ function execDocker(ctx, args) {
 async function api(method, urlPath, { body, cookie, headers = {} } = {}) {
   const opts = { method, headers: { ...headers } };
   if (cookie) opts.headers.cookie = cookie;
+  if (urlPath.includes('/api/admin/')) Object.assign(opts.headers, adminHeaders(null));
   if (body !== undefined) {
     opts.headers['content-type'] = 'application/json';
     opts.body = JSON.stringify(body);

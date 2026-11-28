@@ -26,7 +26,6 @@ const BASE_URL = `http://127.0.0.1`;
 // ── Konfigurasi default flash sale ────────────────────────────────────────────
 const FLASH_SCALE_J  = Number(process.argv[2] || 4);  // backend Jakarta
 const FLASH_SCALE_S  = Number(process.argv[3] || 4);  // backend Surabaya
-const CATALOG_TTL_MS = Number(process.argv[4] || 3000); // ms cache katalog saat flash sale
 
 function log(emoji, msg) {
   console.log(`${emoji}  [${new Date().toISOString()}] ${msg}`);
@@ -90,7 +89,7 @@ async function reloadNginx(ctx, service) {
   console.log('🚀  FLASH SALE WARMUP SCRIPT');
   console.log('═'.repeat(60));
   info(`Target scale: Jakarta=${FLASH_SCALE_J} backend, Surabaya=${FLASH_SCALE_S} backend`);
-  info(`Catalog cache TTL: ${CATALOG_TTL_MS}ms`);
+  info(`Catalog cache TTL: ${ctx.env.CATALOG_CACHE_TTL_MS || 500}ms (dari CATALOG_CACHE_TTL_MS)`);
   console.log('─'.repeat(60) + '\n');
 
   const results = { ok: 0, warn: 0, fail: 0 };

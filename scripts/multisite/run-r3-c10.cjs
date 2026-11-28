@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
-const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
+const { getContext, ensureTopology, composeArgs, adminHeaders } = require('./stack.cjs');
 const { bootstrapShards, sqlExec } = require('./bootstrap-shards.cjs');
 const { siteShort } = require('./topology.cjs');
 
@@ -118,7 +118,7 @@ async function runLimitedRace50vs500(ctx) {
   });
   for (const site of ['jakarta', 'surabaya']) {
     for (let i = 0; i < 4; i++) {
-      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST' }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
     }
   }
 

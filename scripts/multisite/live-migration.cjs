@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
+const { getContext, ensureTopology, composeArgs, adminHeaders } = require('./stack.cjs');
 const { shardLetterForSeq, defaultPrimarySiteForSeq, oppositeSite, siteShort, writeTopologyFiles } = require('./topology.cjs');
 const { sqlSingle, sqlExec } = require('./bootstrap-shards.cjs');
 const { withTopologyLock, appendJournal } = require('./ha-coordinator.cjs');
@@ -102,7 +102,7 @@ async function publishManifestAndSync(ctx, manifest) {
   for (const site of ['jakarta', 'surabaya']) {
     for (let i = 0; i < 4; i++) {
       try {
-        await fetch(`http://127.0.0.1:${port}/_site/${site}/api/admin/reload-manifest`, { method: 'POST' });
+        await fetch(`http://127.0.0.1:${port}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) });
       } catch {}
     }
   }

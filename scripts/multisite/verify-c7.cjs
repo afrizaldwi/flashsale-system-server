@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
+const { getContext, ensureTopology, composeArgs, adminHeaders } = require('./stack.cjs');
 const { siteShort } = require('./topology.cjs');
 const { bootstrapShards, sqlExec, sqlSingle } = require('./bootstrap-shards.cjs');
 const { failoverSite, recoverSite, showPoolNodes, syncPgpoolAfterTopologyChange } = require('./ha-coordinator.cjs');
@@ -23,6 +23,7 @@ function execCompose(ctx, args, opts = {}) {
 async function api(method, urlPath, { body, cookie, headers = {} } = {}) {
   const opts = { method, headers: { ...headers } };
   if (cookie) opts.headers.cookie = cookie;
+  if (urlPath.includes('/api/admin/')) Object.assign(opts.headers, adminHeaders(null));
   if (body !== undefined) {
     opts.headers['content-type'] = 'application/json';
     opts.body = JSON.stringify(body);

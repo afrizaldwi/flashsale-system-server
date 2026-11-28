@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
+const { getContext, ensureTopology, composeArgs, adminHeaders } = require('./stack.cjs');
 const { siteShort, oppositeSite, defaultPrimarySiteForSeq, writeTopologyFiles } = require('./topology.cjs');
 const { sqlSingle, sqlExec } = require('./bootstrap-shards.cjs');
 
@@ -125,7 +125,7 @@ async function reloadManifestInBackends(ctx, sites = ['jakarta', 'surabaya']) {
   for (const site of sites) {
     try {
       const port = ctx.env.TEDUH_GLOBAL_PORT || 8080;
-      await fetch(`http://127.0.0.1:${port}/_site/${site}/api/admin/reload-manifest`, { method: 'POST' });
+      await fetch(`http://127.0.0.1:${port}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) });
     } catch {}
   }
 }

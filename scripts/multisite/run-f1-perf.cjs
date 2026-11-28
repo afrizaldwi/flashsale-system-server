@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
-const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
+const { getContext, ensureTopology, composeArgs, adminHeaders } = require('./stack.cjs');
 const { siteShort } = require('./topology.cjs');
 const { sqlSingle } = require('./bootstrap-shards.cjs');
 
@@ -224,8 +224,8 @@ async function runInstrumentedBench(ctx, manifest, runName, benchOpts = {}) {
   });
   for (const site of ['jakarta', 'surabaya']) {
     for (let i = 0; i < 6; i++) {
-      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST' }).catch(() => {});
-      await fetch(`${BASE_URL}/_site/${site}/api/admin/invalidate-catalog`, { method: 'POST' }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${site}/api/admin/invalidate-catalog`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
       await fetch(`${BASE_URL}/_site/${site}/api/monitor/checkout-profile?reset=1`).catch(() => {});
     }
   }

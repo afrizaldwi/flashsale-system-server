@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
-const { getContext, ensureTopology, composeArgs, runDocker } = require('./stack.cjs');
+const { getContext, ensureTopology, composeArgs, runDocker, adminHeaders } = require('./stack.cjs');
 const { siteShort } = require('./topology.cjs');
 const { bootstrapShards, sqlExec, sqlSingle } = require('./bootstrap-shards.cjs');
 
@@ -28,8 +28,8 @@ async function resetQ1Fixture(ctx, manifest, supplyBySku, maxPerUser = 50) {
   });
   for (const s of ['jakarta', 'surabaya']) {
     for (let i = 0; i < 4; i++) {
-      await fetch(`${BASE_URL}/_site/${s}/api/admin/reload-manifest`, { method: 'POST' }).catch(() => {});
-      await fetch(`${BASE_URL}/_site/${s}/api/admin/invalidate-catalog`, { method: 'POST' }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${s}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${s}/api/admin/invalidate-catalog`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
     }
     await fetch(`${BASE_URL}/_site/${s}/assets/product-images/phone-x-v1.webp`).catch(() => {});
     await fetch(`${BASE_URL}/_site/${s}/api/products`).catch(() => {});

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
-const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
+const { getContext, ensureTopology, composeArgs, adminHeaders } = require('./stack.cjs');
 const { siteShort, writeTopologyFiles } = require('./topology.cjs');
 const { bootstrapShards, sqlSingle, sqlExec } = require('./bootstrap-shards.cjs');
 const { provisionShard, rebalanceOnScaleOut, scaleInRetireShard, runOnShardWriterPool } = require('./live-migration.cjs');
@@ -137,7 +137,7 @@ async function restorePristineThreeShards(ctx, savedN3Manifest) {
   await bootstrapShards(ctx, m, { openWindow: true, resetRights: true, syntheticBuyers: true, allowResetWithOrders: true, supplyMult: 40, buyerCount: 12000 });
   for (const site of ['jakarta', 'surabaya']) {
     for (let i = 0; i < 4; i++) {
-      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST' }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
     }
   }
   return ensureTopology(ctx);

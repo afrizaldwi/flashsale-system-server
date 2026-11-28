@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { randomUUID, createHash } = require('node:crypto');
-const { getContext, ensureTopology } = require('./stack.cjs');
+const { getContext, ensureTopology, adminHeaders } = require('./stack.cjs');
 const { siteShort, buyerBucketOf, keyBucketOf } = require('./topology.cjs');
 const { bootstrapShards, sqlExec } = require('./bootstrap-shards.cjs');
 const { migrateBuckets, resumePendingMigration, rebalanceSkewedStock, runOnShardWriterPool } = require('./live-migration.cjs');
@@ -69,7 +69,7 @@ async function main() {
   manifest = await bootstrapShards(ctx, manifest, { openWindow: true, resetRights: true, syntheticBuyers: true, allowResetWithOrders: true, supplyBySku: baseSupply });
   for (const site of ['jakarta', 'surabaya']) {
     for (let i = 0; i < 4; i++) {
-      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST' }).catch(() => {});
+      await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
     }
   }
 
