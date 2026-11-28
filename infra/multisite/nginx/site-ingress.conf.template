@@ -7,9 +7,9 @@ resolver_timeout 1s;
 #   nodelay   → langsung proses burst tanpa delay artifisial.
 # login: maks 5 req/detik per IP, cegah brute-force login.
 # api_general: maks 50 req/detik per IP untuk endpoint API lainnya.
-limit_req_zone $binary_remote_addr zone=flashsale_checkout:10m rate=${RATE_LIMIT_CHECKOUT:-10r/s};
-limit_req_zone $binary_remote_addr zone=flashsale_login:10m    rate=${RATE_LIMIT_LOGIN:-5r/s};
-limit_req_zone $binary_remote_addr zone=flashsale_api:10m      rate=${RATE_LIMIT_API:-50r/s};
+limit_req_zone $binary_remote_addr zone=flashsale_checkout:10m rate=${RATE_LIMIT_CHECKOUT};
+limit_req_zone $binary_remote_addr zone=flashsale_login:10m    rate=${RATE_LIMIT_LOGIN};
+limit_req_zone $binary_remote_addr zone=flashsale_api:10m      rate=${RATE_LIMIT_API};
 
 # Respon 429 (Too Many Requests) saat rate limit terlampaui.
 limit_req_status 429;
@@ -62,7 +62,7 @@ server {
     # ── Checkout: rate limited ketat ─────────────────────────────────────────
     # Setiap IP maks 10 checkout/detik, burst 20, sisanya langsung 429.
     location = /api/flashsale/checkout {
-        limit_req zone=flashsale_checkout burst=${RATE_BURST_CHECKOUT:-20} nodelay;
+        limit_req zone=flashsale_checkout burst=${RATE_BURST_CHECKOUT} nodelay;
         limit_req_log_level warn;
 
         proxy_pass http://local_backends;
@@ -74,7 +74,7 @@ server {
 
     # ── Login: rate limited sedang ───────────────────────────────────────────
     location = /api/session/demo-login {
-        limit_req zone=flashsale_login burst=${RATE_BURST_LOGIN:-10} nodelay;
+        limit_req zone=flashsale_login burst=${RATE_BURST_LOGIN} nodelay;
         limit_req_log_level warn;
 
         proxy_pass http://local_backends;
@@ -86,7 +86,7 @@ server {
 
     # ── API umum ─────────────────────────────────────────────────────────────
     location /api/ {
-        limit_req zone=flashsale_api burst=${RATE_BURST_API:-100} nodelay;
+        limit_req zone=flashsale_api burst=${RATE_BURST_API} nodelay;
         limit_req_log_level info;
 
         proxy_pass http://local_backends;
