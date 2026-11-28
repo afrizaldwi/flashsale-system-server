@@ -6,8 +6,8 @@ const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
 
 function scaleBackends(ctx, countJ, countS) {
   ensureTopology(ctx);
-  if (countJ < 1 || countS < 1 || countJ > 6 || countS > 6) {
-    throw new Error(`Invalid backend scale targets J=${countJ}, S=${countS}`);
+  if (countJ < 1 || countS < 1 || countJ > 12 || countS > 12) {
+    throw new Error(`Invalid backend scale targets J=${countJ}, S=${countS} (max 12 each)`);
   }
   const env = { ...ctx.env, TEDUH_BACKEND_COUNT_J: String(countJ), TEDUH_BACKEND_COUNT_S: String(countS) };
   execFileSync(

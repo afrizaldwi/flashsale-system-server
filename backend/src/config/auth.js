@@ -2,12 +2,46 @@
 
 const crypto = require('crypto');
 
-// Configure shared values explicitly when multiple processes need to authenticate each other.
-const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('hex');
-const PAYMENT_WEBHOOK_SECRET =
-  process.env.PAYMENT_WEBHOOK_SECRET || crypto.randomBytes(32).toString('hex');
-const MONITOR_OPERATOR_TOKEN =
-  process.env.MONITOR_OPERATOR_TOKEN || crypto.randomBytes(32).toString('hex');
+// AUTH_SECRET WAJIB diset secara eksplisit via env var.
+// Jika tidak diset, tiap instance backend punya secret berbeda →
+// token dari satu backend tidak bisa divalidasi backend lain → user ter-logout tiba-tiba.
+// Generate sekali: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+if (!process.env.AUTH_SECRET) {
+  throw new Error(
+    '[auth] AUTH_SECRET env var tidak diset. ' +
+    'Generate dengan: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))" ' +
+    'lalu tambahkan ke file .env kamu.'
+  );
+}
+const AUTH_SECRET = process.env.AUTH_SECRET;
+
+// PAYMENT_WEBHOOK_SECRET: wajib di production, fallback random aman hanya untuk dev lokal.
+// Jika tidak diset: tiap restart container generate secret baru → signature webhook lama invalid.
+let PAYMENT_WEBHOOK_SECRET;
+if (process.env.PAYMENT_WEBHOOK_SECRET) {
+  PAYMENT_WEBHOOK_SECRET = process.env.PAYMENT_WEBHOOK_SECRET;
+} else {
+  PAYMENT_WEBHOOK_SECRET = crypto.randomBytes(32).toString('hex');
+  console.warn(
+    '[auth] PERINGATAN: PAYMENT_WEBHOOK_SECRET tidak diset. ' +
+    'Menggunakan nilai random — signature payment akan invalid setelah restart. ' +
+    'Set via: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"'
+  );
+}
+
+// MONITOR_OPERATOR_TOKEN: wajib di production, fallback random aman hanya untuk dev lokal.
+// Jika tidak diset: tiap restart container generate token baru → endpoint admin tidak bisa diakses monitor.
+let MONITOR_OPERATOR_TOKEN;
+if (process.env.MONITOR_OPERATOR_TOKEN) {
+  MONITOR_OPERATOR_TOKEN = process.env.MONITOR_OPERATOR_TOKEN;
+} else {
+  MONITOR_OPERATOR_TOKEN = crypto.randomBytes(32).toString('hex');
+  console.warn(
+    '[auth] PERINGATAN: MONITOR_OPERATOR_TOKEN tidak diset. ' +
+    'Menggunakan nilai random — token monitor akan berubah tiap restart. ' +
+    'Set via: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"'
+  );
+}
 
 const CONTROL_CHAR_REGEX = /[\u0000-\u001f\u007f]/;
 

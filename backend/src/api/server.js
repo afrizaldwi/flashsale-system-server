@@ -6,6 +6,7 @@ const { join } = require('node:path');
 const { hostname } = require('node:os');
 const { pool, checkDbHealth, isTransientDbError, databaseFailureKind, readCatalog, closePools } = require('../config/db');
 const { checkout, CheckoutError, orderSelect, positiveInt, uuid } = require('./checkout');
+const { verifyOperatorRequest } = require('../config/auth');
 
 const app = express();
 app.disable('x-powered-by');
@@ -118,7 +119,37 @@ app.get('/api/users', asyncRoute(async (_req, res) => {
   const { rows } = await pool.query('SELECT id, name FROM users WHERE id BETWEEN 1 AND 3 ORDER BY id');
   res.json(rows);
 }));
+// Ambang batas circuit breaker pool DB.
+// Jika jumlah request yang MENUNGGU koneksi DB melebihi ini, langsung balas 503
+// daripada menumpuk dan timeout satu per satu — efek "avalanche" saat flash sale.
+// Set via env CIRCUIT_BREAKER_POOL_THRESHOLD (default 5).
+const CIRCUIT_BREAKER_POOL_THRESHOLD = Math.max(1, Number(process.env.CIRCUIT_BREAKER_POOL_THRESHOLD || 5));
+
+function isPoolSaturated() {
+  if (multisite) {
+    // Mode multisite: cek semua writer pool di semua shard
+    const stats = multisite.poolStats();
+    for (const sid of Object.keys(stats)) {
+      const w = stats[sid]?.writer;
+      if (w && w.waiting >= CIRCUIT_BREAKER_POOL_THRESHOLD) return true;
+    }
+    return false;
+  }
+  // Mode single-primary: cek pool utama
+  return pool.waitingCount >= CIRCUIT_BREAKER_POOL_THRESHOLD;
+}
+
 app.post('/api/flashsale/checkout', asyncRoute(async (req, res) => {
+  // ── Circuit Breaker ───────────────────────────────────────────────────────
+  // Tolak checkout lebih awal jika pool DB sudah antri melebihi threshold.
+  // Ini mencegah semua request menunggu di Node.js dan menghabiskan memori.
+  if (isPoolSaturated()) {
+    console.warn(`[circuit-breaker] Pool DB jenuh (threshold=${CIRCUIT_BREAKER_POOL_THRESHOLD}), tolak checkout`);
+    return res.status(503)
+      .set('Retry-After', '2')
+      .json({ code: 'POOL_SATURATED', message: 'Server sedang sangat sibuk, coba lagi dalam beberapa detik.' });
+  }
+  // ─────────────────────────────────────────────────────────────────────────
   const trackAll = Boolean(profileStats);
   const sample = checkoutProfile && ++profileSequence % 32 === 0 && checkoutProfile.length < 256;
   const started = (sample || trackAll) ? performance.now() : 0;
@@ -273,12 +304,20 @@ if (escrow && checkoutDiagnostics) setInterval(() => {
 }, 5000).unref();
 
 if (multisite) {
-  app.post('/api/admin/reload-manifest', asyncRoute(async (_req, res) => {
+  // Middleware operator auth — cek token sebelum semua endpoint /api/admin/*
+  function requireOperator(req, res, next) {
+    if (!verifyOperatorRequest(req)) {
+      return res.status(401).json({ code: 'UNAUTHORIZED', message: 'Operator token diperlukan' });
+    }
+    next();
+  }
+
+  app.post('/api/admin/reload-manifest', requireOperator, asyncRoute(async (_req, res) => {
     const m = multisite.loadManifest(true);
     await multisite.invalidateCatalogCache();
     res.json({ ok: true, site: multisite.site, generation: m.generation, shards: Object.keys(m.shards || {}) });
   }));
-  app.post('/api/admin/invalidate-catalog', asyncRoute(async (_req, res) => {
+  app.post('/api/admin/invalidate-catalog', requireOperator, asyncRoute(async (_req, res) => {
     const info = await multisite.invalidateCatalogCache();
     res.json({ ok: true, site: multisite.site, ...info });
   }));

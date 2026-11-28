@@ -1,6 +1,19 @@
 resolver 127.0.0.11 valid=5s ipv6=off;
 resolver_timeout 1s;
 
+# ── Rate Limiting Zones ───────────────────────────────────────────────────────
+# checkout: maks 10 req/detik per IP untuk POST checkout.
+#   burst=20  → izinkan lonjakan singkat 20 req sebelum mulai reject.
+#   nodelay   → langsung proses burst tanpa delay artifisial.
+# login: maks 5 req/detik per IP, cegah brute-force login.
+# api_general: maks 50 req/detik per IP untuk endpoint API lainnya.
+limit_req_zone $binary_remote_addr zone=flashsale_checkout:10m rate=${RATE_LIMIT_CHECKOUT:-10r/s};
+limit_req_zone $binary_remote_addr zone=flashsale_login:10m    rate=${RATE_LIMIT_LOGIN:-5r/s};
+limit_req_zone $binary_remote_addr zone=flashsale_api:10m      rate=${RATE_LIMIT_API:-50r/s};
+
+# Respon 429 (Too Many Requests) saat rate limit terlampaui.
+limit_req_status 429;
+
 upstream local_backends {
     zone local_backends 64k;
     server ${LOCAL_BACKEND_HOST}:3000 resolve max_fails=1 fail_timeout=5s;
@@ -46,7 +59,36 @@ server {
         return 200 '{"live":true,"site":"${SITE_NAME}"}';
     }
 
+    # ── Checkout: rate limited ketat ─────────────────────────────────────────
+    # Setiap IP maks 10 checkout/detik, burst 20, sisanya langsung 429.
+    location = /api/flashsale/checkout {
+        limit_req zone=flashsale_checkout burst=${RATE_BURST_CHECKOUT:-20} nodelay;
+        limit_req_log_level warn;
+
+        proxy_pass http://local_backends;
+        proxy_next_upstream error timeout http_502 http_504;
+        proxy_next_upstream_tries 2;
+        add_header X-Site-Id "${SITE_NAME}" always;
+        add_header X-Ingress-Id $hostname always;
+    }
+
+    # ── Login: rate limited sedang ───────────────────────────────────────────
+    location = /api/session/demo-login {
+        limit_req zone=flashsale_login burst=${RATE_BURST_LOGIN:-10} nodelay;
+        limit_req_log_level warn;
+
+        proxy_pass http://local_backends;
+        proxy_next_upstream error timeout http_502 http_504;
+        proxy_next_upstream_tries 2;
+        add_header X-Site-Id "${SITE_NAME}" always;
+        add_header X-Ingress-Id $hostname always;
+    }
+
+    # ── API umum ─────────────────────────────────────────────────────────────
     location /api/ {
+        limit_req zone=flashsale_api burst=${RATE_BURST_API:-100} nodelay;
+        limit_req_log_level info;
+
         proxy_pass http://local_backends;
         proxy_next_upstream error timeout http_502 http_504;
         proxy_next_upstream_tries 3;

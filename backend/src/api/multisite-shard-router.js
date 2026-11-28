@@ -50,7 +50,17 @@ function createMultisiteRouter() {
   const manifestPath = process.env.TEDUH_MANIFEST_PATH || '/runtime/topology-manifest.json';
   const siteShort = site === 'jakarta' ? 'j' : 's';
   const catalogCacheUrl = process.env.CATALOG_CACHE_REDIS_URL || '';
-  const catalogCacheTtlMs = Math.max(50, Number(process.env.CATALOG_CACHE_TTL_MS || 500));
+
+  // TTL cache katalog produk di Redis.
+  // Mode normal  : 500ms (default) — data relatif fresh, cocok untuk traffic rendah.
+  // Mode flash sale: set CATALOG_CACHE_TTL_MS=3000 lewat env → kurangi drastis hit DB
+  //                  saat ribuan user buka halaman produk bersamaan.
+  // Min 50ms (cegah hammering), Max 30000ms (30 detik, data tidak boleh terlalu stale).
+  const rawTtl = Number(process.env.CATALOG_CACHE_TTL_MS || 500);
+  const catalogCacheTtlMs = Math.min(30000, Math.max(50, rawTtl));
+  if (rawTtl > 30000 || rawTtl < 50) {
+    console.warn(`[multisite] CATALOG_CACHE_TTL_MS=${rawTtl} di luar rentang 50-30000, digunakan ${catalogCacheTtlMs}ms`);
+  }
 
   let manifest = null;
   let lastCheckedAt = 0;

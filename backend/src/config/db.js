@@ -22,8 +22,11 @@ function makePool(host, max, connectionString, port = writerPort) {
   return pool;
 }
 
-const cap = Number(process.env.CHECKOUT_FIXTURE_POOL || 5);
-if (![5,10].includes(cap)) throw Error('Unsupported writer pool cap');
+// Pool size untuk writer utama (single-primary mode).
+// Nilai default 10 untuk normal deployment; naikkan ke 20-25 saat flash sale.
+// Rumus aman: jangan melebihi max_connections PostgreSQL dibagi total backend instance.
+const cap = Number(process.env.CHECKOUT_FIXTURE_POOL || 10);
+if (!Number.isInteger(cap) || cap < 5 || cap > 50) throw Error('CHECKOUT_FIXTURE_POOL harus antara 5 dan 50');
 const pool = makePool(process.env.POSTGRES_HOST, cap, process.env.DATABASE_URL);
 const readerPort = Number(process.env.POSTGRES_READ_PORT || writerPort);
 const readers = (process.env.POSTGRES_READ_HOSTS || '').split(',').map((host) => host.trim())

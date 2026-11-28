@@ -1,7 +1,9 @@
 x-backend-common: &backend-common
   build: ./backend
   image: teduh-backend:multisite
-  mem_limit: 192m
+  # Dinaikkan dari 192m: pool koneksi DB + in-flight requests butuh lebih banyak heap.
+  # Rumus: ~24MB base + (MULTISITE_WRITER_POOL_MAX * 2MB) + buffer request.
+  mem_limit: ${TEDUH_BACKEND_MEM_LIMIT:-384m}
   stop_grace_period: 12s
   restart: "no"
   healthcheck:
@@ -23,13 +25,16 @@ x-redis-session-common: &redis-session-common
 
 x-redis-cache-common: &redis-cache-common
   image: redis:7-alpine
-  command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru"]
+  # --requirepass: proteksi cache Redis dengan password.
+  # Meski di jaringan internal (j-app / s-app), password penting sebagai
+  # defense-in-depth — cegah akses tidak sah jika ada container lain yang kompromi.
+  command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${FLASH_CACHE_REDIS_PASSWORD}"]
   mem_limit: 64m
   stop_grace_period: 5s
   restart: "no"
   tmpfs: [/data]
   healthcheck:
-    test: ["CMD", "redis-cli", "ping"]
+    test: ["CMD-SHELL", "redis-cli -a \"$$FLASH_CACHE_REDIS_PASSWORD\" ping | grep -qx PONG"]
     interval: 2s
     timeout: 2s
     retries: 15
@@ -129,11 +134,17 @@ services:
       teduh.role: ingress
     networks: [global-ingress, j-app, xsite-assets]
     environment:
-      NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_"
+      NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_|^RATE_"
       SITE_NAME: jakarta
       LOCAL_BACKEND_HOST: backend-j
       LOCAL_EDGE_HOST: edge-j
       PEER_EDGE_HOST: edge-s
+      RATE_LIMIT_CHECKOUT: ${RATE_LIMIT_CHECKOUT:-10r/s}
+      RATE_LIMIT_LOGIN: ${RATE_LIMIT_LOGIN:-5r/s}
+      RATE_LIMIT_API: ${RATE_LIMIT_API:-50r/s}
+      RATE_BURST_CHECKOUT: ${RATE_BURST_CHECKOUT:-20}
+      RATE_BURST_LOGIN: ${RATE_BURST_LOGIN:-10}
+      RATE_BURST_API: ${RATE_BURST_API:-100}
     volumes:
       - ./infra/multisite/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./infra/multisite/nginx/site-ingress.conf.template:/etc/nginx/templates/default.conf.template:ro
@@ -168,15 +179,19 @@ services:
       REDIS_SENTINELS: redis-sentinel-j:26379,redis-sentinel-s:26379,redis-sentinel-r:26379
       REDIS_MASTER_NAME: teduh-sessions
       REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
-      CATALOG_CACHE_REDIS_URL: redis://redis-cache-j:6379
+      CATALOG_CACHE_REDIS_URL: redis://:${FLASH_CACHE_REDIS_PASSWORD}@redis-cache-j:6379
       SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
       SESSION_HTTPS: ${SESSION_HTTPS:-no}
       SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
       SYNTHETIC_BUYER_MAX: ${SYNTHETIC_BUYER_MAX:-15999}
       CHECKOUT_PROFILE: ${CHECKOUT_PROFILE:-no}
-      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-6}
-      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-4}
-      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-4}
+      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-10}
+      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-8}
+      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-6}
+      CATALOG_CACHE_TTL_MS: ${CATALOG_CACHE_TTL_MS:-500}
+      CIRCUIT_BREAKER_POOL_THRESHOLD: ${CIRCUIT_BREAKER_POOL_THRESHOLD:-5}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET (sama di semua backend)}
+      MONITOR_OPERATOR_TOKEN: ${MONITOR_OPERATOR_TOKEN:-}
       ASSET_DIR: /frontend
       AUDIT_SQL: /audit.sql
     volumes:
@@ -226,6 +241,8 @@ services:
       teduh.project: ${COMPOSE_PROJECT_NAME}
       teduh.site: jakarta
       teduh.role: redis-cache
+    environment:
+      FLASH_CACHE_REDIS_PASSWORD: ${FLASH_CACHE_REDIS_PASSWORD:?Set FLASH_CACHE_REDIS_PASSWORD}
     networks: [j-app]
 
   minio-j:
@@ -294,11 +311,17 @@ services:
       teduh.role: ingress
     networks: [global-ingress, s-app, xsite-assets]
     environment:
-      NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_"
+      NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_|^RATE_"
       SITE_NAME: surabaya
       LOCAL_BACKEND_HOST: backend-s
       LOCAL_EDGE_HOST: edge-s
       PEER_EDGE_HOST: edge-j
+      RATE_LIMIT_CHECKOUT: ${RATE_LIMIT_CHECKOUT:-10r/s}
+      RATE_LIMIT_LOGIN: ${RATE_LIMIT_LOGIN:-5r/s}
+      RATE_LIMIT_API: ${RATE_LIMIT_API:-50r/s}
+      RATE_BURST_CHECKOUT: ${RATE_BURST_CHECKOUT:-20}
+      RATE_BURST_LOGIN: ${RATE_BURST_LOGIN:-10}
+      RATE_BURST_API: ${RATE_BURST_API:-100}
     volumes:
       - ./infra/multisite/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./infra/multisite/nginx/site-ingress.conf.template:/etc/nginx/templates/default.conf.template:ro
@@ -333,15 +356,19 @@ services:
       REDIS_SENTINELS: redis-sentinel-s:26379,redis-sentinel-j:26379,redis-sentinel-r:26379
       REDIS_MASTER_NAME: teduh-sessions
       REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
-      CATALOG_CACHE_REDIS_URL: redis://redis-cache-s:6379
+      CATALOG_CACHE_REDIS_URL: redis://:${FLASH_CACHE_REDIS_PASSWORD}@redis-cache-s:6379
       SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
       SESSION_HTTPS: ${SESSION_HTTPS:-no}
       SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
       SYNTHETIC_BUYER_MAX: ${SYNTHETIC_BUYER_MAX:-15999}
       CHECKOUT_PROFILE: ${CHECKOUT_PROFILE:-no}
-      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-6}
-      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-4}
-      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-4}
+      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-10}
+      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-8}
+      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-6}
+      CATALOG_CACHE_TTL_MS: ${CATALOG_CACHE_TTL_MS:-500}
+      CIRCUIT_BREAKER_POOL_THRESHOLD: ${CIRCUIT_BREAKER_POOL_THRESHOLD:-5}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET (sama di semua backend)}
+      MONITOR_OPERATOR_TOKEN: ${MONITOR_OPERATOR_TOKEN:-}
       ASSET_DIR: /frontend
       AUDIT_SQL: /audit.sql
     volumes:
@@ -394,6 +421,8 @@ services:
       teduh.project: ${COMPOSE_PROJECT_NAME}
       teduh.site: surabaya
       teduh.role: redis-cache
+    environment:
+      FLASH_CACHE_REDIS_PASSWORD: ${FLASH_CACHE_REDIS_PASSWORD:?Set FLASH_CACHE_REDIS_PASSWORD}
     networks: [s-app]
 
   minio-s:
