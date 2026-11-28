@@ -4,6 +4,15 @@ CREATE SCHEMA IF NOT EXISTS shard_tx;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS receipt_id uuid NOT NULL DEFAULT gen_random_uuid();
 CREATE UNIQUE INDEX IF NOT EXISTS orders_receipt_id_uidx ON orders(receipt_id);
 
+-- Dukungan batas waktu pembayaran (default 5 menit): status PENDING -> CONFIRMED atau EXPIRED
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS expires_at timestamptz;
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_status_check;
+ALTER TABLE orders ADD CONSTRAINT orders_status_check CHECK (status IN ('PENDING', 'CONFIRMED', 'EXPIRED'));
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_simulation_check;
+ALTER TABLE orders ADD CONSTRAINT orders_payment_simulation_check
+    CHECK (payment_simulation IN ('PENDING_PAYMENT', 'SIMULATED_PAID', 'PAYMENT_EXPIRED'));
+CREATE INDEX IF NOT EXISTS orders_pending_expires_idx ON orders(expires_at) WHERE status = 'PENDING';
+
 CREATE TABLE IF NOT EXISTS shard_tx.local_identity (
     id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
     project text NOT NULL,
@@ -77,3 +86,23 @@ CREATE TABLE IF NOT EXISTS shard_tx.retired_buckets (
     retired_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (kind, bucket, epoch)
 );
+
+-- ── Least Privilege Role untuk Backend Aplikasi ──────────────────────────────
+-- Backend tidak boleh memakai superuser postgres; hanya hak minimal CRUD yang dibutuhkan.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'teduh_app') THEN
+        CREATE ROLE teduh_app WITH NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT LOGIN;
+    END IF;
+END
+$$;
+
+GRANT USAGE ON SCHEMA public, shard_tx TO teduh_app;
+GRANT SELECT ON public.users TO teduh_app;
+GRANT SELECT, UPDATE ON public.products TO teduh_app;
+GRANT SELECT, INSERT, UPDATE ON public.orders TO teduh_app;
+GRANT SELECT, INSERT ON public.order_items TO teduh_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO teduh_app;
+GRANT SELECT ON shard_tx.local_identity, shard_tx.buyer_buckets, shard_tx.key_buckets, shard_tx.transfers, shard_tx.retired_buckets TO teduh_app;
+GRANT SELECT, INSERT, UPDATE ON shard_tx.key_bindings, shard_tx.buyer_quota TO teduh_app;
+GRANT pg_read_all_stats TO teduh_app;

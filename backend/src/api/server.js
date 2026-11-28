@@ -323,6 +323,17 @@ if (multisite) {
     const info = await multisite.invalidateCatalogCache();
     res.json({ ok: true, site: multisite.site, ...info });
   }));
+  app.post('/api/admin/expire-orders', requireOperator, asyncRoute(async (_req, res) => {
+    const result = await multisite.expireStaleOrders();
+    res.json({ ok: true, site: multisite.site, ...result });
+  }));
+  app.post('/api/flashsale/orders/:id/pay', asyncRoute(async (req, res) => {
+    const result = await multisite.confirmOrderPayment(req.buyer, req.params.id);
+    res.json({
+      code: result.alreadyPaid ? 'ALREADY_PAID' : 'PAID',
+      order: result.order,
+    });
+  }));
 }
 
 app.use((error, req, res, _next) => {

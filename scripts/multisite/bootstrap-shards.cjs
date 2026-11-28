@@ -180,6 +180,13 @@ async function bootstrapShards(ctx, manifest, options = {}) {
       sqlSingle(ctx, pService, "UPDATE products SET sale_start_at = now() - interval '1 hour', sale_end_at = now() + interval '1 day'");
     }
 
+    // Sinkronkan password role least-privilege teduh_app agar cocok dengan backend
+    const appDbUser = (ctx.env.FLASH_APP_DB_USER || 'teduh_app').replace(/[^a-zA-Z0-9_]/g, '');
+    const appDbPass = (ctx.env.FLASH_APP_DB_PASSWORD || ctx.env.FLASH_PG_PASSWORD || '').replace(/'/g, "''");
+    if (appDbUser && appDbUser !== 'postgres' && appDbPass) {
+      sqlExec(ctx, pService, `ALTER ROLE ${appDbUser} WITH PASSWORD '${appDbPass}';`);
+    }
+
     // 4. Enable synchronous replication (PROTECTED) and verify remote flush sync state
     sqlSingle(ctx, pService, `ALTER SYSTEM SET synchronous_standby_names = 'FIRST 1 ("${sService}")'`);
     sqlSingle(ctx, pService, `ALTER SYSTEM SET synchronous_commit = 'on'`);

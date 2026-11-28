@@ -11,7 +11,7 @@ const DEFAULT_CATALOG_SUPPLY = { 1: 200, 2: 50, 3: 300, 4: 120, 5: 90, 6: 40, 7:
 
 const multisiteOrderSelect = `
   SELECT o.id, o.receipt_id, o.user_id, u.name AS user_name, o.idempotency_key, o.delivery_address,
-         o.payment_method, o.payment_simulation, o.total_amount, o.status, o.created_at,
+         o.payment_method, o.payment_simulation, o.total_amount, o.status, o.expires_at, o.created_at,
          (SELECT json_agg(json_build_object('product_id', i.product_id, 'name', p.name,
            'quantity', i.quantity, 'unit_price', i.unit_price::text) ORDER BY i.product_id)
           FROM order_items i JOIN products p ON p.id = i.product_id
@@ -61,6 +61,10 @@ function createMultisiteRouter() {
   if (rawTtl > 30000 || rawTtl < 50) {
     console.warn(`[multisite] CATALOG_CACHE_TTL_MS=${rawTtl} di luar rentang 50-30000, digunakan ${catalogCacheTtlMs}ms`);
   }
+
+  // Batas waktu pembayaran order PENDING (default 300 detik = 5 menit).
+  const paymentTimeoutSeconds = Math.max(5, Number(process.env.PAYMENT_TIMEOUT_SECONDS || 300));
+  let expiryTimer = null;
 
   let manifest = null;
   let lastCheckedAt = 0;
@@ -238,6 +242,12 @@ function createMultisiteRouter() {
         cacheRetryAfter = Date.now() + 2000;
         console.error(`Initial catalog cache connect failed (${site}):`, err.message);
       });
+    }
+    if (!expiryTimer) {
+      expiryTimer = setInterval(() => {
+        expireStaleOrders().catch(() => {});
+      }, 10000);
+      expiryTimer.unref();
     }
   }
 
@@ -501,7 +511,7 @@ function createMultisiteRouter() {
     return localSufficiencyIfBalanced ? 'LOCAL_STOCK_UNAVAILABLE' : 'SOLD_OUT';
   }
 
-  async function executeSingleAttempt(key, normalized, requestHash, mark, trace) {
+  async function executeSingleAttempt(key, normalized, requestHash, mark, trace, deferPayment = false) {
     const m = loadManifest();
     const { user_id, payment_method, items } = normalized;
     const buyerRoute = resolveBuyerRoute(user_id, m);
@@ -668,8 +678,12 @@ function createMultisiteRouter() {
            CROSS JOIN q_bad
            WHERE NOT q_bad.over_limit
          ), new_order AS (
-           INSERT INTO orders (user_id, idempotency_key, request_hash, delivery_address, payment_method, payment_simulation, total_amount)
-           SELECT $1, $2::uuid, $3, $4, $5, 'SIMULATED_PAID', sum(price * quantity)
+           INSERT INTO orders (user_id, idempotency_key, request_hash, delivery_address, payment_method, payment_simulation, status, expires_at, total_amount)
+           SELECT $1, $2::uuid, $3, $4, $5,
+                  CASE WHEN $11::boolean THEN 'PENDING_PAYMENT' ELSE 'SIMULATED_PAID' END,
+                  CASE WHEN $11::boolean THEN 'PENDING' ELSE 'CONFIRMED' END,
+                  CASE WHEN $11::boolean THEN now() + make_interval(secs => $12::int) ELSE NULL END,
+                  sum(price * quantity)
            FROM cart
            HAVING count(*) > 0
            RETURNING *
@@ -685,7 +699,7 @@ function createMultisiteRouter() {
          )
          SELECT q_bad.over_limit,
                 o.id, o.receipt_id, o.user_id, $8::text AS user_name, o.idempotency_key, o.delivery_address,
-                o.payment_method, o.payment_simulation, o.total_amount, o.status, o.created_at,
+                o.payment_method, o.payment_simulation, o.total_amount, o.status, o.expires_at, o.created_at,
                 (SELECT json_agg(json_build_object('product_id', id, 'name', name, 'quantity', quantity,
                   'unit_price', price::text) ORDER BY id) FROM cart) AS items,
                 (SELECT count(*)::int FROM inventory) AS updated_skus,
@@ -702,6 +716,8 @@ function createMultisiteRouter() {
           pre.user_name,
           sameShard,
           keyRoute.bucket,
+          Boolean(deferPayment),
+          paymentTimeoutSeconds,
         ],
       );
       if (writeRow.over_limit) {
@@ -749,18 +765,150 @@ function createMultisiteRouter() {
     const normalized = normalize(rawKey, body);
     const key = rawKey.trim().toLowerCase();
     const requestHash = createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
+    const deferPayment = body?.defer_payment === true || process.env.PAYMENT_TIMEOUT_MODE === 'always';
     mark?.('canonicalize');
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         if (attempt > 0) loadManifest(true);
-        return await executeSingleAttempt(key, normalized, requestHash, mark, trace);
+        return await executeSingleAttempt(key, normalized, requestHash, mark, trace, deferPayment);
       } catch (error) {
         if (attempt === 0 && error instanceof StaleShardEpochError) continue;
         if (error instanceof StaleShardEpochError) {
           throw new CheckoutError(503, 'SHARD_MIGRATING');
         }
         throw error;
+      }
+    }
+  }
+
+  async function expireStaleOrders() {
+    const m = loadManifest();
+    const active = Object.values(m.shards || {}).filter((s) => s.state === 'active');
+    let totalExpired = 0;
+    let totalReleased = 0;
+    const byShard = {};
+
+    for (const s of active) {
+      const pool = writerPools.get(s.id);
+      if (!pool) continue;
+      let client;
+      let discard = false;
+      try {
+        client = await connectWithRetry(pool);
+        await client.query('BEGIN');
+        const { rows: [res] } = await client.query(`
+          WITH expired AS (
+            UPDATE orders
+            SET status = 'EXPIRED', payment_simulation = 'PAYMENT_EXPIRED'
+            WHERE id IN (
+              SELECT id FROM orders
+              WHERE status = 'PENDING' AND expires_at IS NOT NULL AND expires_at <= now()
+              ORDER BY id
+              LIMIT 100
+              FOR UPDATE SKIP LOCKED
+            )
+            RETURNING id, user_id
+          ),
+          returned_items AS (
+            SELECT e.user_id, oi.product_id, sum(oi.quantity)::bigint AS qty
+            FROM expired e
+            JOIN order_items oi ON oi.order_id = e.id
+            GROUP BY e.user_id, oi.product_id
+          ),
+          sku_totals AS (
+            SELECT product_id, sum(qty)::bigint AS qty
+            FROM returned_items
+            GROUP BY product_id
+          ),
+          restock AS (
+            UPDATE products p
+            SET stock = p.stock + st.qty, updated_at = now()
+            FROM sku_totals st
+            WHERE p.id = st.product_id
+            RETURNING p.id
+          ),
+          requota AS (
+            UPDATE shard_tx.buyer_quota bq
+            SET quantity = GREATEST(0, bq.quantity - r.qty)
+            FROM returned_items r
+            WHERE bq.user_id = r.user_id AND bq.product_id = r.product_id
+            RETURNING 1
+          )
+          SELECT (SELECT count(*)::int FROM expired) AS expired_count,
+                 (SELECT COALESCE(sum(qty), 0)::int FROM sku_totals) AS released_units
+        `);
+        await client.query('COMMIT');
+        const exp = Number(res?.expired_count || 0);
+        const rel = Number(res?.released_units || 0);
+        if (exp > 0) {
+          totalExpired += exp;
+          totalReleased += rel;
+          byShard[s.id] = { expired: exp, releasedUnits: rel };
+        }
+      } catch (err) {
+        try { await client?.query('ROLLBACK'); } catch { discard = true; }
+      } finally {
+        client?.release(discard);
+      }
+    }
+
+    if (totalExpired > 0) {
+      await invalidateCatalogCache().catch(() => {});
+      console.log(JSON.stringify({
+        event: 'orders_expired_released',
+        site,
+        expiredOrders: totalExpired,
+        releasedUnits: totalReleased,
+        byShard,
+      }));
+    }
+    return { expiredOrders: totalExpired, releasedUnits: totalReleased, byShard };
+  }
+
+  async function confirmOrderPayment(buyerId, rawOrderId) {
+    const orderIdStr = String(rawOrderId || '').trim();
+    if (!/^\d+$/.test(orderIdStr)) {
+      throw new CheckoutError(400, 'INVALID_ORDER_ID');
+    }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const m = loadManifest(attempt > 0);
+        const route = resolveBuyerRoute(buyerId, m);
+        const { rows: [updated] } = await queryWithRetry(
+          route.writer,
+          `UPDATE orders
+           SET status = 'CONFIRMED', payment_simulation = 'SIMULATED_PAID', expires_at = NULL
+           WHERE id = $1::bigint AND user_id = $2
+             AND status = 'PENDING'
+             AND (expires_at IS NULL OR expires_at > now())
+           RETURNING id`,
+          [orderIdStr, buyerId],
+        );
+        if (updated) {
+          const { rows: [full] } = await queryWithRetry(
+            route.writer,
+            multisiteOrderSelect + ' WHERE o.id = $1::bigint AND o.user_id = $2',
+            [orderIdStr, buyerId],
+          );
+          return { alreadyPaid: false, order: full };
+        }
+        const { rows: [existing] } = await queryWithRetry(
+          route.writer,
+          multisiteOrderSelect + ' WHERE o.id = $1::bigint AND o.user_id = $2',
+          [orderIdStr, buyerId],
+        );
+        if (!existing) {
+          throw new CheckoutError(404, 'ORDER_NOT_FOUND');
+        }
+        if (existing.status === 'CONFIRMED') {
+          return { alreadyPaid: true, order: existing };
+        }
+        await expireStaleOrders().catch(() => {});
+        throw new CheckoutError(409, 'PAYMENT_EXPIRED');
+      } catch (err) {
+        if (attempt === 0 && err instanceof CheckoutError && err.status === 503) continue;
+        throw err;
       }
     }
   }
@@ -803,18 +951,24 @@ function createMultisiteRouter() {
                string_agg('{"product_id":' || i.product_id || ',"quantity":' || i.quantity || '}', ',' ORDER BY i.product_id) AS canonical
         FROM order_items i GROUP BY i.order_id
       ), sold AS (
-        SELECT product_id, COALESCE(sum(quantity), 0)::bigint AS units FROM order_items GROUP BY product_id
+        SELECT i.product_id, COALESCE(sum(i.quantity), 0)::bigint AS units
+        FROM order_items i JOIN orders o ON o.id = i.order_id
+        WHERE o.status IN ('PENDING', 'CONFIRMED')
+        GROUP BY i.product_id
       )
       SELECT json_build_object(
-        'orders', (SELECT count(*)::bigint FROM orders),
-        'items', (SELECT COALESCE(sum(quantity), 0)::bigint FROM order_items),
+        'orders', (SELECT count(*)::bigint FROM orders WHERE status IN ('PENDING', 'CONFIRMED')),
+        'items', (SELECT COALESCE(sum(i.quantity), 0)::bigint FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.status IN ('PENDING', 'CONFIRMED')),
         'negative_stock', (SELECT count(*)::bigint FROM products WHERE stock < 0),
         'stock', (SELECT json_agg(json_build_object('sku', p.id, 'available', p.stock, 'initial_stock', p.initial_stock, 'sold', COALESCE(s.units, 0)) ORDER BY p.id)
                   FROM products p LEFT JOIN sold s ON s.product_id = p.id),
         'invalid', (SELECT count(*)::bigint FROM orders o LEFT JOIN lines l ON l.order_id = o.id
                     WHERE l.amount IS DISTINCT FROM o.total_amount
-                       OR o.status <> 'CONFIRMED'
-                       OR o.payment_simulation IS DISTINCT FROM 'SIMULATED_PAID'
+                       OR NOT (
+                         (o.status = 'CONFIRMED' AND o.payment_simulation = 'SIMULATED_PAID') OR
+                         (o.status = 'PENDING' AND o.payment_simulation = 'PENDING_PAYMENT') OR
+                         (o.status = 'EXPIRED' AND o.payment_simulation = 'PAYMENT_EXPIRED')
+                       )
                        OR o.request_hash IS DISTINCT FROM encode(sha256(convert_to(
                          '{"user_id":' || o.user_id || ',"payment_method":"' || o.payment_method || '","items":[' || COALESCE(l.canonical, '') || ']}', 'UTF8'
                        )), 'hex')),
@@ -822,6 +976,7 @@ function createMultisiteRouter() {
                          SELECT o.user_id, p.id FROM orders o
                          JOIN order_items i ON i.order_id = o.id
                          JOIN products p ON p.id = i.product_id
+                         WHERE o.status IN ('PENDING', 'CONFIRMED')
                          GROUP BY o.user_id, p.id, p.max_per_user
                          HAVING sum(i.quantity) > p.max_per_user
                        ) q),
@@ -831,7 +986,9 @@ function createMultisiteRouter() {
                                           COALESCE(a.ordered, 0) AS ordered,
                                           COALESCE(b.quantity, 0) AS tracked
                                    FROM (SELECT o.user_id, i.product_id, sum(i.quantity)::bigint AS ordered
-                                         FROM orders o JOIN order_items i ON i.order_id = o.id GROUP BY o.user_id, i.product_id) a
+                                         FROM orders o JOIN order_items i ON i.order_id = o.id
+                                         WHERE o.status IN ('PENDING', 'CONFIRMED')
+                                         GROUP BY o.user_id, i.product_id) a
                                    FULL OUTER JOIN shard_tx.buyer_quota b
                                      ON a.user_id = b.user_id AND a.product_id = b.product_id
                                    WHERE COALESCE(a.ordered, 0) <> COALESCE(b.quantity, 0)
@@ -842,7 +999,7 @@ function createMultisiteRouter() {
                        'key', o.idempotency_key::text,
                        'buyer', o.user_id,
                        'bucket', ((o.user_id::bigint * 37) % ${bucketCount})::int
-                     )), '[]'::json) FROM orders o),
+                     )), '[]'::json) FROM orders o WHERE o.status IN ('PENDING', 'CONFIRMED')),
         'key_bindings', (SELECT COALESCE(json_agg(json_build_object(
                            'key', kb.idempotency_key::text,
                            'bucket', kb.key_bucket,
@@ -1027,6 +1184,10 @@ function createMultisiteRouter() {
   }
 
   async function close() {
+    if (expiryTimer) {
+      clearInterval(expiryTimer);
+      expiryTimer = null;
+    }
     if (cacheClient && cacheClient.isOpen) {
       await cacheClient.disconnect().catch(() => {});
     }
@@ -1047,6 +1208,8 @@ function createMultisiteRouter() {
     readCatalog,
     invalidateCatalogCache,
     checkout,
+    confirmOrderPayment,
+    expireStaleOrders,
     orders,
     audit,
     buyerBucketOf: (id) => buyerBucketOf(id),

@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS orders (
     delivery_address text NOT NULL,
     payment_method text NOT NULL CHECK (payment_method IN ('BANK_TRANSFER', 'E_WALLET', 'QRIS')),
     total_amount numeric(18,2) NOT NULL CHECK (total_amount >= 0),
-    status text NOT NULL DEFAULT 'CONFIRMED' CHECK (status = 'CONFIRMED'),
+    status text NOT NULL DEFAULT 'CONFIRMED' CHECK (status IN ('PENDING', 'CONFIRMED', 'EXPIRED')),
+    expires_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -36,4 +37,4 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Existing receipts predate explicit payment simulation and retain NULL.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_simulation text
-    CHECK (payment_simulation = 'SIMULATED_PAID');
+    CHECK (payment_simulation IN ('PENDING_PAYMENT', 'SIMULATED_PAID', 'PAYMENT_EXPIRED'));
