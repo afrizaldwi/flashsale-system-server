@@ -1061,6 +1061,33 @@ function createMultisiteRouter() {
       catalogCacheTtlMs,
     }),
     close,
+    isSaturatedForCheckout: (buyerId, rawKey, threshold) => {
+      try {
+        const m = loadManifest();
+        if (!m) return false;
+        const targetShards = new Set();
+        const n = Number(buyerId);
+        if (Number.isSafeInteger(n) && n > 0) {
+          const bEntry = m.buyerBuckets?.[buyerBucketOf(n, m)];
+          if (bEntry?.[0]) targetShards.add(bEntry[0]);
+        }
+        if (typeof rawKey === 'string' && rawKey.trim()) {
+          const kEntry = m.keyBuckets?.[keyBucketOf(rawKey, m)];
+          if (kEntry?.[0]) targetShards.add(kEntry[0]);
+        }
+        if (targetShards.size === 0) return false;
+        for (const sid of targetShards) {
+          const w = writerPools.get(sid);
+          const k = keyPools.get(sid);
+          if ((w && w.waitingCount >= threshold) || (k && k.waitingCount >= threshold)) {
+            return { saturated: true, shardId: sid };
+          }
+        }
+        return false;
+      } catch {
+        return false;
+      }
+    },
     poolStats: () => {
       const out = {};
       for (const sid of new Set([...writerPools.keys(), ...keyPools.keys(), ...catalogPools.keys()])) {

@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { getContext, ensureTopology, composeArgs } = require('./stack.cjs');
 
-function scaleBackends(ctx, countJ, countS) {
+function scaleBackends(ctx, countJ, countS, extraEnv = {}) {
   ensureTopology(ctx);
   if (countJ < 1 || countS < 1 || countJ > 12 || countS > 12) {
     throw new Error(`Invalid backend scale targets J=${countJ}, S=${countS} (max 12 each)`);
   }
-  const env = { ...ctx.env, TEDUH_BACKEND_COUNT_J: String(countJ), TEDUH_BACKEND_COUNT_S: String(countS) };
+  const env = { ...ctx.env, ...extraEnv, TEDUH_BACKEND_COUNT_J: String(countJ), TEDUH_BACKEND_COUNT_S: String(countS) };
   execFileSync(
     'docker',
     composeArgs(ctx, ['up', '-d', '--no-build', '--wait', '--wait-timeout', '90', '--scale', `backend-j=${countJ}`, '--scale', `backend-s=${countS}`, 'backend-j', 'backend-s']),

@@ -15,31 +15,37 @@ if (!process.env.AUTH_SECRET) {
 }
 const AUTH_SECRET = process.env.AUTH_SECRET;
 
-// PAYMENT_WEBHOOK_SECRET: wajib di production, fallback random aman hanya untuk dev lokal.
-// Jika tidak diset: tiap restart container generate secret baru → signature webhook lama invalid.
+// PAYMENT_WEBHOOK_SECRET: disarankan diset eksplisit via env var.
+// Jika tidak diset, derivasikan secara deterministik dari AUTH_SECRET (bukan random per-proses)
+// agar semua replica backend di balik load balancer tetap memiliki secret yang identik.
 let PAYMENT_WEBHOOK_SECRET;
 if (process.env.PAYMENT_WEBHOOK_SECRET) {
   PAYMENT_WEBHOOK_SECRET = process.env.PAYMENT_WEBHOOK_SECRET;
 } else {
-  PAYMENT_WEBHOOK_SECRET = crypto.randomBytes(32).toString('hex');
+  PAYMENT_WEBHOOK_SECRET = crypto
+    .createHmac('sha256', AUTH_SECRET)
+    .update('teduh-payment-webhook-secret')
+    .digest('hex');
   console.warn(
-    '[auth] PERINGATAN: PAYMENT_WEBHOOK_SECRET tidak diset. ' +
-    'Menggunakan nilai random — signature payment akan invalid setelah restart. ' +
-    'Set via: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"'
+    '[auth] PERINGATAN: PAYMENT_WEBHOOK_SECRET tidak diset — menggunakan derivasi deterministik dari AUTH_SECRET. ' +
+    'Untuk produksi, set eksplisit via: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"'
   );
 }
 
-// MONITOR_OPERATOR_TOKEN: wajib di production, fallback random aman hanya untuk dev lokal.
-// Jika tidak diset: tiap restart container generate token baru → endpoint admin tidak bisa diakses monitor.
+// MONITOR_OPERATOR_TOKEN: wajib diset di docker-compose agar konsisten dengan script ops/warmup.
+// Jika tidak diset di env lokal, derivasikan secara deterministik dari AUTH_SECRET (bukan random)
+// agar seluruh replica backend tetap memiliki token operator yang sama.
 let MONITOR_OPERATOR_TOKEN;
 if (process.env.MONITOR_OPERATOR_TOKEN) {
   MONITOR_OPERATOR_TOKEN = process.env.MONITOR_OPERATOR_TOKEN;
 } else {
-  MONITOR_OPERATOR_TOKEN = crypto.randomBytes(32).toString('hex');
+  MONITOR_OPERATOR_TOKEN = crypto
+    .createHmac('sha256', AUTH_SECRET)
+    .update('teduh-monitor-operator-token')
+    .digest('hex');
   console.warn(
-    '[auth] PERINGATAN: MONITOR_OPERATOR_TOKEN tidak diset. ' +
-    'Menggunakan nilai random — token monitor akan berubah tiap restart. ' +
-    'Set via: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"'
+    '[auth] PERINGATAN: MONITOR_OPERATOR_TOKEN tidak diset — menggunakan derivasi deterministik dari AUTH_SECRET. ' +
+    'Set eksplisit via: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"'
   );
 }
 

@@ -51,14 +51,16 @@ async function checkEndpoint(label, url, expectedKey) {
   }
 }
 
-async function invalidateCatalogCache(port, site) {
+async function invalidateCatalogCache(port, site, monitorToken) {
   try {
+    const headers = monitorToken ? { 'X-Monitor-Token': monitorToken } : {};
     const res = await fetch(`${BASE_URL}:${port}/_site/${site}/api/admin/invalidate-catalog`, {
       method: 'POST',
+      headers,
       signal: AbortSignal.timeout(5000),
     });
     if (res.ok) { ok(`Catalog cache ${site} diinvalidate`); return true; }
-    warn(`Catalog cache ${site}: HTTP ${res.status}`);
+    warn(`Catalog cache ${site}: HTTP ${res.status}${res.status === 401 ? ' (cek MONITOR_OPERATOR_TOKEN)' : ''}`);
     return false;
   } catch (e) {
     warn(`Catalog cache ${site}: ${e.message}`);
@@ -82,6 +84,7 @@ async function reloadNginx(ctx, service) {
 (async () => {
   const ctx = getContext();
   const port = ctx.env.TEDUH_GLOBAL_PORT || 8080;
+  const monitorToken = ctx.env.MONITOR_OPERATOR_TOKEN || process.env.MONITOR_OPERATOR_TOKEN || '';
 
   console.log('\n' + '═'.repeat(60));
   console.log('🚀  FLASH SALE WARMUP SCRIPT');
@@ -101,12 +104,14 @@ async function reloadNginx(ctx, service) {
   }
   results.ok++;
 
-  // ── STEP 2: Scale up backend ───────────────────────────────────────────────
+  // ── STEP 2: Scale up backend & terapkan CATALOG_CACHE_TTL_MS ───────────────
   console.log('\n' + '─'.repeat(60));
-  info(`STEP 2/5 — Scale backend ke J=${FLASH_SCALE_J}, S=${FLASH_SCALE_S}...`);
+  info(`STEP 2/5 — Scale backend ke J=${FLASH_SCALE_J}, S=${FLASH_SCALE_S} (CATALOG_CACHE_TTL_MS=${CATALOG_TTL_MS}ms)...`);
   try {
-    await scaleBackends(ctx, FLASH_SCALE_J, FLASH_SCALE_S);
-    ok(`Backend di-scale ke J=${FLASH_SCALE_J}, S=${FLASH_SCALE_S}`);
+    await scaleBackends(ctx, FLASH_SCALE_J, FLASH_SCALE_S, {
+      CATALOG_CACHE_TTL_MS: String(CATALOG_TTL_MS),
+    });
+    ok(`Backend di-scale ke J=${FLASH_SCALE_J}, S=${FLASH_SCALE_S} dengan cache TTL ${CATALOG_TTL_MS}ms`);
     results.ok++;
   } catch (e) {
     fail(`Scale backend gagal: ${e.message}`);
@@ -123,9 +128,12 @@ async function reloadNginx(ctx, service) {
   // ── STEP 4: Invalidate catalog cache ─────────────────────────────────────
   console.log('\n' + '─'.repeat(60));
   info('STEP 4/5 — Invalidate catalog cache (agar data produk fresh saat buka)...');
-  await invalidateCatalogCache(port, 'jakarta');
-  await invalidateCatalogCache(port, 'surabaya');
-  results.ok++;
+  if (!monitorToken) {
+    warn('MONITOR_OPERATOR_TOKEN tidak ditemukan di env — invalidate mungkin kena 401');
+  }
+  const invJ = await invalidateCatalogCache(port, 'jakarta', monitorToken);
+  const invS = await invalidateCatalogCache(port, 'surabaya', monitorToken);
+  if (invJ && invS) results.ok++; else results.warn++;
 
   // ── STEP 5: Smoke test semua endpoint ─────────────────────────────────────
   console.log('\n' + '─'.repeat(60));

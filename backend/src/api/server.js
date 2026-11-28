@@ -125,15 +125,15 @@ app.get('/api/users', asyncRoute(async (_req, res) => {
 // Set via env CIRCUIT_BREAKER_POOL_THRESHOLD (default 5).
 const CIRCUIT_BREAKER_POOL_THRESHOLD = Math.max(1, Number(process.env.CIRCUIT_BREAKER_POOL_THRESHOLD || 5));
 
-function isPoolSaturated() {
+function isPoolSaturated(req) {
   if (multisite) {
-    // Mode multisite: cek semua writer pool di semua shard
-    const stats = multisite.poolStats();
-    for (const sid of Object.keys(stats)) {
-      const w = stats[sid]?.writer;
-      if (w && w.waiting >= CIRCUIT_BREAKER_POOL_THRESHOLD) return true;
-    }
-    return false;
+    // Mode multisite: hanya cek shard yang disentuh oleh buyer_id & idempotency-key ini.
+    // Mencegah blast radius lintas-shard (hot skew di Shard A tidak memblokir Shard B/C).
+    return multisite.isSaturatedForCheckout(
+      req.body?.user_id,
+      req.get('idempotency-key'),
+      CIRCUIT_BREAKER_POOL_THRESHOLD,
+    );
   }
   // Mode single-primary: cek pool utama
   return pool.waitingCount >= CIRCUIT_BREAKER_POOL_THRESHOLD;
@@ -141,10 +141,12 @@ function isPoolSaturated() {
 
 app.post('/api/flashsale/checkout', asyncRoute(async (req, res) => {
   // ── Circuit Breaker ───────────────────────────────────────────────────────
-  // Tolak checkout lebih awal jika pool DB sudah antri melebihi threshold.
-  // Ini mencegah semua request menunggu di Node.js dan menghabiskan memori.
-  if (isPoolSaturated()) {
-    console.warn(`[circuit-breaker] Pool DB jenuh (threshold=${CIRCUIT_BREAKER_POOL_THRESHOLD}), tolak checkout`);
+  // Tolak checkout lebih awal jika pool DB shard target sudah antri melebihi threshold.
+  // Ini mencegah semua request menunggu di Node.js tanpa memblokir shard lain yang longgar.
+  const sat = isPoolSaturated(req);
+  if (sat) {
+    const scope = sat.shardId ? `shard=${sat.shardId}` : 'primary';
+    console.warn(`[circuit-breaker] Pool DB jenuh (${scope}, threshold=${CIRCUIT_BREAKER_POOL_THRESHOLD}), tolak checkout`);
     return res.status(503)
       .set('Retry-After', '2')
       .json({ code: 'POOL_SATURATED', message: 'Server sedang sangat sibuk, coba lagi dalam beberapa detik.' });
