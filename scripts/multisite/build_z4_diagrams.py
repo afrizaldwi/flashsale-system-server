@@ -493,6 +493,169 @@ def p12_cdn_minio_delivery(pb: PageBuilder):
     pb.edge(is_, fb, 'Hanya saat edge-j &amp; edge-s down', color='#d97706', dashed=True)
 
 
+def _draw_core_backbone(pb: PageBuilder, client_title: str, client_sub: str, client_style: dict,
+                        ingress_sub: str, express_title: str, express_sub: str,
+                        primary_title: str, primary_sub: str,
+                        redis_title: str, redis_sub: str,
+                        standby_title: str, standby_sub: str,
+                        with_volumes: bool = False, client_edge_lbl: str = 'HTTP'):
+    """Shared cumulative Data Plane backbone preserved across P1-P5."""
+    cli = pb.box(f'<b>{client_title}</b><br/>{client_sub}', 30, 86, 185, 60, **client_style)
+    nx = pb.box(f'<b>Nginx Global Router &amp; Ingress</b><br/>{ingress_sub}', 285, 86, 225, 60, **B_APP)
+    be = pb.box(f'<b>{express_title}</b><br/>{express_sub}', 590, 86, 230, 60, **B_APP)
+    pri = pb.box(f'<b>{primary_title}</b><br/>{primary_sub}', 910, 86, 245, 60, **B_PG_PRI)
+
+    red = pb.box(f'<b>{redis_title}</b><br/>{redis_sub}', 590, 194, 230, 56, **B_PG_PRI)
+    stb = pb.box(f'<b>{standby_title}</b><br/>{standby_sub}', 910, 194, 245, 56, **B_PG_PRI)
+
+    pb.edge(cli, nx, client_edge_lbl, color='#475569')
+    pb.edge(nx, be, '/api/*', color='#475569')
+    pb.edge(be, pri, 'checkout / write', color='#16a34a')
+    pb.edge(be, red, 'session', color='#2563eb')
+    pb.edge(be, stb, 'catalog read', color='#475569')
+    pb.edge(pri, stb, 'Sync WAL', color='#475569')
+
+    if with_volumes:
+        vp = pb.box('<b>Volume Primary</b><br/>Data Persisten', 1220, 86, 125, 60, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
+        vs = pb.box('<b>Volume Standby</b><br/>Data Persisten', 1220, 194, 125, 56, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
+        pb.edge(pri, vp, 'persist', color='#64748b', dashed=True)
+        pb.edge(stb, vs, 'persist', color='#64748b', dashed=True)
+
+    return cli, nx, be, pri, red, stb
+
+
+def p13_ringkas_p1(pb: PageBuilder):
+    pb.title(
+        'P1 — Planning & Application Setup (Multi-Site Sharding)',
+        'Fondasi arsitektur TEDUH: Nginx, Express, Redis 7 + 3 Sentinel, Pgpool-II + PostgreSQL 16, & rencana DRP.'
+    )
+    _, _, _, _, _, stb = _draw_core_backbone(
+        pb,
+        'Browser TEDUH', 'Katalog · Keranjang · Checkout', B_APP,
+        'HTTP :8080 · Round Robin (J &amp; S)',
+        'Express Backend (J &amp; S)', 'API, Afinitas &amp; Transaksi :3000',
+        'Pgpool-II + PG16 Primary', '3 Shard Tulis Otoritatif',
+        'Redis 7 + 3 Sentinel', 'teduh-sessions · Lintas Situs',
+        'Pgpool-II + PG16 Sync Standby', 'Baca Katalog &amp; WAL Sinkron',
+        with_volumes=False, client_edge_lbl='HTTP'
+    )
+    drp = pb.box('<b>Rencana DRP: Backup 30s + Arsip WAL</b><br/>Target RTO &lt;= 300s · RPO &lt;= 60s', 30, 320, 330, 62, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
+    pb.edge(stb, drp, 'backup plan', pts=[(1032, 351)], color='#64748b', dashed=True)
+    pb.note('Diagram P1 menetapkan stack inti (Nginx, Express, Redis Sentinel, Pgpool-II + PG16, DRP) yang dipertahankan utuh hingga P5.', y=515)
+
+
+def p14_ringkas_p2(pb: PageBuilder):
+    pb.title(
+        'P2 — Containerization (+ Docker Compose: 31 Kontainer, 11 Jaringan)',
+        'Stack P1 dikemas ke dalam kontainer Docker Compose teduh-multisite (WSL2) dengan jaringan terisolasi & volume persisten.'
+    )
+    _, _, _, _, _, stb = _draw_core_backbone(
+        pb,
+        'Browser TEDUH', 'Katalog · Keranjang · Checkout', B_APP,
+        'Kontainer :8080 (J &amp; S)',
+        'Express Backend (J &amp; S)', 'backend-j x2 &amp; backend-s x2 (:3000)',
+        'Pgpool-II + PG16 Primary', '3 Shard Tulis Otoritatif',
+        'Redis 7 + 3 Sentinel', 'teduh-sessions · Kuorum 2/3',
+        'Pgpool-II + PG16 Sync Standby', 'Baca Katalog &amp; WAL Sinkron',
+        with_volumes=True, client_edge_lbl='HTTP'
+    )
+    drp = pb.box('<b>Rencana DRP (dari P1)</b><br/>Backup 30s + Arsip WAL', 30, 315, 290, 58, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
+    pb.edge(stb, drp, 'backup plan', pts=[(1032, 344)], color='#64748b', dashed=True)
+
+    pb.box('<b>Host Windows Docker (WSL2)</b><br/>Project: teduh-multisite · 5.50 GiB RAM', 30, 405, 290, 58, **B_CTRL)
+    pb.box('<b>Jaringan App &amp; Ingress (Docker)</b><br/>global · j-app · s-app', 385, 405, 360, 58, **B_CTRL)
+    pb.box('<b>Jaringan DB, Cache &amp; Recovery (Docker)</b><br/>j-data · s-data · recovery-net · xsite-*', 805, 405, 540, 58, **B_CTRL)
+    pb.note('Menambahkan orkestrasi Docker Compose (31 kontainer, 11 jaringan, volume persisten) tanpa menghilangkan komponen P1.', y=515)
+
+
+def p15_ringkas_p3(pb: PageBuilder):
+    pb.title(
+        'P3 — Stress Testing & Autoscaling (+ k6 & Scaler Eksternal)',
+        'Stack P1–P2 (Docker teduh-multisite) diuji beban k6 dan ditambah db-scaler & backend-scaler di luar jalur request.'
+    )
+    _, _, be, _, _, _ = _draw_core_backbone(
+        pb,
+        'k6 Load Generator', '10–1,000 VU &amp; Uji Skala 1M', {'fill': '#f3e8ff', 'stroke': '#9333ea', 'fcolor': '#4c1d95'},
+        'DNS Resolver 5s Round Robin',
+        'Express Backend (2–6 / Situs)', 'Kontainer Docker · Pool Terpisah',
+        'Pgpool-II + PG16 (2–4 Shard)', 'Primary Writer per Shard',
+        'Redis 7 + 3 Sentinel &amp; Cache', 'Sesi Bersama + Catalog Cache 500ms',
+        'Pgpool-II + PG16 Sync Standby', 'Baca Katalog &amp; Fan-out WAL',
+        with_volumes=True, client_edge_lbl='workload'
+    )
+    ctrl = pb.box('<b>Host Controller (db-scaler &amp; backend-scaler)</b><br/>Pantau CPU, Koneksi, Lock, Latensi, &amp; Gate DR', 385, 315, 355, 62, **B_CTRL)
+    mig = pb.box('<b>Live Migration &amp; Docker Compose Scale</b><br/>Scale-Out 3-&gt;4 / Scale-In 4-&gt;3 + Readiness', 810, 315, 375, 62, **B_CTRL)
+    pb.edge(ctrl, mig, 'scale decision', color='#d97706')
+    pb.edge(mig, be, 'update kontainer', pts=[(997, 282), (865, 282), (865, 134)], color='#64748b', dashed=True)
+
+    pb.box('<b>Fondasi P1–P2 Tetap Aktif</b><br/>Docker teduh-multisite · 11 Jaringan · DRP 30s + WAL', 30, 408, 1315, 52, **B_CTRL)
+    pb.note('Menambahkan beban k6 dan autoscaler eksternal di host; seluruh stack P1–P2 (Nginx, Express, Redis, Pgpool-II + PG16, Docker) tetap ada.', y=515)
+
+
+def p16_ringkas_p4(pb: PageBuilder):
+    pb.title(
+        'P4 — Disaster Recovery Test & Restore (+ Eksekusi DR & Audit ACK)',
+        'Stack P1–P3 tetap aktif; ditambah kontainer recovery-backup, arsip WAL, fresh volume restore, dan audit ACK.'
+    )
+    _, _, _, pri, _, _ = _draw_core_backbone(
+        pb,
+        'k6 Checkout + ACK', 'Rekam Bukti Transaksi', {'fill': '#f3e8ff', 'stroke': '#9333ea', 'fcolor': '#4c1d95'},
+        'Reroute Antarsitus (:8080)',
+        'Express Backend (J &amp; S)', 'Kontainer Docker · Idempoten',
+        'Pgpool-II + PG16 Primary (T0)', 'Tulis Pra-Gangguan',
+        'Redis 7 + 3 Sentinel', 'Sesi Terjaga (Kuorum 2/3)',
+        'PG16 Sync Standby Promosi', 'Pagar .fenced + pg_rewind',
+        with_volumes=True, client_edge_lbl='POST'
+    )
+    bk = pb.box('<b>recovery-backup (Kontainer 30s)</b><br/>pg_basebackup &amp; pg_dump', 30, 304, 240, 58, **B_CTRL)
+    rz = pb.box('<b>Zona Recovery Host</b><br/>Cut SHA-256 &amp; Manifest', 330, 304, 240, 58, **B_CTRL)
+    wal = pb.box('<b>Arsip WAL Kontinu</b><br/>/recovery-wal Terisolasi', 630, 304, 240, 58, **B_CTRL)
+    rst = pb.box('<b>Fresh Docker Volume Restore</b><br/>Pulih Dual-Site + Standby', 930, 304, 275, 58, **B_PG_PRI)
+
+    ack = pb.box('<b>External ACK Ledger</b><br/>NDJSON Independen di Host', 330, 400, 240, 56, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
+    rec = pb.box('<b>Pre-Replay Audit &amp; Replay</b><br/>Payload Audit &amp; 200 DUPLICATE', 630, 400, 240, 56, **B_CTRL)
+    aud = pb.box('<b>Business Audit</b><br/>0 Oversell · 0 Order Hilang', 930, 400, 275, 56, **B_PG_PRI)
+
+    pb.edge(pri, bk, 'cut periodik', pts=[(1185, 116), (1185, 276), (150, 276)], color='#64748b', dashed=True)
+    pb.edge(bk, rz, 'verified cut', color='#d97706')
+    pb.edge(rz, wal, 'WAL replay', color='#d97706')
+    pb.edge(wal, rst, 'base + WAL restore', color='#475569')
+    pb.edge(rst, rec, 'restored state', pts=[(1067, 380), (750, 380)], color='#64748b', dashed=True)
+    pb.edge(ack, rec, 'audit pra-replay', color='#475569')
+    pb.edge(rec, aud, 'idempotent replay', color='#475569')
+    pb.note('Menambahkan eksekusi backup/WAL, fencing, restore volume Docker, dan audit ACK di atas seluruh komponen P1–P3.', y=515)
+
+
+def p17_ringkas_p5(pb: PageBuilder):
+    pb.title(
+        'P5 — File Management & CDN (+ Nginx Edge, Dual MinIO, & asset-admin)',
+        'Seluruh stack P1–P4 tetap utuh untuk /api/*; ditambah CDN Edge & MinIO untuk offload /assets/*.'
+    )
+    _, nx, be, _, _, _ = _draw_core_backbone(
+        pb,
+        'Browser TEDUH', 'HTML Shell + URL Aset', B_APP,
+        '/api/* -&gt; Express · /assets/* -&gt; Edge',
+        'Express Backend (J &amp; S)', 'API + Fallback Aset Darurat',
+        'Pgpool-II + PG16 Primary', '3 Shard Tulis Otoritatif',
+        'Redis 7 + 3 Sentinel &amp; Cache', 'Sesi Bersama + Catalog Cache',
+        'Pgpool-II + PG16 Sync Standby', 'Baca Katalog &amp; WAL Sinkron',
+        with_volumes=True, client_edge_lbl='HTTP'
+    )
+    edge = pb.box('<b>Nginx CDN Edge (edge-j &amp; edge-s)</b><br/>Kontainer Docker · Cache 100m LRU · TTL 5m', 285, 304, 330, 60, **B_ERR)
+    min_ = pb.box('<b>Dual-Origin MinIO (Docker J &amp; S)</b><br/>minio-j &amp; minio-s (Backup Origin)', 715, 304, 285, 60, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
+    ast = pb.box('<b>28 Aset Terverifikasi</b><br/>WebP Produk, Logo, Banner &amp; JS/CSS', 1085, 304, 260, 60, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
+
+    adm = pb.box('<b>asset-admin (Kontainer Upload + Verify)</b><br/>Validasi SHA-256 &amp; Snapshot', 285, 400, 330, 56, **B_CTRL)
+    cont = pb.box('<b>Komponen P1–P4 Tetap Aktif</b><br/>Docker teduh-multisite · Scaler · DRP 30s + WAL', 715, 400, 630, 56, **B_CTRL)
+
+    pb.edge(nx, edge, '/assets/*', color='#dc2626')
+    pb.edge(edge, min_, 'MISS / EXPIRED', color='#dc2626')
+    pb.edge(nx, be, 'fallback aset', pts=[(440, 168), (645, 168)], color='#64748b', dashed=True)
+    pb.edge(adm, min_, 'upload / sync', pts=[(615, 415), (665, 415), (665, 342)], color='#64748b', dashed=True)
+    pb.edge(min_, ast, 'SHA-256 valid', color='#d97706')
+    pb.note('Tidak ada komponen P1–P4 yang hilang: Nginx, Express, Redis Sentinel, Pgpool-II + PG16, Volume Docker, Scaler, &amp; DRP tetap ada.', y=515)
+
+
 def main():
     mxfile = ET.Element('mxfile', {'host': 'Electron', 'modified': '2026-11-26T14:00:00.000Z', 'agent': 'TEDUH Z4 Builder', 'version': '24.7.17', 'type': 'device'})
     pages = [
@@ -508,10 +671,18 @@ def main():
         ('z4_p10', '10_Kegagalan_Situs_Fencing_Failback', p10_site_failover_fencing),
         ('z4_p11', '11_Pemulihan_Total_Dual_Site', p11_full_destructive_recovery),
         ('z4_p12', '12_CDN_MinIO_Upload_dan_Delivery', p12_cdn_minio_delivery),
+        ('z4_p13', '13_Ringkas_P1_Arsitektur', p13_ringkas_p1),
+        ('z4_p14', '14_Ringkas_P2_Containerization', p14_ringkas_p2),
+        ('z4_p15', '15_Ringkas_P3_Autoscaling', p15_ringkas_p3),
+        ('z4_p16', '16_Ringkas_P4_Disaster_Recovery', p16_ringkas_p4),
+        ('z4_p17', '17_Ringkas_P5_CDN', p17_ringkas_p5),
     ]
     for pid, name, fn in pages:
-        h = 985 if pid == 'z4_p01' else (970 if pid == 'z4_p03' else 780)
-        pb = PageBuilder(pid, name, width=1520, height=h)
+        if pid.startswith('z4_p1') and pid in ('z4_p13', 'z4_p14', 'z4_p15', 'z4_p16', 'z4_p17'):
+            pb = PageBuilder(pid, name, width=1380, height=555)
+        else:
+            h = 985 if pid == 'z4_p01' else (970 if pid == 'z4_p03' else 780)
+            pb = PageBuilder(pid, name, width=1520, height=h)
         fn(pb)
         mxfile.append(pb.to_diagram_elem())
 

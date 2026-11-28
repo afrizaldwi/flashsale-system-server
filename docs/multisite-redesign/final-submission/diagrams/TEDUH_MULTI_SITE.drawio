@@ -1019,4 +1019,461 @@
       </root>
     </mxGraphModel>
   </diagram>
+  <diagram id="z4_p13" name="13_Ringkas_P1_Arsitektur">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="555">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="z4_p13_v_11" value="&lt;b&gt;P1 — Planning &amp;amp; Application Setup (Multi-Site Sharding)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#0f172a;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="18" width="1324" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_v_12" value="Fondasi arsitektur TEDUH: Nginx, Express, Redis 7 + 3 Sentinel, Pgpool-II + PostgreSQL 16, &amp;amp; rencana DRP." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="52" width="1324" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_v_13" value="&lt;b&gt;Browser TEDUH&lt;/b&gt;&lt;br/&gt;Katalog · Keranjang · Checkout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="86" width="185" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_v_14" value="&lt;b&gt;Nginx Global Router &amp;amp; Ingress&lt;/b&gt;&lt;br/&gt;HTTP :8080 · Round Robin (J &amp;amp; S)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="285" y="86" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_v_15" value="&lt;b&gt;Express Backend (J &amp;amp; S)&lt;/b&gt;&lt;br/&gt;API, Afinitas &amp;amp; Transaksi :3000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="86" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_v_16" value="&lt;b&gt;Pgpool-II + PG16 Primary&lt;/b&gt;&lt;br/&gt;3 Shard Tulis Otoritatif" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="86" width="245" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_v_17" value="&lt;b&gt;Redis 7 + 3 Sentinel&lt;/b&gt;&lt;br/&gt;teduh-sessions · Lintas Situs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="194" width="230" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_v_18" value="&lt;b&gt;Pgpool-II + PG16 Sync Standby&lt;/b&gt;&lt;br/&gt;Baca Katalog &amp;amp; WAL Sinkron" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="194" width="245" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_e_19" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p13_v_13" target="z4_p13_v_14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_e_20" value="/api/*" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p13_v_14" target="z4_p13_v_15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_e_21" value="checkout / write" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p13_v_15" target="z4_p13_v_16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_e_22" value="session" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p13_v_15" target="z4_p13_v_17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_e_23" value="catalog read" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p13_v_15" target="z4_p13_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_e_24" value="Sync WAL" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p13_v_16" target="z4_p13_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_v_25" value="&lt;b&gt;Rencana DRP: Backup 30s + Arsip WAL&lt;/b&gt;&lt;br/&gt;Target RTO &amp;lt;= 300s · RPO &amp;lt;= 60s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="320" width="330" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p13_e_26" value="backup plan" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p13_v_18" target="z4_p13_v_25">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1032" y="351" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="z4_p13_v_27" value="Diagram P1 menetapkan stack inti (Nginx, Express, Redis Sentinel, Pgpool-II + PG16, DRP) yang dipertahankan utuh hingga P5." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="515" width="1324" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="z4_p14" name="14_Ringkas_P2_Containerization">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="555">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="z4_p14_v_11" value="&lt;b&gt;P2 — Containerization (+ Docker Compose: 31 Kontainer, 11 Jaringan)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#0f172a;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="18" width="1324" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_12" value="Stack P1 dikemas ke dalam kontainer Docker Compose teduh-multisite (WSL2) dengan jaringan terisolasi &amp;amp; volume persisten." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="52" width="1324" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_13" value="&lt;b&gt;Browser TEDUH&lt;/b&gt;&lt;br/&gt;Katalog · Keranjang · Checkout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="86" width="185" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_14" value="&lt;b&gt;Nginx Global Router &amp;amp; Ingress&lt;/b&gt;&lt;br/&gt;Kontainer :8080 (J &amp;amp; S)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="285" y="86" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_15" value="&lt;b&gt;Express Backend (J &amp;amp; S)&lt;/b&gt;&lt;br/&gt;backend-j x2 &amp;amp; backend-s x2 (:3000)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="86" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_16" value="&lt;b&gt;Pgpool-II + PG16 Primary&lt;/b&gt;&lt;br/&gt;3 Shard Tulis Otoritatif" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="86" width="245" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_17" value="&lt;b&gt;Redis 7 + 3 Sentinel&lt;/b&gt;&lt;br/&gt;teduh-sessions · Kuorum 2/3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="194" width="230" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_18" value="&lt;b&gt;Pgpool-II + PG16 Sync Standby&lt;/b&gt;&lt;br/&gt;Baca Katalog &amp;amp; WAL Sinkron" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="194" width="245" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_19" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p14_v_13" target="z4_p14_v_14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_20" value="/api/*" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p14_v_14" target="z4_p14_v_15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_21" value="checkout / write" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p14_v_15" target="z4_p14_v_16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_22" value="session" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p14_v_15" target="z4_p14_v_17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_23" value="catalog read" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p14_v_15" target="z4_p14_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_24" value="Sync WAL" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p14_v_16" target="z4_p14_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_25" value="&lt;b&gt;Volume Primary&lt;/b&gt;&lt;br/&gt;Data Persisten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="86" width="125" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_26" value="&lt;b&gt;Volume Standby&lt;/b&gt;&lt;br/&gt;Data Persisten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="194" width="125" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_27" value="persist" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p14_v_16" target="z4_p14_v_25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_28" value="persist" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p14_v_18" target="z4_p14_v_26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_29" value="&lt;b&gt;Rencana DRP (dari P1)&lt;/b&gt;&lt;br/&gt;Backup 30s + Arsip WAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="315" width="290" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_e_30" value="backup plan" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p14_v_18" target="z4_p14_v_29">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1032" y="344" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="z4_p14_v_31" value="&lt;b&gt;Host Windows Docker (WSL2)&lt;/b&gt;&lt;br/&gt;Project: teduh-multisite · 5.50 GiB RAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="405" width="290" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_32" value="&lt;b&gt;Jaringan App &amp;amp; Ingress (Docker)&lt;/b&gt;&lt;br/&gt;global · j-app · s-app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="385" y="405" width="360" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_33" value="&lt;b&gt;Jaringan DB, Cache &amp;amp; Recovery (Docker)&lt;/b&gt;&lt;br/&gt;j-data · s-data · recovery-net · xsite-*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="805" y="405" width="540" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p14_v_34" value="Menambahkan orkestrasi Docker Compose (31 kontainer, 11 jaringan, volume persisten) tanpa menghilangkan komponen P1." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="515" width="1324" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="z4_p15" name="15_Ringkas_P3_Autoscaling">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="555">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="z4_p15_v_11" value="&lt;b&gt;P3 — Stress Testing &amp;amp; Autoscaling (+ k6 &amp;amp; Scaler Eksternal)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#0f172a;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="18" width="1324" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_12" value="Stack P1–P2 (Docker teduh-multisite) diuji beban k6 dan ditambah db-scaler &amp;amp; backend-scaler di luar jalur request." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="52" width="1324" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_13" value="&lt;b&gt;k6 Load Generator&lt;/b&gt;&lt;br/&gt;10–1,000 VU &amp;amp; Uji Skala 1M" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="86" width="185" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_14" value="&lt;b&gt;Nginx Global Router &amp;amp; Ingress&lt;/b&gt;&lt;br/&gt;DNS Resolver 5s Round Robin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="285" y="86" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_15" value="&lt;b&gt;Express Backend (2–6 / Situs)&lt;/b&gt;&lt;br/&gt;Kontainer Docker · Pool Terpisah" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="86" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_16" value="&lt;b&gt;Pgpool-II + PG16 (2–4 Shard)&lt;/b&gt;&lt;br/&gt;Primary Writer per Shard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="86" width="245" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_17" value="&lt;b&gt;Redis 7 + 3 Sentinel &amp;amp; Cache&lt;/b&gt;&lt;br/&gt;Sesi Bersama + Catalog Cache 500ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="194" width="230" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_18" value="&lt;b&gt;Pgpool-II + PG16 Sync Standby&lt;/b&gt;&lt;br/&gt;Baca Katalog &amp;amp; Fan-out WAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="194" width="245" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_19" value="workload" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p15_v_13" target="z4_p15_v_14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_20" value="/api/*" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p15_v_14" target="z4_p15_v_15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_21" value="checkout / write" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p15_v_15" target="z4_p15_v_16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_22" value="session" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p15_v_15" target="z4_p15_v_17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_23" value="catalog read" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p15_v_15" target="z4_p15_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_24" value="Sync WAL" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p15_v_16" target="z4_p15_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_25" value="&lt;b&gt;Volume Primary&lt;/b&gt;&lt;br/&gt;Data Persisten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="86" width="125" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_26" value="&lt;b&gt;Volume Standby&lt;/b&gt;&lt;br/&gt;Data Persisten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="194" width="125" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_27" value="persist" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p15_v_16" target="z4_p15_v_25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_28" value="persist" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p15_v_18" target="z4_p15_v_26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_29" value="&lt;b&gt;Host Controller (db-scaler &amp;amp; backend-scaler)&lt;/b&gt;&lt;br/&gt;Pantau CPU, Koneksi, Lock, Latensi, &amp;amp; Gate DR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="385" y="315" width="355" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_30" value="&lt;b&gt;Live Migration &amp;amp; Docker Compose Scale&lt;/b&gt;&lt;br/&gt;Scale-Out 3-&amp;gt;4 / Scale-In 4-&amp;gt;3 + Readiness" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="810" y="315" width="375" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_31" value="scale decision" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p15_v_29" target="z4_p15_v_30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_e_32" value="update kontainer" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p15_v_30" target="z4_p15_v_15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="997" y="282" />
+              <mxPoint x="865" y="282" />
+              <mxPoint x="865" y="134" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="z4_p15_v_33" value="&lt;b&gt;Fondasi P1–P2 Tetap Aktif&lt;/b&gt;&lt;br/&gt;Docker teduh-multisite · 11 Jaringan · DRP 30s + WAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="408" width="1315" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p15_v_34" value="Menambahkan beban k6 dan autoscaler eksternal di host; seluruh stack P1–P2 (Nginx, Express, Redis, Pgpool-II + PG16, Docker) tetap ada." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="515" width="1324" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="z4_p16" name="16_Ringkas_P4_Disaster_Recovery">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="555">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="z4_p16_v_11" value="&lt;b&gt;P4 — Disaster Recovery Test &amp;amp; Restore (+ Eksekusi DR &amp;amp; Audit ACK)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#0f172a;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="18" width="1324" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_12" value="Stack P1–P3 tetap aktif; ditambah kontainer recovery-backup, arsip WAL, fresh volume restore, dan audit ACK." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="52" width="1324" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_13" value="&lt;b&gt;k6 Checkout + ACK&lt;/b&gt;&lt;br/&gt;Rekam Bukti Transaksi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="86" width="185" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_14" value="&lt;b&gt;Nginx Global Router &amp;amp; Ingress&lt;/b&gt;&lt;br/&gt;Reroute Antarsitus (:8080)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="285" y="86" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_15" value="&lt;b&gt;Express Backend (J &amp;amp; S)&lt;/b&gt;&lt;br/&gt;Kontainer Docker · Idempoten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="86" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_16" value="&lt;b&gt;Pgpool-II + PG16 Primary (T0)&lt;/b&gt;&lt;br/&gt;Tulis Pra-Gangguan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="86" width="245" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_17" value="&lt;b&gt;Redis 7 + 3 Sentinel&lt;/b&gt;&lt;br/&gt;Sesi Terjaga (Kuorum 2/3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="194" width="230" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_18" value="&lt;b&gt;PG16 Sync Standby Promosi&lt;/b&gt;&lt;br/&gt;Pagar .fenced + pg_rewind" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="194" width="245" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_19" value="POST" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_13" target="z4_p16_v_14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_20" value="/api/*" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_14" target="z4_p16_v_15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_21" value="checkout / write" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_15" target="z4_p16_v_16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_22" value="session" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_15" target="z4_p16_v_17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_23" value="catalog read" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_15" target="z4_p16_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_24" value="Sync WAL" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_16" target="z4_p16_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_25" value="&lt;b&gt;Volume Primary&lt;/b&gt;&lt;br/&gt;Data Persisten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="86" width="125" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_26" value="&lt;b&gt;Volume Standby&lt;/b&gt;&lt;br/&gt;Data Persisten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="194" width="125" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_27" value="persist" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p16_v_16" target="z4_p16_v_25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_28" value="persist" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p16_v_18" target="z4_p16_v_26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_29" value="&lt;b&gt;recovery-backup (Kontainer 30s)&lt;/b&gt;&lt;br/&gt;pg_basebackup &amp;amp; pg_dump" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="304" width="240" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_30" value="&lt;b&gt;Zona Recovery Host&lt;/b&gt;&lt;br/&gt;Cut SHA-256 &amp;amp; Manifest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="330" y="304" width="240" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_31" value="&lt;b&gt;Arsip WAL Kontinu&lt;/b&gt;&lt;br/&gt;/recovery-wal Terisolasi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="630" y="304" width="240" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_32" value="&lt;b&gt;Fresh Docker Volume Restore&lt;/b&gt;&lt;br/&gt;Pulih Dual-Site + Standby" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="930" y="304" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_33" value="&lt;b&gt;External ACK Ledger&lt;/b&gt;&lt;br/&gt;NDJSON Independen di Host" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="330" y="400" width="240" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_34" value="&lt;b&gt;Pre-Replay Audit &amp;amp; Replay&lt;/b&gt;&lt;br/&gt;Payload Audit &amp;amp; 200 DUPLICATE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="630" y="400" width="240" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_35" value="&lt;b&gt;Business Audit&lt;/b&gt;&lt;br/&gt;0 Oversell · 0 Order Hilang" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="930" y="400" width="275" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_36" value="cut periodik" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p16_v_16" target="z4_p16_v_29">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1185" y="116" />
+              <mxPoint x="1185" y="276" />
+              <mxPoint x="150" y="276" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="z4_p16_e_37" value="verified cut" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_29" target="z4_p16_v_30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_38" value="WAL replay" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_30" target="z4_p16_v_31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_39" value="base + WAL restore" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_31" target="z4_p16_v_32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_40" value="restored state" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p16_v_32" target="z4_p16_v_34">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1067" y="380" />
+              <mxPoint x="750" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="z4_p16_e_41" value="audit pra-replay" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_33" target="z4_p16_v_34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_e_42" value="idempotent replay" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p16_v_34" target="z4_p16_v_35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p16_v_43" value="Menambahkan eksekusi backup/WAL, fencing, restore volume Docker, dan audit ACK di atas seluruh komponen P1–P3." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="515" width="1324" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="z4_p17" name="17_Ringkas_P5_CDN">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="555">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="z4_p17_v_11" value="&lt;b&gt;P5 — File Management &amp;amp; CDN (+ Nginx Edge, Dual MinIO, &amp;amp; asset-admin)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#0f172a;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="18" width="1324" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_12" value="Seluruh stack P1–P4 tetap utuh untuk /api/*; ditambah CDN Edge &amp;amp; MinIO untuk offload /assets/*." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="52" width="1324" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_13" value="&lt;b&gt;Browser TEDUH&lt;/b&gt;&lt;br/&gt;HTML Shell + URL Aset" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="86" width="185" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_14" value="&lt;b&gt;Nginx Global Router &amp;amp; Ingress&lt;/b&gt;&lt;br/&gt;/api/* -&amp;gt; Express · /assets/* -&amp;gt; Edge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="285" y="86" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_15" value="&lt;b&gt;Express Backend (J &amp;amp; S)&lt;/b&gt;&lt;br/&gt;API + Fallback Aset Darurat" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="86" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_16" value="&lt;b&gt;Pgpool-II + PG16 Primary&lt;/b&gt;&lt;br/&gt;3 Shard Tulis Otoritatif" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="86" width="245" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_17" value="&lt;b&gt;Redis 7 + 3 Sentinel &amp;amp; Cache&lt;/b&gt;&lt;br/&gt;Sesi Bersama + Catalog Cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="590" y="194" width="230" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_18" value="&lt;b&gt;Pgpool-II + PG16 Sync Standby&lt;/b&gt;&lt;br/&gt;Baca Katalog &amp;amp; WAL Sinkron" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="194" width="245" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_19" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_13" target="z4_p17_v_14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_20" value="/api/*" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_14" target="z4_p17_v_15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_21" value="checkout / write" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_15" target="z4_p17_v_16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_22" value="session" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_15" target="z4_p17_v_17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_23" value="catalog read" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_15" target="z4_p17_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_24" value="Sync WAL" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_16" target="z4_p17_v_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_25" value="&lt;b&gt;Volume Primary&lt;/b&gt;&lt;br/&gt;Data Persisten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="86" width="125" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_26" value="&lt;b&gt;Volume Standby&lt;/b&gt;&lt;br/&gt;Data Persisten" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="194" width="125" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_27" value="persist" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p17_v_16" target="z4_p17_v_25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_28" value="persist" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p17_v_18" target="z4_p17_v_26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_29" value="&lt;b&gt;Nginx CDN Edge (edge-j &amp;amp; edge-s)&lt;/b&gt;&lt;br/&gt;Kontainer Docker · Cache 100m LRU · TTL 5m" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontColor=#7f1d1d;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="285" y="304" width="330" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_30" value="&lt;b&gt;Dual-Origin MinIO (Docker J &amp;amp; S)&lt;/b&gt;&lt;br/&gt;minio-j &amp;amp; minio-s (Backup Origin)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="715" y="304" width="285" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_31" value="&lt;b&gt;28 Aset Terverifikasi&lt;/b&gt;&lt;br/&gt;WebP Produk, Logo, Banner &amp;amp; JS/CSS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontColor=#4c1d95;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1085" y="304" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_32" value="&lt;b&gt;asset-admin (Kontainer Upload + Verify)&lt;/b&gt;&lt;br/&gt;Validasi SHA-256 &amp;amp; Snapshot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="285" y="400" width="330" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_33" value="&lt;b&gt;Komponen P1–P4 Tetap Aktif&lt;/b&gt;&lt;br/&gt;Docker teduh-multisite · Scaler · DRP 30s + WAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="715" y="400" width="630" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_34" value="/assets/*" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#dc2626;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_14" target="z4_p17_v_29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_35" value="MISS / EXPIRED" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#dc2626;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_29" target="z4_p17_v_30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_e_36" value="fallback aset" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p17_v_14" target="z4_p17_v_15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="168" />
+              <mxPoint x="645" y="168" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="z4_p17_e_37" value="upload / sync" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.7;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="z4_p17_v_32" target="z4_p17_v_30">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="615" y="415" />
+              <mxPoint x="665" y="415" />
+              <mxPoint x="665" y="342" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="z4_p17_e_38" value="SHA-256 valid" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p17_v_30" target="z4_p17_v_31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="z4_p17_v_39" value="Tidak ada komponen P1–P4 yang hilang: Nginx, Express, Redis Sentinel, Pgpool-II + PG16, Volume Docker, Scaler, &amp;amp; DRP tetap ada." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="515" width="1324" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 </mxfile>

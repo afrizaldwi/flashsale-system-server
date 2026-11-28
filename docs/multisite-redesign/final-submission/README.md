@@ -12,9 +12,9 @@
 
 | Subdirektori / Berkas | Isi Utama | Keterangan |
 |---|---|---|
-| `reports/` | `01_P1_Spesifikasi_Arsitektur_Sistem.docx` s/d `06_P5_Content_Delivery_Network.docx` | Tepat **6 laporan akademik resmi (.docx)**; masing-masing memuat **`diagram_01_Arsitektur_Master_Lengkap.png`** (`6/6`), sampul formal, header berulang tabel, dan nomor halaman dinamis. |
+| `reports/` | `01_P1_Spesifikasi_Arsitektur_Sistem.docx` s/d `06_P5_Content_Delivery_Network.docx` | Tepat **6 laporan akademik resmi (.docx)** memakai **5 diagram ringkas `P1–P5`**, sampul formal, header berulang tabel, dan nomor halaman dinamis. |
 | `report-sources/` | `01_P1_Spesifikasi_Arsitektur_Sistem.md` s/d `06_P5_Content_Delivery_Network.md` | Tepat **6 sumber Markdown (.md)** bersesuaian 1:1 dengan seluruh tautan relatif `../evidence/*.png` terverifikasi aktif. |
-| `diagrams/` | `TEDUH_MULTI_SITE.drawio` + `12` PNG `diagram_01..diagram_12.png` | Berkas master diagram Draw.io `12` halaman editable & seluruh hasil ekspor PNG resolusi tinggi. |
+| `diagrams/` | `TEDUH_MULTI_SITE.drawio` + PNG hasil render | Berkas master diagram Draw.io editable & hasil ekspor PNG resolusi tinggi. |
 | `evidence/` | `12` diagram, `11` grafik (`chart_1..chart_11`), `5` UI PNG, `3` live DR PNG, & ringkasan JSON (`q1-summary.json`, `f1`, `f2`, `r1–r4`, `c11`, `c13`) | Artefak empiris bebas rahasia/kredensial. |
 | `supporting-documents/` | `FINAL_DEMO_RUNBOOK.md`, `FINAL_ORAL_DEFENSE_GUIDE.md`, `FINAL_EVIDENCE_INDEX.md`, `FINAL_REPORT_CONSISTENCY_MATRIX.md`, `FINAL_CORRECTION_LEDGER.md`, `FINAL_CHECKPOINT_MATRIX.md`, spesifikasi `01`–`10` | Dokumentasi teknis pendukung & ketertelusuran audit. |
 | `MANIFEST.sha256` | Daftar checksum SHA-256 seluruh berkas dalam paket | Validasi integritas portabel. |

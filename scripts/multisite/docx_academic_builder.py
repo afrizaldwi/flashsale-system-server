@@ -177,7 +177,7 @@ def add_cover_page(doc: Document, meta: dict):
         ('Anggota Kelompok', 'Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho'),
         ('NIM Anggota', '[NIM Masing-Masing Anggota — Lengkapi Sebelum Pengumpulan Resmi]'),
         ('Dosen Pengampu', 'Pak Yasin ([Nama Lengkap & Gelar Dosen])'),
-        ('Baseline & Konfigurasi', 'master @ 81109fa | Namespace: teduh-multisite | Default: N=3 Shards (Cand 4a, 31 Kontainer, 5.50 GiB)'),
+        ('Baseline & Konfigurasi', 'master @ 81109fa | Namespace: teduh-multisite | Default: 3 Shards (31 Kontainer, 5.50 GiB)'),
         ('Status Verifikasi Jujur', meta['honest_status']),
         ('Tanggal Kompilasi Teknis', '26 November 2026'),
         ('Tanggal Pengumpulan Resmi', '[Tanggal Pengumpulan Resmi — Lengkapi Sebelum Penyerahan]'),
