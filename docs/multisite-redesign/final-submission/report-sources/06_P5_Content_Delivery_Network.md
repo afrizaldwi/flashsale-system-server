@@ -12,7 +12,7 @@
 
 Laporan ini merupakan laporan resmi **Pertemuan 5 — Content Delivery Network (CDN)**. Menjawab evaluasi perkuliahan **Pak Yasin** mengenai cara kerja backend API terhadap layanan CDN, arsitektur TEDUH secara eksplisit **memisahkan metadata katalog JSON dari pengiriman byte biner gambar produk maupun berkas bundel statis**:
 - Pada jalur API **`GET /api/products`**, server Express **hanya** merakit JSON ringan berisi harga, sisa hak stok agregat, dan **URL relatif berversi** (`/assets/product-images/*.webp`, `/assets/branding/logo-v1.svg`, `/assets/banners/sale-v1.webp`). Server backend dan PostgreSQL **sama sekali tidak pernah membaca atau mem-proksi byte gambar dari disk pada jalur reguler**.
-- Browser klien selanjutnya mengambil URL `/assets/...` tersebut pada **origin HTTP yang sama (`:8080`)**, lalu `global-router` dan **`ingress-{j,s}`** membelokkannya menuju lapisan **`edge-{j,s}` (Nginx Cache LRU)** yang ditopang dua penyimpanan objek independen **`minio-j` & `minio-s`**.
+- Browser klien selanjutnya mengambil URL `/assets/...` tersebut pada **origin HTTP yang sama (`:8080`)**, lalu `global-router` (setelah melewati pemeriksaan **WAF ringan & Honeypot** di tepi terluar yang memblokir UA scanner dan payload berbahaya dengan `403 JSON` sebelum menyentuh situs) dan **`ingress-{j,s}`** membelokkannya menuju lapisan **`edge-{j,s}` (Nginx Cache LRU)** yang ditopang dua penyimpanan objek independen **`minio-j` & `minio-s`**. Sementara itu, cache metadata katalog di `redis-cache-{j,s}` kini turut diamankan menggunakan kata sandi (`FLASH_CACHE_REDIS_PASSWORD`).
 
 ![Gambar 5.1 Pemisahan Jalur API dan Aset, Dual-Origin MinIO, Dua Edge Cache & Fallback Express](../evidence/diagram_17_Ringkas_P5_CDN.png)
 

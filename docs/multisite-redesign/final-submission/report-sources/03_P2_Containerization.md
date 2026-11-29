@@ -14,34 +14,33 @@ Pertemuan 2 menerjemahkan rancangan Pertemuan 1 ke dalam definisi kontainer nyat
 
 ![Gambar 2.1 Topologi Kontainerisasi 31 Kontainer, 11 Jaringan Terisolasi, & Volume Persisten](../evidence/diagram_14_Ringkas_P2_Containerization.png)
 
-*Topologi orkestrasi Docker Compose multi-situs (`31` kontainer default, `5.50 GiB` batas RAM), jaringan app/data terpisah, dan volume persisten.*
+*Topologi orkestrasi Docker Compose multi-situs (`31` kontainer default), jaringan app/data terpisah, dan volume persisten.*
 
-## 2. Segmentasi `11` Jaringan Terisolasi & Inventaris `31` Kontainer (`5,632 MiB`)
+## 2. Segmentasi `11` Jaringan Terisolasi & Inventaris `31` Kontainer
 
 Setiap domain kegagalan dipisahkan melalui subnet bridge Docker (`11` segmen jaringan) sehingga uji isolasi maupun failover berjalan akurat tanpa kebocoran antar-proyek.
 
-**Tabel 2.1 — Inventaris Resmi `31` Kontainer Panjang-Umur (Default `3` Shard) & Batas RAM Compose**
+**Tabel 2.1 — Inventaris Resmi `31` Kontainer Panjang-Umur (Default `3` Shard)**
 
-| Lapisan Layanan | Situs Jakarta | Situs Surabaya | Zona Recovery / Global | Batas RAM Compose (`docker-compose.yml`) |
+| Lapisan Layanan | Situs Jakarta | Situs Surabaya | Zona Recovery / Global | Jumlah Kontainer |
 |---|---|---|---|---|
-| **Reverse Proxy Publik** | — | — | `global-router` (`nginx:1.28-alpine`) | `1 × 96 MiB` = **`96 MiB`** |
-| **Ingress Per Situs** | `ingress-j` | `ingress-s` | — | `2 × 96 MiB` = **`192 MiB`** |
-| **Stateless Node.js API** | `backend-j` (`2` awal, `1–6`) | `backend-s` (`2` awal, `1–6`) | — | `4 × 192 MiB` = **`768 MiB`** |
-| **Pgpool-II 4.6.1 Router** | `pool-{a,b,c}-j` (`3` instans) | `pool-{a,b,c}-s` (`3` instans) | — | `6 × 128 MiB` = **`768 MiB`** |
-| **PostgreSQL 16 Shard** | `pg-a-j` (Pri), `pg-b-j` (Sync), `pg-c-j` (Pri) | `pg-a-s` (Sync), `pg-b-s` (Pri), `pg-c-s` (Sync) | — | `6 × 448 MiB` = **`2,688 MiB`** |
-| **Redis Session + Sentinel** | `redis-session-j`, `redis-sentinel-j` | `redis-session-s`, `redis-sentinel-s` | `redis-sentinel-r` | `2×64m` + `3×32m` = **`224 MiB`** |
-| **Redis Catalog Cache** | `redis-cache-j` (`tmpfs`) | `redis-cache-s` (`tmpfs`) | — | `2 × 64 MiB` = **`128 MiB`** |
-| **MinIO + Nginx Edge CDN** | `minio-j` (`256m`), `edge-j` (`64m`) | `minio-s` (`256m`), `edge-s` (`64m`) | `asset-admin` (`profile: asset-ops`) | `2×256m` + `2×64m` = **`640 MiB`** |
-| **Scheduled Recovery** | — | — | `recovery-backup` (`30s` dump) | `1 × 128 MiB` = **`128 MiB`** |
-| **TOTAL (`31` Kontainer)** | **`14` Kontainer** | **`14` Kontainer** | **`3` Kontainer** | **`5,632 MiB` (`5.50 GiB` = `35,5%` dari `15.48 GiB` VM RAM)** |
+| **Reverse Proxy Publik & WAF** | — | — | `global-router` (`nginx:1.28-alpine`) | **`1` Kontainer** |
+| **Ingress & Rate-Limit Per Situs** | `ingress-j` | `ingress-s` | — | **`2` Kontainer** |
+| **Stateless Node.js API** | `backend-j` (`2` awal, `1–6`) | `backend-s` (`2` awal, `1–6`) | — | **`4` Kontainer** |
+| **Pgpool-II 4.6.1 Router** | `pool-{a,b,c}-j` (`3` instans) | `pool-{a,b,c}-s` (`3` instans) | — | **`6` Kontainer** |
+| **PostgreSQL 16 Shard** | `pg-a-j` (Pri), `pg-b-j` (Sync), `pg-c-j` (Pri) | `pg-a-s` (Sync), `pg-b-s` (Pri), `pg-c-s` (Sync) | — | **`6` Kontainer** |
+| **Redis Session + Sentinel** | `redis-session-j`, `redis-sentinel-j` | `redis-session-s`, `redis-sentinel-s` | `redis-sentinel-r` | **`5` Kontainer** |
+| **Redis Catalog Cache** | `redis-cache-j` (`tmpfs`, `--requirepass`) | `redis-cache-s` (`tmpfs`, `--requirepass`) | — | **`2` Kontainer** |
+| **MinIO + Nginx Edge CDN** | `minio-j`, `edge-j` | `minio-s`, `edge-s` | `asset-admin` (`profile: asset-ops`) | **`4` Kontainer** *(+1 on-demand)* |
+| **Scheduled Recovery** | — | — | `recovery-backup` (`30s` dump) | **`1` Kontainer** |
+| **TOTAL (`31` Kontainer)** | **`14` Kontainer** | **`14` Kontainer** | **`3` Kontainer** | **`31` Kontainer Aktif** |
 
-Cuplikan aktual **`docker-compose.yml`** memperlihatkan pembatasan memori, kebijakan *healthcheck* `/api/ready`, dan *graceful stop*:
+Cuplikan aktual **`docker-compose.yml`** memperlihatkan kebijakan *healthcheck* `/api/ready`, *graceful stop*, serta pengamanan Redis cache dengan kata sandi (`--requirepass`):
 
 ```yaml
 x-backend-common: &backend-common
   build: ./backend
   image: teduh-backend:multisite
-  mem_limit: 192m
   stop_grace_period: 12s
   restart: "no"
   healthcheck:
@@ -51,9 +50,9 @@ x-backend-common: &backend-common
     retries: 20
 ```
 
-## 3. Orkestrasi Sharding PostgreSQL, Pgpool-II Dynamic Split, & Pool Terpisah
+## 3. Orkestrasi Sharding PostgreSQL, Pgpool-II Dynamic Split, & Penguatan Keamanan
 
-Setiap situs terhubung ke `3` kontainer Pgpool-II (`process_management_mode = 'dynamic'`, `num_init_children = 64`, `min_spare_children = 12`, `max_spare_children = 24`, `max_pool = 2` pada `infra/pgpool/entrypoint.sh`) yang mengarahkan penulisan ke Primary shard dan pembacaan katalog ke Sync Standby terdekat. Di sisi Node.js (`backend/src/api/multisite-shard-router.js`), pemetaan dilakukan `O(1)` tanpa kueri ke tabel pusat:
+Setiap situs terhubung ke `3` kontainer Pgpool-II (`process_management_mode = 'dynamic'`, `num_init_children = 64`, `min_spare_children = 12`, `max_spare_children = 24`, `max_pool = 2` pada `infra/pgpool/entrypoint.sh`) yang mengarahkan penulisan ke Primary shard dan pembacaan katalog ke Sync Standby terdekat. Di sisi Node.js (`backend/src/api/multisite-shard-router.js`), pemetaan dilakukan `O(1)` tanpa kueri ke tabel pusat (sedangkan pada `docker-compose.yml` & `.env.multisite.example`, nilai pool baku di-override menjadi `writer=10`, `key=8`, `catalog=6`):
 
 ```javascript
 const writerMax = Number(process.env.MULTISITE_WRITER_POOL_MAX || 6);
@@ -72,6 +71,8 @@ function keyBucketOf(rawUuid, m = loadManifest()) {
   return digest.readUInt32BE(0) % bucketCountOf(m); // Partisi global Idempotency-Key
 }
 ```
+
+- **Penguatan Keamanan Kontainer & Edge (`global-router`, `ingress-{j,s}`, & `backend-{j,s}`):** `global-router` menjalankan penyaringan WAF (blokir scanner UA & pola SQLi/XSS/path traversal) dan endpoint *honeypot* dengan keluaran `403 JSON` serta log `SECURITY_EVENT` ke `stderr`, sekaligus meneruskan `X-Forwarded-For $remote_addr` & `X-Real-IP $remote_addr` agar anti-spoofing. `ingress-{j,s}` menerapkan `set_real_ip_from` + `limit_req` per IP asli pembeli. Di sisi backend, `AUTH_SECRET` wajib diset seragam, `/api/admin/*` dilindungi `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`), koneksi DB memakai user *least-privilege* `teduh_app` (`FLASH_APP_DB_USER`), `redis-cache-{j,s}` diproteksi `--requirepass`, serta *circuit breaker* (`CIRCUIT_BREAKER_POOL_THRESHOLD=5`) dan batas pembayaran `PAYMENT_TIMEOUT_SECONDS=300` (`EXPIRED`) diaktifkan.
 
 ## 4. Verifikasi Kontainer, Integritas Atomik, Sesi Redis Sentinel, & Runtime Final
 

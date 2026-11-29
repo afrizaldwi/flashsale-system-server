@@ -30,7 +30,7 @@ Bagian ini merangkum evolusi arsitektur sistem pada kelima pertemuan praktikum d
 
 ![Gambar 1.2 Topologi Kontainerisasi 31 Kontainer, 11 Jaringan Terisolasi, Pgpool-II & Volume Persisten](../evidence/diagram_14_Ringkas_P2_Containerization.png)
 
-*Topologi orkestrasi Docker Compose multi-situs (`31` kontainer default, `5.50 GiB` batas RAM), segmentasi jaringan app/data/recovery, serta volume persisten.*
+*Topologi orkestrasi Docker Compose multi-situs (`31` kontainer default), segmentasi jaringan app/data/recovery, serta volume persisten.*
 
 ### 2.3 Pertemuan 3 — Stress Testing & Autoscaling
 
@@ -70,15 +70,16 @@ Setiap pengunjung dan pembeli melewati alur bisnis penuh dari penjelajahan katal
 
 | Komponen | Posisi | Tanggung Jawab Utama |
 |---|---|---|
-| **Global Router & Ingress Nginx** | *Data Plane* / Jalur Request | Menerima trafik HTTP `:8080`, membagi request `/api/` via round-robin dengan failover pasif, serta membelokkan `/assets/` ke edge CDN. |
-| **Express Backend (`backend-j/s`)** | *Stateless Compute* | Menghitung rute shard `O(1)` di memori (`(buyer_id * 37) % 4096` dan `SHA-256(key) % 4096`), memisahkan pool penulis/kunci/katalog, dan memvalidasi sesi ke Redis Sentinel. |
-| **Host Controller (`db-scaler` & `backend-scaler`)** | *Control Plane* / Proses Host | Memantau CPU DB, rasio koneksi, antrean kunci, latensi probe, status DR, dan anggaran RAM host, lalu memicu penskalaan kontainer atau migrasi shard di luar jalur request HTTP. |
+| **Global Router & Ingress Nginx** | *Data Plane* / Jalur Request | Menerima trafik HTTP `:8080`, menjalankan **WAF ringan & Honeypot** di tepi terluar, menimpa `X-Forwarded-For` / `X-Real-IP` dengan `$remote_addr`, menerapkan *rate limiting* per IP asli, membagi request `/api/` via round-robin dengan failover pasif, serta membelokkan `/assets/` ke edge CDN. |
+| **Express Backend (`backend-j/s`)** | *Stateless Compute* | Menghitung rute shard `O(1)` di memori (`(buyer_id * 37) % 4096` dan `SHA-256(key) % 4096`), memisahkan pool penulis/kunci/katalog, menerapkan *circuit breaker* pool DB, memvalidasi token operator (`X-Monitor-Token`) pada `/api/admin/*`, serta memvalidasi sesi ke Redis Sentinel (`AUTH_SECRET`). |
+| **Host Controller (`db-scaler` & `backend-scaler`)** | *Control Plane* / Proses Host | Memantau CPU DB, rasio koneksi, antrean kunci, latensi probe, dan status DR, lalu memicu penskalaan kontainer atau migrasi shard di luar jalur request HTTP. |
 | **Batas Kontroler** | Bukan Proxy HTTP | Request pengguna tidak pernah melewati kontroler; proses *basebackup* atau migrasi shard tidak memblokir thread Nginx. |
 
 ---
 
-## 4. Keputusan Desain Database, DRP, CDN, & Batasan Jujur
+## 4. Keputusan Desain Database, Keamanan Edge, DRP, CDN, & Batasan Jujur
 
-- **Database Partitioned & SyncRep:** Setiap shard memiliki Pgpool-II dengan *read/write split* (`num_init_children = 64`), Primary PostgreSQL 16 sebagai penulis tunggal per shard, dan Sync Standby di situs pasangan (`synchronous_commit = on`, `FIRST 1`) agar transaksi `201 CREATED` terjamin lintas situs sebelum diakui.
-- **Pemisahan Pool & Optimasi Write-Path:** Jalur kunci idempotensi lintas shard dipisahkan ke pool khusus (`keyPools max=4`) di luar pool penulis (`writerPools max=6`) dengan kueri 1-RTT CTE sehingga memangkas waktu eksekusi lintas shard secara signifikan.
-- **Keterbatasan Jujur Lingkungan Lokal:** Seluruh domain Jakarta, Surabaya, dan Zona Recovery tetap berjalan di atas **1 host Windows 11 (`12` vCPU WSL2, `15.48 GiB` Docker RAM, dan `1` SSD NVMe fisik)** dengan `1` `global-router` dan `1` `recovery-backup`. Detail risiko bencana, target `RTO/RPO`, *hard fencing*, dan SLA bulanan disajikan pada laporan Pertemuan 1 terpisah (**`02_P1_Disaster_Recovery_Plan.docx`**).
+- **Database Partitioned & SyncRep:** Setiap shard memiliki Pgpool-II dengan *read/write split* (`num_init_children = 64`), Primary PostgreSQL 16 sebagai penulis tunggal per shard, dan Sync Standby di situs pasangan (`synchronous_commit = on`, `FIRST 1`) agar transaksi `201 CREATED` terjamin lintas situs sebelum diakui. Backend terhubung menggunakan peran *least-privilege* `teduh_app` (`FLASH_APP_DB_USER`), dengan dukungan batas waktu pembayaran `PAYMENT_TIMEOUT_SECONDS=300` (`PENDING -> CONFIRMED / EXPIRED`).
+- **Pemisahan Pool, Circuit Breaker, & Optimasi Write-Path:** Jalur kunci idempotensi lintas shard dipisahkan ke pool khusus (`keyPools`, default Compose `8`) di luar pool penulis (`writerPools`, default Compose `10`) dengan kueri 1-RTT CTE sehingga memangkas waktu eksekusi lintas shard secara signifikan. Backend juga dilengkapi *circuit breaker* (`CIRCUIT_BREAKER_POOL_THRESHOLD=5`) yang menolak checkout dengan `503` saat pool DB jenuh untuk mencegah *avalanche effect*.
+- **Keamanan Berlapis (WAF, Honeypot, Rate-Limit Real-IP, & Proteksi Cache):** `global-router.conf` memblokir User-Agent scanner (`sqlmap`, `nikto`, `nmap`, dll.) dan pola SQLi/XSS/Path Traversal serta menyediakan endpoint *honeypot* (`/.env`, `/.git`, `/wp-login.php`, dll.) yang mengembalikan `403 JSON` dan mencatat `SECURITY_EVENT` ke `stderr`. `site-ingress.conf.template` mengekstrak IP asli via `set_real_ip_from` agar `limit_req` berlaku per pengguna. Selain itu, `AUTH_SECRET` wajib seragam antar instans, `/api/admin/*` wajib menyertakan `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`), dan `redis-cache-{j,s}` diproteksi kata sandi (`FLASH_CACHE_REDIS_PASSWORD`).
+- **Keterbatasan Jujur Lingkungan Lokal:** Seluruh domain Jakarta, Surabaya, dan Zona Recovery tetap berjalan di atas **1 host lokal (single-node Docker)** dengan `1` `global-router` dan `1` `recovery-backup`. Detail risiko bencana, target `RTO/RPO`, *hard fencing*, dan SLA bulanan disajikan pada laporan Pertemuan 1 terpisah (**`02_P1_Disaster_Recovery_Plan.docx`**).

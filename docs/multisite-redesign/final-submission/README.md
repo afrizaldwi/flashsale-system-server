@@ -3,7 +3,7 @@
 **Kelompok 1 · Program Studi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5**  
 **Mata Kuliah:** Cloud Computing · **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tim Penyusun:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho *(isi NIM masing-masing pada halaman sampul sebelum penyerahan)*  
-**Arsitektur Kanonik:** Revision 2 — Elastic Multi-Site Sharding (`Cand 4a`, Default `N=3` Shards, `31` Kontainer, `5,632 MiB` / `5.50 GiB`)  
+**Arsitektur Kanonik:** Revision 2 — Elastic Multi-Site Sharding (`Cand 4a`, Default `N=3` Shards, `31` Kontainer)  
 **Struktur Akademik:** **5 Pertemuan / 6 Laporan Utama** (`01_P1_Spesifikasi_Arsitektur_Sistem`, `02_P1_Disaster_Recovery_Plan`, `03_P2_Containerization`, `04_P3_Stress_Testing_dan_Autoscaling`, `05_P4_Disaster_Recovery_Test_dan_Restore`, `06_P5_Content_Delivery_Network`) — **bebas laporan P6**.  
 
 ---

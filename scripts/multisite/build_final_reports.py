@@ -174,7 +174,7 @@ Bagian ini merangkum evolusi arsitektur sistem pada kelima pertemuan praktikum d
 
 ![Gambar 1.2 Topologi Kontainerisasi 31 Kontainer, 11 Jaringan Terisolasi, Pgpool-II & Volume Persisten](../evidence/diagram_14_Ringkas_P2_Containerization.png)
 
-*Topologi orkestrasi Docker Compose multi-situs (`31` kontainer default, `5.50 GiB` batas RAM), segmentasi jaringan app/data/recovery, serta volume persisten.*
+*Topologi orkestrasi Docker Compose multi-situs (`31` kontainer default), segmentasi jaringan app/data/recovery, serta volume persisten.*
 
 ### 2.3 Pertemuan 3 — Stress Testing & Autoscaling
 
@@ -214,18 +214,19 @@ Setiap pengunjung dan pembeli melewati alur bisnis penuh dari penjelajahan katal
 
 | Komponen | Posisi | Tanggung Jawab Utama |
 |---|---|---|
-| **Global Router & Ingress Nginx** | *Data Plane* / Jalur Request | Menerima trafik HTTP `:8080`, membagi request `/api/` via round-robin dengan failover pasif, serta membelokkan `/assets/` ke edge CDN. |
-| **Express Backend (`backend-j/s`)** | *Stateless Compute* | Menghitung rute shard `O(1)` di memori (`(buyer_id * 37) % 4096` dan `SHA-256(key) % 4096`), memisahkan pool penulis/kunci/katalog, dan memvalidasi sesi ke Redis Sentinel. |
-| **Host Controller (`db-scaler` & `backend-scaler`)** | *Control Plane* / Proses Host | Memantau CPU DB, rasio koneksi, antrean kunci, latensi probe, status DR, dan anggaran RAM host, lalu memicu penskalaan kontainer atau migrasi shard di luar jalur request HTTP. |
+| **Global Router & Ingress Nginx** | *Data Plane* / Jalur Request | Menerima trafik HTTP `:8080`, menjalankan **WAF ringan & Honeypot** di tepi terluar, menimpa `X-Forwarded-For` / `X-Real-IP` dengan `$remote_addr`, menerapkan *rate limiting* per IP asli, membagi request `/api/` via round-robin dengan failover pasif, serta membelokkan `/assets/` ke edge CDN. |
+| **Express Backend (`backend-j/s`)** | *Stateless Compute* | Menghitung rute shard `O(1)` di memori (`(buyer_id * 37) % 4096` dan `SHA-256(key) % 4096`), memisahkan pool penulis/kunci/katalog, menerapkan *circuit breaker* pool DB, memvalidasi token operator (`X-Monitor-Token`) pada `/api/admin/*`, serta memvalidasi sesi ke Redis Sentinel (`AUTH_SECRET`). |
+| **Host Controller (`db-scaler` & `backend-scaler`)** | *Control Plane* / Proses Host | Memantau CPU DB, rasio koneksi, antrean kunci, latensi probe, dan status DR, lalu memicu penskalaan kontainer atau migrasi shard di luar jalur request HTTP. |
 | **Batas Kontroler** | Bukan Proxy HTTP | Request pengguna tidak pernah melewati kontroler; proses *basebackup* atau migrasi shard tidak memblokir thread Nginx. |
 
 ---
 
-## 4. Keputusan Desain Database, DRP, CDN, & Batasan Jujur
+## 4. Keputusan Desain Database, Keamanan Edge, DRP, CDN, & Batasan Jujur
 
-- **Database Partitioned & SyncRep:** Setiap shard memiliki Pgpool-II dengan *read/write split* (`num_init_children = 64`), Primary PostgreSQL 16 sebagai penulis tunggal per shard, dan Sync Standby di situs pasangan (`synchronous_commit = on`, `FIRST 1`) agar transaksi `201 CREATED` terjamin lintas situs sebelum diakui.
-- **Pemisahan Pool & Optimasi Write-Path:** Jalur kunci idempotensi lintas shard dipisahkan ke pool khusus (`keyPools max=4`) di luar pool penulis (`writerPools max=6`) dengan kueri 1-RTT CTE sehingga memangkas waktu eksekusi lintas shard secara signifikan.
-- **Keterbatasan Jujur Lingkungan Lokal:** Seluruh domain Jakarta, Surabaya, dan Zona Recovery tetap berjalan di atas **1 host Windows 11 (`12` vCPU WSL2, `15.48 GiB` Docker RAM, dan `1` SSD NVMe fisik)** dengan `1` `global-router` dan `1` `recovery-backup`. Detail risiko bencana, target `RTO/RPO`, *hard fencing*, dan SLA bulanan disajikan pada laporan Pertemuan 1 terpisah (**`02_P1_Disaster_Recovery_Plan.docx`**).
+- **Database Partitioned & SyncRep:** Setiap shard memiliki Pgpool-II dengan *read/write split* (`num_init_children = 64`), Primary PostgreSQL 16 sebagai penulis tunggal per shard, dan Sync Standby di situs pasangan (`synchronous_commit = on`, `FIRST 1`) agar transaksi `201 CREATED` terjamin lintas situs sebelum diakui. Backend terhubung menggunakan peran *least-privilege* `teduh_app` (`FLASH_APP_DB_USER`), dengan dukungan batas waktu pembayaran `PAYMENT_TIMEOUT_SECONDS=300` (`PENDING -> CONFIRMED / EXPIRED`).
+- **Pemisahan Pool, Circuit Breaker, & Optimasi Write-Path:** Jalur kunci idempotensi lintas shard dipisahkan ke pool khusus (`keyPools`, default Compose `8`) di luar pool penulis (`writerPools`, default Compose `10`) dengan kueri 1-RTT CTE sehingga memangkas waktu eksekusi lintas shard secara signifikan. Backend juga dilengkapi *circuit breaker* (`CIRCUIT_BREAKER_POOL_THRESHOLD=5`) yang menolak checkout dengan `503` saat pool DB jenuh untuk mencegah *avalanche effect*.
+- **Keamanan Berlapis (WAF, Honeypot, Rate-Limit Real-IP, & Proteksi Cache):** `global-router.conf` memblokir User-Agent scanner (`sqlmap`, `nikto`, `nmap`, dll.) dan pola SQLi/XSS/Path Traversal serta menyediakan endpoint *honeypot* (`/.env`, `/.git`, `/wp-login.php`, dll.) yang mengembalikan `403 JSON` dan mencatat `SECURITY_EVENT` ke `stderr`. `site-ingress.conf.template` mengekstrak IP asli via `set_real_ip_from` agar `limit_req` berlaku per pengguna. Selain itu, `AUTH_SECRET` wajib seragam antar instans, `/api/admin/*` wajib menyertakan `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`), dan `redis-cache-{{j,s}}` diproteksi kata sandi (`FLASH_CACHE_REDIS_PASSWORD`).
+- **Keterbatasan Jujur Lingkungan Lokal:** Seluruh domain Jakarta, Surabaya, dan Zona Recovery tetap berjalan di atas **1 host lokal (single-node Docker)** dengan `1` `global-router` dan `1` `recovery-backup`. Detail risiko bencana, target `RTO/RPO`, *hard fencing*, dan SLA bulanan disajikan pada laporan Pertemuan 1 terpisah (**`02_P1_Disaster_Recovery_Plan.docx`**).
 """
     reports.append(('01_P1_Spesifikasi_Arsitektur_Sistem', {
         'meeting_label': 'Pertemuan 1 (Dokumen 1/2) — Spesifikasi Arsitektur Sistem',
@@ -273,6 +274,7 @@ Untuk menjawab risiko **situs padam lalu menyala ulang (split-brain)**, desain D
 - **`FENCING` (`topology.lock` + `.fenced`):** Saat koordinator mendeteksi kegagalan total situs, penanda persisten **`.fenced`** ditulis ke situs bermasalah dan Pgpool melepas node mati *sebelum* Standby sehat dipromosikan. Kontainer Primary lama yang mencoba hidup lagi tanpa sinkronisasi otomatis ditolak oleh entrypoint dengan **`exit code 78`**.
 - **`DEGRADED` Terkendali:** Situs yang masih hidup melanjutkan layanan dengan durabilitas lokal sembari terus mengarsipkan WAL ke zona recovery dan membuka penanda *degraded* secara transparan pada `/api/health`.
 - **`REPROTECTING -> PROTECTED` (`pg_rewind`):** Situs yang pulih wajib menjalani **`pg_rewind`** terhadap timeline Primary baru sebelum berkas `.fenced` dihapus, di-*attach* ulang via PCP (`pcp_attach_node`), dan dikembalikan ke mode sinkron penuh.
+- **Keamanan Kontrol Operasional & Siklus Order:** Seluruh endpoint administratif yang dipanggil saat koordinasi DR (`/api/admin/reload-manifest`, `/api/admin/invalidate-catalog`, `/api/admin/expire-orders`) mensyaratkan token operator `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`), sementara pemulihan penuh dari nol membutuhkan `AUTH_SECRET`, `FLASH_CACHE_REDIS_PASSWORD`, dan peran DB `teduh_app`. Transaksi `PENDING` yang melewati `PAYMENT_TIMEOUT_SECONDS=300` otomatis berubah menjadi `EXPIRED` agar stok dilepas bersih saat pemulihan.
 
 ## 4. Matriks Risiko, Target SLA/RPO/RTO & Rancangan Skenario Uji
 
@@ -305,7 +307,7 @@ Untuk menjawab risiko **situs padam lalu menyala ulang (split-brain)**, desain D
 > **Pemisahan Tiga Tingkat Metrik Keandalan:**
 > 1. **Proposed Monthly Availability SLA (`99,9%` per `30` Hari = Anggaran Downtime Maksimal `43,2 Menit` / `2.592 Detik`):** Target operasional yang diusulkan untuk kontinuitas layanan storefront & checkout dual-site per bulan kalender.
 > 2. **Target Pemulihan Per Insiden (`RTO <= 300s`, `RPO <= 60s`):** Dalam eksekusi uji terisolasi, pemulihan situs tunggal tercatat `< 90 detik` sedangkan rekonstruksi total *cold dual-site wipe* memakan **`175,13 s` – `183,76 s`** (`~2,9–3,1 menit`), menyisakan margin besar di dalam anggaran **`43,2 menit/bulan`**, serta **`0` pesanan terkonfirmasi hilang** dengan pelaporan jujur batas atas paparan waktu `t0 - lastAck` (**bukan** klaim statis `RPO = 0` tanpa dasar).
-> 3. **Formula Ketersediaan Komposit Teoretis `99,9975%` (`1 - (1 - 0,995)^2`):** Model teoretis multi-region masa depan jika tiap situs mencapai `99,5%`; **bukan** hasil pengukuran laptop lokal yang dibatasi `1` `global-router`, `1` volume recovery, dan `1` SSD fisik.
+> 3. **Formula Ketersediaan Komposit Teoretis `99,9975%` (`1 - (1 - 0,995)^2`):** Model teoretis multi-region masa depan jika tiap situs mencapai `99,5%`; **bukan** hasil pengukuran laptop lokal yang dibatasi `1` `global-router` dan `1` volume recovery.
 """
     reports.append(('02_P1_Disaster_Recovery_Plan', {
         'meeting_label': 'Pertemuan 1 (Dokumen 2/2) — Disaster Recovery Plan (DRP)',
@@ -334,34 +336,33 @@ Pertemuan 2 menerjemahkan rancangan Pertemuan 1 ke dalam definisi kontainer nyat
 
 ![Gambar 2.1 Topologi Kontainerisasi 31 Kontainer, 11 Jaringan Terisolasi, & Volume Persisten](../evidence/diagram_14_Ringkas_P2_Containerization.png)
 
-*Topologi orkestrasi Docker Compose multi-situs (`31` kontainer default, `5.50 GiB` batas RAM), jaringan app/data terpisah, dan volume persisten.*
+*Topologi orkestrasi Docker Compose multi-situs (`31` kontainer default), jaringan app/data terpisah, dan volume persisten.*
 
-## 2. Segmentasi `11` Jaringan Terisolasi & Inventaris `31` Kontainer (`5,632 MiB`)
+## 2. Segmentasi `11` Jaringan Terisolasi & Inventaris `31` Kontainer
 
 Setiap domain kegagalan dipisahkan melalui subnet bridge Docker (`11` segmen jaringan) sehingga uji isolasi maupun failover berjalan akurat tanpa kebocoran antar-proyek.
 
-**Tabel 2.1 — Inventaris Resmi `31` Kontainer Panjang-Umur (Default `3` Shard) & Batas RAM Compose**
+**Tabel 2.1 — Inventaris Resmi `31` Kontainer Panjang-Umur (Default `3` Shard)**
 
-| Lapisan Layanan | Situs Jakarta | Situs Surabaya | Zona Recovery / Global | Batas RAM Compose (`docker-compose.yml`) |
+| Lapisan Layanan | Situs Jakarta | Situs Surabaya | Zona Recovery / Global | Jumlah Kontainer |
 |---|---|---|---|---|
-| **Reverse Proxy Publik** | — | — | `global-router` (`nginx:1.28-alpine`) | `1 × 96 MiB` = **`96 MiB`** |
-| **Ingress Per Situs** | `ingress-j` | `ingress-s` | — | `2 × 96 MiB` = **`192 MiB`** |
-| **Stateless Node.js API** | `backend-j` (`2` awal, `1–6`) | `backend-s` (`2` awal, `1–6`) | — | `4 × 192 MiB` = **`768 MiB`** |
-| **Pgpool-II 4.6.1 Router** | `pool-{{a,b,c}}-j` (`3` instans) | `pool-{{a,b,c}}-s` (`3` instans) | — | `6 × 128 MiB` = **`768 MiB`** |
-| **PostgreSQL 16 Shard** | `pg-a-j` (Pri), `pg-b-j` (Sync), `pg-c-j` (Pri) | `pg-a-s` (Sync), `pg-b-s` (Pri), `pg-c-s` (Sync) | — | `6 × 448 MiB` = **`2,688 MiB`** |
-| **Redis Session + Sentinel** | `redis-session-j`, `redis-sentinel-j` | `redis-session-s`, `redis-sentinel-s` | `redis-sentinel-r` | `2×64m` + `3×32m` = **`224 MiB`** |
-| **Redis Catalog Cache** | `redis-cache-j` (`tmpfs`) | `redis-cache-s` (`tmpfs`) | — | `2 × 64 MiB` = **`128 MiB`** |
-| **MinIO + Nginx Edge CDN** | `minio-j` (`256m`), `edge-j` (`64m`) | `minio-s` (`256m`), `edge-s` (`64m`) | `asset-admin` (`profile: asset-ops`) | `2×256m` + `2×64m` = **`640 MiB`** |
-| **Scheduled Recovery** | — | — | `recovery-backup` (`30s` dump) | `1 × 128 MiB` = **`128 MiB`** |
-| **TOTAL (`31` Kontainer)** | **`14` Kontainer** | **`14` Kontainer** | **`3` Kontainer** | **`5,632 MiB` (`5.50 GiB` = `35,5%` dari `15.48 GiB` VM RAM)** |
+| **Reverse Proxy Publik & WAF** | — | — | `global-router` (`nginx:1.28-alpine`) | **`1` Kontainer** |
+| **Ingress & Rate-Limit Per Situs** | `ingress-j` | `ingress-s` | — | **`2` Kontainer** |
+| **Stateless Node.js API** | `backend-j` (`2` awal, `1–6`) | `backend-s` (`2` awal, `1–6`) | — | **`4` Kontainer** |
+| **Pgpool-II 4.6.1 Router** | `pool-{{a,b,c}}-j` (`3` instans) | `pool-{{a,b,c}}-s` (`3` instans) | — | **`6` Kontainer** |
+| **PostgreSQL 16 Shard** | `pg-a-j` (Pri), `pg-b-j` (Sync), `pg-c-j` (Pri) | `pg-a-s` (Sync), `pg-b-s` (Pri), `pg-c-s` (Sync) | — | **`6` Kontainer** |
+| **Redis Session + Sentinel** | `redis-session-j`, `redis-sentinel-j` | `redis-session-s`, `redis-sentinel-s` | `redis-sentinel-r` | **`5` Kontainer** |
+| **Redis Catalog Cache** | `redis-cache-j` (`tmpfs`, `--requirepass`) | `redis-cache-s` (`tmpfs`, `--requirepass`) | — | **`2` Kontainer** |
+| **MinIO + Nginx Edge CDN** | `minio-j`, `edge-j` | `minio-s`, `edge-s` | `asset-admin` (`profile: asset-ops`) | **`4` Kontainer** *(+1 on-demand)* |
+| **Scheduled Recovery** | — | — | `recovery-backup` (`30s` dump) | **`1` Kontainer** |
+| **TOTAL (`31` Kontainer)** | **`14` Kontainer** | **`14` Kontainer** | **`3` Kontainer** | **`31` Kontainer Aktif** |
 
-Cuplikan aktual **`docker-compose.yml`** memperlihatkan pembatasan memori, kebijakan *healthcheck* `/api/ready`, dan *graceful stop*:
+Cuplikan aktual **`docker-compose.yml`** memperlihatkan kebijakan *healthcheck* `/api/ready`, *graceful stop*, serta pengamanan Redis cache dengan kata sandi (`--requirepass`):
 
 ```yaml
 x-backend-common: &backend-common
   build: ./backend
   image: teduh-backend:multisite
-  mem_limit: 192m
   stop_grace_period: 12s
   restart: "no"
   healthcheck:
@@ -371,9 +372,9 @@ x-backend-common: &backend-common
     retries: 20
 ```
 
-## 3. Orkestrasi Sharding PostgreSQL, Pgpool-II Dynamic Split, & Pool Terpisah
+## 3. Orkestrasi Sharding PostgreSQL, Pgpool-II Dynamic Split, & Penguatan Keamanan
 
-Setiap situs terhubung ke `3` kontainer Pgpool-II (`process_management_mode = 'dynamic'`, `num_init_children = 64`, `min_spare_children = 12`, `max_spare_children = 24`, `max_pool = 2` pada `infra/pgpool/entrypoint.sh`) yang mengarahkan penulisan ke Primary shard dan pembacaan katalog ke Sync Standby terdekat. Di sisi Node.js (`backend/src/api/multisite-shard-router.js`), pemetaan dilakukan `O(1)` tanpa kueri ke tabel pusat:
+Setiap situs terhubung ke `3` kontainer Pgpool-II (`process_management_mode = 'dynamic'`, `num_init_children = 64`, `min_spare_children = 12`, `max_spare_children = 24`, `max_pool = 2` pada `infra/pgpool/entrypoint.sh`) yang mengarahkan penulisan ke Primary shard dan pembacaan katalog ke Sync Standby terdekat. Di sisi Node.js (`backend/src/api/multisite-shard-router.js`), pemetaan dilakukan `O(1)` tanpa kueri ke tabel pusat (sedangkan pada `docker-compose.yml` & `.env.multisite.example`, nilai pool baku di-override menjadi `writer=10`, `key=8`, `catalog=6`):
 
 ```javascript
 const writerMax = Number(process.env.MULTISITE_WRITER_POOL_MAX || 6);
@@ -392,6 +393,8 @@ function keyBucketOf(rawUuid, m = loadManifest()) {{
   return digest.readUInt32BE(0) % bucketCountOf(m); // Partisi global Idempotency-Key
 }}
 ```
+
+- **Penguatan Keamanan Kontainer & Edge (`global-router`, `ingress-{{j,s}}`, & `backend-{{j,s}}`):** `global-router` menjalankan penyaringan WAF (blokir scanner UA & pola SQLi/XSS/path traversal) dan endpoint *honeypot* dengan keluaran `403 JSON` serta log `SECURITY_EVENT` ke `stderr`, sekaligus meneruskan `X-Forwarded-For $remote_addr` & `X-Real-IP $remote_addr` agar anti-spoofing. `ingress-{{j,s}}` menerapkan `set_real_ip_from` + `limit_req` per IP asli pembeli. Di sisi backend, `AUTH_SECRET` wajib diset seragam, `/api/admin/*` dilindungi `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`), koneksi DB memakai user *least-privilege* `teduh_app` (`FLASH_APP_DB_USER`), `redis-cache-{{j,s}}` diproteksi `--requirepass`, serta *circuit breaker* (`CIRCUIT_BREAKER_POOL_THRESHOLD=5`) dan batas pembayaran `PAYMENT_TIMEOUT_SECONDS=300` (`EXPIRED`) diaktifkan.
 
 ## 4. Verifikasi Kontainer, Integritas Atomik, Sesi Redis Sentinel, & Runtime Final
 
@@ -421,7 +424,7 @@ function keyBucketOf(rawUuid, m = loadManifest()) {{
     reports.append(('03_P2_Containerization', {
         'meeting_label': 'Pertemuan 2 — Containerization',
         'title': 'Containerization Docker Multi-Site, Sharding Database, dan Integritas Transaksional',
-        'subtitle': 'Orkestrasi 31 Kontainer (5.50 GiB), 11 Segmen Jaringan, Pgpool-II Dynamic R/W Split, Redis Sentinel, & Verifikasi E2E',
+        'subtitle': 'Orkestrasi 31 Kontainer, 11 Segmen Jaringan, Pgpool-II Dynamic R/W Split, Redis Sentinel, & Verifikasi E2E',
         'short_header': 'Pertemuan 2: Containerization',
         'honest_status': 'Lulus Penuh (31/31 Kontainer Sehat, Chrome E2E PASS, 0 Oversell, Proyek Lain Utuh)',
     }, r3_md))
@@ -457,14 +460,14 @@ Eksperimen membuktikan bahwa menskalakan container Express backend hanya menyele
 
 ## 3. Optimasi Write-Path & Eksperimen Terkontrol `2 vs 3 vs 4` Shard
 
-Pemrofilan komponen membuktikan sumber latensi terbesar pada jalur *cross-shard* (~`66,7%` transaksi saat `3` shard) berasal dari 5 round-trip *key-binding* yang berebutan slot dengan pool penulis. Perbaikan arsitektur—memisahkan **`keyPools (max=4)`** dari **`writerPools (max=6)`** dan memadatkan prapengesahan menjadi **1-RTT CTE SQL**—memberikan lonjakan besar pada uji standar `500 VU` (`40/60` multi-item):
+Pemrofilan komponen membuktikan sumber latensi terbesar pada jalur *cross-shard* (~`66,7%` transaksi saat `3` shard) berasal dari 5 round-trip *key-binding* yang berebutan slot dengan pool penulis. Perbaikan arsitektur—memisahkan **`keyPools`** dari **`writerPools`** (pada uji baseline `4`/`6`, lalu pada konfigurasi Compose terkini di-tuning menjadi default `writer=10`, `key=8`, `catalog=6`) dan memadatkan prapengesahan menjadi **1-RTT CTE SQL**—memberikan lonjakan besar pada uji standar `500 VU` (`40/60` multi-item):
 
 ![Gambar 3.2 Pemrofilan Komponen & Kinerja Optimasi Write-Path vs Pra-Optimasi (500 VU)](../evidence/chart_6_r2_cand4a_profile.png)
 
 - **Throughput `500 VU`:** Throughput jendela aktif k6 meningkat **`+21,32%`** (`187,39 -> 227,34` `conf/s`), sedangkan throughput *wall-clock* runner meningkat **`+22,18%`** (`{r2_pre['throughput']['confirmedPerSec']:.2f} -> {r2_4a['throughput']['confirmedPerSec']:.2f} conf/s`, `p95` membaik, **`0,00%` tech error**).
 - **Pemangkasan Latensi Internal:** Waktu rata-rata transaksi **cross-shard** turun **`1,724,58 -> 926,00 ms`**, dan **same-shard** turun **`970,58 -> 508,62 ms`**.
 
-Pada eksperimen terkontrol **`2 vs 3 vs 4` shard** (`500 VU`, stok awal `940` unit & workload identik), penambahan shard meredakan antrean lock per shard (*checkout p95* membaik pada anggaran inkremental `448 MiB`/node: **`3,329,74 -> 3,121,69 -> 2,813,19 ms`**), tetapi **waktu `WAL fsync` disk justru memanjang (`2,91 -> 4,01 -> 4,67 ms/commit`; dan `3,11 -> 4,68 ms` pada variasi inkremental)** karena seluruh database masih berbagi **satu perangkat SSD fisik (`sdd`)**.
+Pada eksperimen terkontrol **`2 vs 3 vs 4` shard** (`500 VU`, stok awal `940` unit & workload identik), penambahan shard meredakan antrean lock per shard (*checkout p95* membaik pada variasi skala inkremental per shard: **`3,329,74 -> 3,121,69 -> 2,813,19 ms`**), tetapi **waktu `WAL fsync` disk justru memanjang (`2,91 -> 4,01 -> 4,67 ms/commit`; dan `3,11 -> 4,68 ms` pada variasi inkremental)** karena seluruh database masih berbagi **satu perangkat SSD fisik (`sdd`)**.
 
 ![Gambar 3.3 Perbandingan Skalabilitas Terkontrol 2, 3, dan 4 Shard (Anggaran Tetap vs Inkremental)](../evidence/chart_5_r1_shard_scaling.png)
 
@@ -516,6 +519,8 @@ if (metrics.drActive) {{
 ![Gambar 3.5 Telemetri Komponen: Penolakan Kandidat Lanjutan & Bukti Bottleneck SSD sdd](../evidence/chart_10_f1_telemetry_bottleneck.png)
 
 Tiga kandidat optimasi lanjutan (penyesuaian pool tambahan, pengurangan round-trip parsial pada key shard, dan *group commit WAL*) **ditolak** karena memicu `3,72%` error atau menaikkan latensi lantai `200 VU` di atas `1.000 ms` (`1,038,5 ms` dan `1,207,3 ms`), sehingga konfigurasi dasar saat ini tetap dipertahankan.
+
+- **Perlindungan Beban Tepi & Anti-Avalanche (WAF, Real-IP Rate Limit, & Circuit Breaker):** Pada konfigurasi terkini, `global-router` meneruskan `X-Forwarded-For $remote_addr` & `X-Real-IP $remote_addr` serta memblokir lalu lintas scanner/payload berbahaya via WAF sebelum menyentuh ingress. Di `site-ingress.conf.template`, `set_real_ip_from` memastikan `limit_req` (`RATE_LIMIT_CHECKOUT`, `RATE_LIMIT_LOGIN`, `RATE_LIMIT_API`) dihitung per IP asli pengguna, bukan terakumulasi pada IP tunggal `global-router`. Selain itu, backend menerapkan *circuit breaker* (`CIRCUIT_BREAKER_POOL_THRESHOLD=5`) yang langsung mengembalikan `503 Retry-After: 2` ketika pool DB jenuh guna mencegah *avalanche effect*.
 
 ## 6. Pengujian Empiris Skala 1 Juta & Audit Reproduksibilitas
 
@@ -635,7 +640,7 @@ runBackupContainerExec(
 > 2. **Ekspor Ledger Eksternal NDJSON:** Mencatat `acks-all`, `acks-pre-cut`, `acks-post-cut`, `acks-uncertain`, `acks-rejected`, dan `acks-uncommitted` (`41` percobaan *in-flight* saat simulasi kill awal terekam bersih dengan `0` baris tak terjelaskan di DB).
 > 3. **Pelaporan Jujur RPO & Fase RTO:** Pengisian statis `RPO = 0` dihilangkan dan diganti batas atas terukur antara ACK terakhir pra-`T0` dengan detik injeksi `T0` (**`17,02 s` pada Siklus 1** dan **`11,79 s` pada Siklus 2**; `0` kehilangan terobservasi), plus pemecahan RTO per fase (`Infra`, `DB+WAL`, `Service Up`, `First Biz Op`).
 
-Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu Pgpool tidak memicu failover DB palsu, matinya kedua cache katalog mengalihkan `/api/products` ke header aman **`X-Catalog-Cache: BYPASS`**, restart `global-router` pulih dalam **`2.693 ms`**, serta percobaan ulang transaksi *commit-doubt* tetap menghasilkan **`200 DUPLICATE`** pada nomor struk asli (`1000000000340`).
+Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu Pgpool tidak memicu failover DB palsu, matinya kedua cache katalog mengalihkan `/api/products` ke header aman **`X-Catalog-Cache: BYPASS`**, restart `global-router` pulih dalam **`2.693 ms`**, serta percobaan ulang transaksi *commit-doubt* tetap menghasilkan **`200 DUPLICATE`** pada nomor struk asli (`1000000000340`). Untuk menjaga keselarasan dengan konfigurasi keamanan terkini, skrip koordinator & verifikasi DR kini menyertakan header `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`) saat memanggil `/api/admin/*`, sementara pemulihan total dari nol menyertakan `AUTH_SECRET`, `FLASH_CACHE_REDIS_PASSWORD`, dan peran DB `teduh_app`.
 
 ## 5. Tangkapan Layar Verifikasi Failover & Pemulihan Langsung di Browser
 
@@ -670,7 +675,7 @@ Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu
 
 Laporan ini merupakan laporan resmi **Pertemuan 5 — Content Delivery Network (CDN)**. Menjawab evaluasi perkuliahan **Pak Yasin** mengenai cara kerja backend API terhadap layanan CDN, arsitektur TEDUH secara eksplisit **memisahkan metadata katalog JSON dari pengiriman byte biner gambar produk maupun berkas bundel statis**:
 - Pada jalur API **`GET /api/products`**, server Express **hanya** merakit JSON ringan berisi harga, sisa hak stok agregat, dan **URL relatif berversi** (`/assets/product-images/*.webp`, `/assets/branding/logo-v1.svg`, `/assets/banners/sale-v1.webp`). Server backend dan PostgreSQL **sama sekali tidak pernah membaca atau mem-proksi byte gambar dari disk pada jalur reguler**.
-- Browser klien selanjutnya mengambil URL `/assets/...` tersebut pada **origin HTTP yang sama (`:8080`)**, lalu `global-router` dan **`ingress-{{j,s}}`** membelokkannya menuju lapisan **`edge-{{j,s}}` (Nginx Cache LRU)** yang ditopang dua penyimpanan objek independen **`minio-j` & `minio-s`**.
+- Browser klien selanjutnya mengambil URL `/assets/...` tersebut pada **origin HTTP yang sama (`:8080`)**, lalu `global-router` (setelah melewati pemeriksaan **WAF ringan & Honeypot** di tepi terluar yang memblokir UA scanner dan payload berbahaya dengan `403 JSON` sebelum menyentuh situs) dan **`ingress-{{j,s}}`** membelokkannya menuju lapisan **`edge-{{j,s}}` (Nginx Cache LRU)** yang ditopang dua penyimpanan objek independen **`minio-j` & `minio-s`**. Sementara itu, cache metadata katalog di `redis-cache-{{j,s}}` kini turut diamankan menggunakan kata sandi (`FLASH_CACHE_REDIS_PASSWORD`).
 
 ![Gambar 5.1 Pemisahan Jalur API dan Aset, Dual-Origin MinIO, Dua Edge Cache & Fallback Express](../evidence/diagram_17_Ringkas_P5_CDN.png)
 
@@ -808,7 +813,7 @@ Hasil uji membuktikan bahwa arsitektur CDN + Object Storage TEDUH berhasil melin
 **Kelompok 1 · Program Studi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5**  
 **Mata Kuliah:** Cloud Computing · **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tim Penyusun:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho *(isi NIM masing-masing pada halaman sampul sebelum penyerahan)*  
-**Arsitektur Kanonik:** Revision 2 — Elastic Multi-Site Sharding (`Cand 4a`, Default `N=3` Shards, `31` Kontainer, `5,632 MiB` / `5.50 GiB`)  
+**Arsitektur Kanonik:** Revision 2 — Elastic Multi-Site Sharding (`Cand 4a`, Default `N=3` Shards, `31` Kontainer)  
 **Struktur Akademik:** **5 Pertemuan / 6 Laporan Utama** (`01_P1_Spesifikasi_Arsitektur_Sistem`, `02_P1_Disaster_Recovery_Plan`, `03_P2_Containerization`, `04_P3_Stress_Testing_dan_Autoscaling`, `05_P4_Disaster_Recovery_Test_dan_Restore`, `06_P5_Content_Delivery_Network`) — **bebas laporan P6**.  
 
 ---

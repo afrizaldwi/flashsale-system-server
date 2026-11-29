@@ -26,14 +26,14 @@ Eksperimen membuktikan bahwa menskalakan container Express backend hanya menyele
 
 ## 3. Optimasi Write-Path & Eksperimen Terkontrol `2 vs 3 vs 4` Shard
 
-Pemrofilan komponen membuktikan sumber latensi terbesar pada jalur *cross-shard* (~`66,7%` transaksi saat `3` shard) berasal dari 5 round-trip *key-binding* yang berebutan slot dengan pool penulis. Perbaikan arsitektur—memisahkan **`keyPools (max=4)`** dari **`writerPools (max=6)`** dan memadatkan prapengesahan menjadi **1-RTT CTE SQL**—memberikan lonjakan besar pada uji standar `500 VU` (`40/60` multi-item):
+Pemrofilan komponen membuktikan sumber latensi terbesar pada jalur *cross-shard* (~`66,7%` transaksi saat `3` shard) berasal dari 5 round-trip *key-binding* yang berebutan slot dengan pool penulis. Perbaikan arsitektur—memisahkan **`keyPools`** dari **`writerPools`** (pada uji baseline `4`/`6`, lalu pada konfigurasi Compose terkini di-tuning menjadi default `writer=10`, `key=8`, `catalog=6`) dan memadatkan prapengesahan menjadi **1-RTT CTE SQL**—memberikan lonjakan besar pada uji standar `500 VU` (`40/60` multi-item):
 
 ![Gambar 3.2 Pemrofilan Komponen & Kinerja Optimasi Write-Path vs Pra-Optimasi (500 VU)](../evidence/chart_6_r2_cand4a_profile.png)
 
 - **Throughput `500 VU`:** Throughput jendela aktif k6 meningkat **`+21,32%`** (`187,39 -> 227,34` `conf/s`), sedangkan throughput *wall-clock* runner meningkat **`+22,18%`** (`178.89 -> 218.56 conf/s`, `p95` membaik, **`0,00%` tech error**).
 - **Pemangkasan Latensi Internal:** Waktu rata-rata transaksi **cross-shard** turun **`1,724,58 -> 926,00 ms`**, dan **same-shard** turun **`970,58 -> 508,62 ms`**.
 
-Pada eksperimen terkontrol **`2 vs 3 vs 4` shard** (`500 VU`, stok awal `940` unit & workload identik), penambahan shard meredakan antrean lock per shard (*checkout p95* membaik pada anggaran inkremental `448 MiB`/node: **`3,329,74 -> 3,121,69 -> 2,813,19 ms`**), tetapi **waktu `WAL fsync` disk justru memanjang (`2,91 -> 4,01 -> 4,67 ms/commit`; dan `3,11 -> 4,68 ms` pada variasi inkremental)** karena seluruh database masih berbagi **satu perangkat SSD fisik (`sdd`)**.
+Pada eksperimen terkontrol **`2 vs 3 vs 4` shard** (`500 VU`, stok awal `940` unit & workload identik), penambahan shard meredakan antrean lock per shard (*checkout p95* membaik pada variasi skala inkremental per shard: **`3,329,74 -> 3,121,69 -> 2,813,19 ms`**), tetapi **waktu `WAL fsync` disk justru memanjang (`2,91 -> 4,01 -> 4,67 ms/commit`; dan `3,11 -> 4,68 ms` pada variasi inkremental)** karena seluruh database masih berbagi **satu perangkat SSD fisik (`sdd`)**.
 
 ![Gambar 3.3 Perbandingan Skalabilitas Terkontrol 2, 3, dan 4 Shard (Anggaran Tetap vs Inkremental)](../evidence/chart_5_r1_shard_scaling.png)
 
@@ -85,6 +85,8 @@ if (metrics.drActive) {
 ![Gambar 3.5 Telemetri Komponen: Penolakan Kandidat Lanjutan & Bukti Bottleneck SSD sdd](../evidence/chart_10_f1_telemetry_bottleneck.png)
 
 Tiga kandidat optimasi lanjutan (penyesuaian pool tambahan, pengurangan round-trip parsial pada key shard, dan *group commit WAL*) **ditolak** karena memicu `3,72%` error atau menaikkan latensi lantai `200 VU` di atas `1.000 ms` (`1,038,5 ms` dan `1,207,3 ms`), sehingga konfigurasi dasar saat ini tetap dipertahankan.
+
+- **Perlindungan Beban Tepi & Anti-Avalanche (WAF, Real-IP Rate Limit, & Circuit Breaker):** Pada konfigurasi terkini, `global-router` meneruskan `X-Forwarded-For $remote_addr` & `X-Real-IP $remote_addr` serta memblokir lalu lintas scanner/payload berbahaya via WAF sebelum menyentuh ingress. Di `site-ingress.conf.template`, `set_real_ip_from` memastikan `limit_req` (`RATE_LIMIT_CHECKOUT`, `RATE_LIMIT_LOGIN`, `RATE_LIMIT_API`) dihitung per IP asli pengguna, bukan terakumulasi pada IP tunggal `global-router`. Selain itu, backend menerapkan *circuit breaker* (`CIRCUIT_BREAKER_POOL_THRESHOLD=5`) yang langsung mengembalikan `503 Retry-After: 2` ketika pool DB jenuh guna mencegah *avalanche effect*.
 
 ## 6. Pengujian Empiris Skala 1 Juta & Audit Reproduksibilitas
 
