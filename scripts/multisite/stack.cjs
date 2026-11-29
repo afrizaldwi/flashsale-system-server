@@ -58,12 +58,11 @@ function ensureTopology(ctx, initialShards) {
 }
 
 function composeArgs(ctx, extra = []) {
-  const baseCompose = fs.existsSync(path.resolve('docker-compose.yml')) ? 'docker-compose.yml' : 'docker-compose.multisite.yml';
   return [
     'compose',
     '--env-file', ctx.envFile,
     '-p', ctx.project,
-    '-f', baseCompose,
+    '-f', 'docker-compose.yml',
     '-f', ctx.shardsCompose,
     ...extra,
   ];

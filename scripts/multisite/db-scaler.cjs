@@ -9,6 +9,7 @@ const { siteShort } = require('./topology.cjs');
 const { sqlSingle } = require('./bootstrap-shards.cjs');
 const { appendJournal, showPoolNodes } = require('./ha-coordinator.cjs');
 const { provisionShard, rebalanceOnScaleOut, scaleInRetireShard, loadMigState, resumePendingMigration } = require('./live-migration.cjs');
+const { scaleBackends } = require('./backend-scaler.cjs');
 
 function defaultPolicy(overrides = {}) {
   return {
@@ -21,7 +22,13 @@ function defaultPolicy(overrides = {}) {
     txLatencyHighMs: Number(process.env.SCALER_TX_LAT_HIGH_MS || 25),
     lockWaitHigh: Number(process.env.SCALER_LOCK_WAIT_HIGH || 2),
     skewHighRatio: Number(process.env.SCALER_SKEW_HIGH_RATIO || 1.65),
+    backendAutoEnabled: process.env.SCALER_BACKEND_AUTO !== 'no',
     backendCpuHighPct: Number(process.env.SCALER_BACKEND_CPU_HIGH_PCT || 75),
+    backendCpuLowPct: Number(process.env.SCALER_BACKEND_CPU_LOW_PCT || 20),
+    backendMinPerSite: Number(process.env.SCALER_BACKEND_MIN || 2),
+    backendMaxPerSite: Number(process.env.SCALER_BACKEND_MAX || 4),
+    backendOutSustainTicks: Number(process.env.SCALER_BACKEND_OUT_TICKS || 2),
+    backendInSustainTicks: Number(process.env.SCALER_BACKEND_IN_TICKS || 3),
     scaleOutSustainTicks: Number(process.env.SCALER_OUT_TICKS || 2),
     scaleInSustainTicks: Number(process.env.SCALER_IN_TICKS || 3),
     cooldownMs: Number(process.env.SCALER_COOLDOWN_MS || 6000),
@@ -36,18 +43,20 @@ function statePath(ctx) {
 }
 
 function loadState(ctx) {
+  const defaults = {
+    highStreak: 0,
+    lowStreak: 0,
+    lastScaleOutAt: 0,
+    lastScaleInAt: 0,
+    backendHighStreak: 0,
+    backendLowStreak: 0,
+    lastBackendScaleAt: 0,
+    lastSamples: {},
+    history: [],
+  };
   const p = statePath(ctx);
-  if (!fs.existsSync(p)) {
-    return {
-      highStreak: 0,
-      lowStreak: 0,
-      lastScaleOutAt: 0,
-      lastScaleInAt: 0,
-      lastSamples: {},
-      history: [],
-    };
-  }
-  return JSON.parse(fs.readFileSync(p, 'utf8'));
+  if (!fs.existsSync(p)) return defaults;
+  return { ...defaults, ...JSON.parse(fs.readFileSync(p, 'utf8')) };
 }
 
 function saveState(ctx, st) {
@@ -160,11 +169,30 @@ function collectClusterMetrics(ctx, prevState = loadState(ctx)) {
   }
 
   let backendCpuMax = 0;
+  let backendCpuSum = 0;
+  let backendCpuCount = 0;
+  let backendCountJ = 0;
+  let backendCountS = 0;
   let totalProjectRamMb = 0;
   for (const [name, st] of statsMap.entries()) {
     totalProjectRamMb += st.memUsedMb;
-    if (name.includes('-backend-')) backendCpuMax = Math.max(backendCpuMax, st.cpuPct);
+    if (name.includes('-backend-j-')) {
+      backendCountJ += 1;
+      backendCpuMax = Math.max(backendCpuMax, st.cpuPct);
+      backendCpuSum += st.cpuPct;
+      backendCpuCount += 1;
+    } else if (name.includes('-backend-s-')) {
+      backendCountS += 1;
+      backendCpuMax = Math.max(backendCpuMax, st.cpuPct);
+      backendCpuSum += st.cpuPct;
+      backendCpuCount += 1;
+    } else if (name.includes('-backend-')) {
+      backendCpuMax = Math.max(backendCpuMax, st.cpuPct);
+      backendCpuSum += st.cpuPct;
+      backendCpuCount += 1;
+    }
   }
+  const backendCpuAvg = backendCpuCount > 0 ? Math.round((backendCpuSum / backendCpuCount) * 100) / 100 : 0;
 
   const totalOrdersPerSec = perShard.reduce((a, s) => a + s.ordersPerSec, 0);
   const maxCpuPct = perShard.reduce((a, s) => Math.max(a, s.cpuPct), 0);
@@ -196,6 +224,9 @@ function collectClusterMetrics(ctx, prevState = loadState(ctx)) {
       maxProbeMs,
       skewRatio,
       backendCpuMax,
+      backendCpuAvg,
+      backendCountJ,
+      backendCountS,
       totalProjectRamMb: Math.round(totalProjectRamMb),
       hostFreeRamMb: Math.round(os.freemem() / 1048576),
     },
@@ -228,43 +259,178 @@ function evaluateDecision(metrics, state, policy = defaultPolicy()) {
   else if (signalsHigh.length === 1 && signalsHigh[0].startsWith('db_cpu=')) bottleneckType = 'CPU_ONLY_NOT_DB_SCALE';
 
   if (metrics.drActive) {
-    return { action: 'NONE', reason: 'DR_ACTIVE_OR_UNPROTECTED', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak: 0 };
+    return {
+      action: 'NONE',
+      reason: 'DR_ACTIVE_OR_UNPROTECTED',
+      bottleneckType,
+      signalsHigh,
+      nextHighStreak: 0,
+      nextLowStreak: 0,
+      nextBackendHighStreak: 0,
+      nextBackendLowStreak: 0,
+    };
   }
 
   let nextHighStreak = signalsHigh.length >= 2 ? (state.highStreak || 0) + 1 : 0;
   let nextLowStreak = signalsLow ? (state.lowStreak || 0) + 1 : 0;
+  const nextBackendHighStreak = bottleneckType === 'BACKEND_SATURATION' ? (state.backendHighStreak || 0) + 1 : 0;
+  const nextBackendLowStreak =
+    ag.backendCpuMax <= policy.backendCpuLowPct && signalsHigh.length === 0
+      ? (state.backendLowStreak || 0) + 1
+      : 0;
 
   const inCooldown =
     now - (state.lastScaleOutAt || 0) < policy.cooldownMs ||
     now - (state.lastScaleInAt || 0) < policy.cooldownMs;
 
+  let dbDecision = null;
   if (nextHighStreak >= policy.scaleOutSustainTicks) {
     if (metrics.activeShardCount >= metrics.maxShards) {
-      return { action: 'NONE', reason: 'MAX_SHARDS_CAP_REACHED', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
+      dbDecision = { action: 'NONE', reason: 'MAX_SHARDS_CAP_REACHED', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
+    } else if (ag.totalProjectRamMb + 450 > policy.ramBudgetMb || ag.hostFreeRamMb < 1024) {
+      dbDecision = { action: 'NONE', reason: 'RESOURCE_BUDGET_EXCEEDED', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
+    } else if (inCooldown) {
+      dbDecision = { action: 'NONE', reason: 'COOLDOWN_ACTIVE', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
+    } else {
+      return {
+        action: 'SCALE_OUT',
+        reason: 'SUSTAINED_MULTI_SIGNAL_PRESSURE',
+        bottleneckType,
+        signalsHigh,
+        nextHighStreak,
+        nextLowStreak: 0,
+        nextBackendHighStreak,
+        nextBackendLowStreak,
+      };
     }
-    if (ag.totalProjectRamMb + 450 > policy.ramBudgetMb || ag.hostFreeRamMb < 1024) {
-      return { action: 'NONE', reason: 'RESOURCE_BUDGET_EXCEEDED', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
-    }
-    if (inCooldown) {
-      return { action: 'NONE', reason: 'COOLDOWN_ACTIVE', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
-    }
-    return { action: 'SCALE_OUT', reason: 'SUSTAINED_MULTI_SIGNAL_PRESSURE', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak: 0 };
   }
 
-  if (nextLowStreak >= policy.scaleInSustainTicks) {
+  if (!dbDecision && nextLowStreak >= policy.scaleInSustainTicks) {
     const effectiveMinShards = Math.max(metrics.minShards, policy.scaleInFloorShards || 0);
     if (metrics.activeShardCount <= effectiveMinShards) {
-      return { action: 'NONE', reason: 'MIN_SHARDS_FLOOR_REACHED', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak };
+      dbDecision = { action: 'NONE', reason: 'MIN_SHARDS_FLOOR_REACHED', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak };
+    } else if (inCooldown) {
+      dbDecision = { action: 'NONE', reason: 'COOLDOWN_ACTIVE', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak };
+    } else {
+      // Choose least-loaded newest non-primary-home or highest-seq shard cleanly (preserve 'a' & 'b')
+      const candidate = [...metrics.perShard].sort((a, b) => b.seq - a.seq)[0];
+      return {
+        action: 'SCALE_IN',
+        targetShard: candidate.id,
+        reason: 'SUSTAINED_LOW_LOAD',
+        bottleneckType,
+        signalsHigh,
+        nextHighStreak: 0,
+        nextLowStreak,
+        nextBackendHighStreak,
+        nextBackendLowStreak,
+      };
     }
-    if (inCooldown) {
-      return { action: 'NONE', reason: 'COOLDOWN_ACTIVE', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak };
-    }
-    // Choose least-loaded newest non-primary-home or highest-seq shard cleanly (preserve 'a' & 'b')
-    const candidate = [...metrics.perShard].sort((a, b) => b.seq - a.seq)[0];
-    return { action: 'SCALE_IN', targetShard: candidate.id, reason: 'SUSTAINED_LOW_LOAD', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak };
   }
 
-  return { action: 'NONE', reason: signalsLow ? 'MONITORING_LOW_LOAD' : 'WITHIN_TARGET_BAND', bottleneckType, signalsHigh, nextHighStreak, nextLowStreak };
+  // Backend autoscaling runs only when DB decision is NONE (never scale backend during DB_SATURATION)
+  if (policy.backendAutoEnabled === true) {
+    const curJ = Number(ag.backendCountJ ?? policy.backendMinPerSite);
+    const curS = Number(ag.backendCountS ?? policy.backendMinPerSite);
+    const backendInCooldown = now - (state.lastBackendScaleAt || 0) < policy.cooldownMs;
+
+    if (nextBackendHighStreak >= policy.backendOutSustainTicks) {
+      if (curJ >= policy.backendMaxPerSite && curS >= policy.backendMaxPerSite) {
+        return {
+          action: 'NONE',
+          reason: 'BACKEND_MAX_CAP_REACHED',
+          bottleneckType,
+          signalsHigh,
+          nextHighStreak,
+          nextLowStreak,
+          nextBackendHighStreak,
+          nextBackendLowStreak: 0,
+        };
+      }
+      if (ag.totalProjectRamMb + 768 > policy.ramBudgetMb || ag.hostFreeRamMb < 1024) {
+        return {
+          action: 'NONE',
+          reason: 'BACKEND_RAM_BUDGET_EXCEEDED',
+          bottleneckType,
+          signalsHigh,
+          nextHighStreak,
+          nextLowStreak,
+          nextBackendHighStreak,
+          nextBackendLowStreak: 0,
+        };
+      }
+      if (backendInCooldown) {
+        return {
+          action: 'NONE',
+          reason: 'COOLDOWN_ACTIVE',
+          bottleneckType,
+          signalsHigh,
+          nextHighStreak,
+          nextLowStreak,
+          nextBackendHighStreak,
+          nextBackendLowStreak: 0,
+        };
+      }
+      const targetJ = Math.min(policy.backendMaxPerSite, curJ + 1);
+      const targetS = Math.min(policy.backendMaxPerSite, curS + 1);
+      return {
+        action: 'SCALE_BACKEND_OUT',
+        targetJ,
+        targetS,
+        reason: 'SUSTAINED_BACKEND_CPU_PRESSURE',
+        bottleneckType,
+        signalsHigh,
+        nextHighStreak,
+        nextLowStreak,
+        nextBackendHighStreak,
+        nextBackendLowStreak: 0,
+      };
+    }
+
+    if (nextBackendLowStreak >= policy.backendInSustainTicks && (curJ > policy.backendMinPerSite || curS > policy.backendMinPerSite)) {
+      if (backendInCooldown) {
+        return {
+          action: 'NONE',
+          reason: 'COOLDOWN_ACTIVE',
+          bottleneckType,
+          signalsHigh,
+          nextHighStreak,
+          nextLowStreak,
+          nextBackendHighStreak: 0,
+          nextBackendLowStreak,
+        };
+      }
+      const targetJ = Math.max(policy.backendMinPerSite, curJ - 1);
+      const targetS = Math.max(policy.backendMinPerSite, curS - 1);
+      return {
+        action: 'SCALE_BACKEND_IN',
+        targetJ,
+        targetS,
+        reason: 'SUSTAINED_BACKEND_LOW_CPU',
+        bottleneckType,
+        signalsHigh,
+        nextHighStreak,
+        nextLowStreak,
+        nextBackendHighStreak: 0,
+        nextBackendLowStreak,
+      };
+    }
+  }
+
+  if (dbDecision) {
+    return { ...dbDecision, nextBackendHighStreak, nextBackendLowStreak };
+  }
+
+  return {
+    action: 'NONE',
+    reason: signalsLow ? 'MONITORING_LOW_LOAD' : 'WITHIN_TARGET_BAND',
+    bottleneckType,
+    signalsHigh,
+    nextHighStreak,
+    nextLowStreak,
+    nextBackendHighStreak,
+    nextBackendLowStreak,
+  };
 }
 
 async function runSingleControllerStep(ctx, { policy = defaultPolicy(), dryRun = false } = {}) {
@@ -278,6 +444,8 @@ async function runSingleControllerStep(ctx, { policy = defaultPolicy(), dryRun =
 
   state.highStreak = decision.nextHighStreak;
   state.lowStreak = decision.nextLowStreak;
+  state.backendHighStreak = decision.nextBackendHighStreak ?? 0;
+  state.backendLowStreak = decision.nextBackendLowStreak ?? 0;
   state.lastSamples = metrics.nextSamples;
 
   if (!dryRun && decision.action === 'SCALE_OUT') {
@@ -303,6 +471,28 @@ async function runSingleControllerStep(ctx, { policy = defaultPolicy(), dryRun =
     saveState(ctx, state);
     appendJournal(ctx, { action: 'controller_scale_in', retiredShard: decision.targetShard });
     return { metrics, decision, executed: ret };
+  }
+
+  if (!dryRun && (decision.action === 'SCALE_BACKEND_OUT' || decision.action === 'SCALE_BACKEND_IN')) {
+    const res = await scaleBackends(ctx, decision.targetJ, decision.targetS);
+    state.backendHighStreak = 0;
+    state.backendLowStreak = 0;
+    state.lastBackendScaleAt = Date.now();
+    state.history.push({
+      utc: new Date().toISOString(),
+      action: decision.action,
+      targetJ: decision.targetJ,
+      targetS: decision.targetS,
+      backendCpuMax: metrics.aggregates.backendCpuMax,
+    });
+    saveState(ctx, state);
+    appendJournal(ctx, {
+      action: decision.action.toLowerCase(),
+      targetJ: decision.targetJ,
+      targetS: decision.targetS,
+      backendCpuMax: metrics.aggregates.backendCpuMax,
+    });
+    return { metrics, decision, executed: res };
   }
 
   saveState(ctx, state);
@@ -354,17 +544,29 @@ async function runDaemon(ctx, {
         appendDaemonLog({
           event: 'tick',
           activeShards: res.metrics.activeShardCount,
+          backendCountJ: res.metrics.aggregates.backendCountJ,
+          backendCountS: res.metrics.aggregates.backendCountS,
+          backendCpuMax: res.metrics.aggregates.backendCpuMax,
           action: res.decision.action,
           reason: res.decision.reason,
           bottleneckType: res.decision.bottleneckType,
           signalsHigh: res.decision.signalsHigh,
           highStreak: res.decision.nextHighStreak,
           lowStreak: res.decision.nextLowStreak,
+          backendHighStreak: res.decision.nextBackendHighStreak,
+          backendLowStreak: res.decision.nextBackendLowStreak,
           totalOrdersPerSec: res.metrics.aggregates.totalOrdersPerSec,
           maxCpuPct: res.metrics.aggregates.maxCpuPct,
           maxConnRatio: res.metrics.aggregates.maxConnRatio,
           maxLockWaits: res.metrics.aggregates.maxLockWaits,
-          executed: res.executed ? { action: res.decision.action, shard: res.executed.shard?.id || res.executed.retiredShard || null } : null,
+          executed: res.executed
+            ? {
+                action: res.decision.action,
+                shard: res.executed.shard?.id || res.executed.retiredShard || null,
+                backendJ: res.executed.backendJ || null,
+                backendS: res.executed.backendS || null,
+              }
+            : null,
         });
         if (res.decision.action === 'SCALE_OUT' && res.executed) sawScaleOut = true;
         if (exitAfterScaleIn && sawScaleOut && res.decision.action === 'SCALE_IN' && res.executed) {
@@ -430,7 +632,17 @@ if (require.main === module) {
       const logPath = argVal('--log', null);
       console.log(JSON.stringify(await runDaemon(ctx, { intervalMs, maxDurationMs, exitAfterScaleIn, logPath }), null, 2));
     } else if (cmd === 'reset-state') {
-      saveState(ctx, { highStreak: 0, lowStreak: 0, lastScaleOutAt: 0, lastScaleInAt: 0, lastSamples: {}, history: [] });
+      saveState(ctx, {
+        highStreak: 0,
+        lowStreak: 0,
+        lastScaleOutAt: 0,
+        lastScaleInAt: 0,
+        backendHighStreak: 0,
+        backendLowStreak: 0,
+        lastBackendScaleAt: 0,
+        lastSamples: {},
+        history: [],
+      });
       console.log(JSON.stringify({ ok: true, reset: true }));
     } else {
       throw new Error('Unknown command: ' + cmd);
