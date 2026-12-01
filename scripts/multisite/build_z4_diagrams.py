@@ -12,7 +12,8 @@ class PageBuilder:
         self.page_id = page_id
         self.name = name
         self.width = width
-        self.height = height
+        self.content_height = height
+        self.height = height + 42
         self.cells = []
         self._seq = 10
 
@@ -47,7 +48,7 @@ class PageBuilder:
             )
 
     def note(self, text, y=None):
-        yy = y if y is not None else (self.height - 42)
+        yy = y if y is not None else (self.content_height - 42)
         self.box(text, 28, yy, self.width - 56, 28, fill='none', stroke='none', fcolor='#475569', fsize=11.5, align='left')
 
     def edge(self, src, tgt, label='', *, color='#475569', dashed=False, width=1.7,
@@ -63,6 +64,11 @@ class PageBuilder:
         return cid
 
     def to_diagram_elem(self):
+        self.box(
+            '<b>Legenda:</b> garis solid = request aktif · garis putus-putus = replikasi / failover / control plane · biru = aplikasi · hijau = database/asset · kuning = recovery/control · zona abu-abu = failure domain situs',
+            28, self.content_height + 6, self.width - 56, 28,
+            fill='#ffffff', stroke='#cbd5e1', fcolor='#334155', fsize=10.5, align='left',
+        )
         diag = ET.Element('diagram', {'id': self.page_id, 'name': self.name})
         mgm = ET.SubElement(diag, 'mxGraphModel', {
             'dx': '1422', 'dy': '794', 'grid': '1', 'gridSize': '10',
@@ -116,10 +122,10 @@ B_ERR = dict(fill='#fee2e2', stroke='#dc2626', fcolor='#7f1d1d')
 def p01_master(pb: PageBuilder):
     pb.title(
         '01 | Canonical Full-System Architecture (TEDUH Revision 2 — As-Built Default N=3, 31 Containers)',
-        'Single source of truth across P1-P5 (5 meetings, 6 reports): Jakarta + Surabaya logical sites + external Recovery/Control Zone (Cand 4a).'
+        'As-built from docker-compose.yml + topology.cjs. Windows 11 / Docker Desktop WSL2; Engine 16 vCPU / 3.732 GiB RAM. Docker data VHDX on C: Samsung 512 GB NVMe; 2 NVMe drives detected on host.'
     )
     user = pb.box('<b>Customers / Browser / k6 Generator</b><br/>Storefront UI &amp; Monitor (:8080) | REST API + Static WebP/Bundle', 470, 86, 580, 48, **B_APP)
-    gr = pb.box('<b>global-router</b> (Nginx 1.28, 96 MiB)<br/>HTTP :8080, backlog=4096, keepalive 256, max_fails=2 fail_timeout=3s', 450, 154, 620, 48, **B_CTRL)
+    gr = pb.box('<b>global-router</b> (nginx:1.28-alpine · 96 MiB)<br/>HTTP :8080→:80 · WAF ringan (UA/SQLi/XSS/405)<br/>12 Honeypot · X-Forwarded-For $remote_addr', 450, 154, 620, 60, **B_CTRL)
     pb.edge(user, gr, 'HTTP :8080', color='#2563eb')
 
     # Site failure boundaries (wide center channel x=718..802 for clean cross-site Redis link)
@@ -127,34 +133,34 @@ def p01_master(pb: PageBuilder):
     pb.box('<b>SURABAYA SITE FAILURE DOMAIN</b> (teduh.site=surabaya | Nets: s-app, s-data, s-assets)', 804, 224, 692, 526, **Z_S)
 
     # Jakarta components (left->right: edge/minio | backend | redis)
-    inj = pb.box('<b>ingress-j</b> (Nginx 96m)<br/>RR API -&gt; backend-j | /assets/ -&gt; edge-j (backup edge-s)', 200, 266, 350, 48, **B_APP)
-    edgej = pb.box('<b>edge-j</b> (Nginx CDN 64m)<br/>100m LRU, TTL 5m, MISS/HIT', 42, 340, 168, 52, **B_CDN)
-    minj = pb.box('<b>minio-j</b> (MinIO 256m)<br/>28 verified assets (SHA-256)', 42, 412, 168, 52, **B_CDN)
-    bej = pb.box('<b>backend-j x2</b> (1..6, 192m)<br/>Cand 4a pools: w=6, k=4, c=4<br/>(id*37)%4096 &amp; sha256%4096', 236, 340, 260, 68, **B_APP)
-    cachej = pb.box('<b>redis-cache-j</b> (64m)<br/>Catalog cache 500ms TTL', 520, 338, 178, 42, **B_APP)
-    sessj = pb.box('<b>redis-session-j</b> (64m)<br/>Shared session KV', 520, 390, 178, 42, **B_APP)
-    sentj = pb.box('<b>redis-sentinel-j</b> (32m)<br/>Master: teduh-sessions', 520, 442, 178, 42, **B_APP)
+    inj = pb.box('<b>ingress-j</b> (nginx:1.28-alpine 96 MiB)<br/>RR API -&gt; backend-j | /assets/ -&gt; edge-j (backup edge-s)', 200, 266, 350, 48, **B_APP)
+    edgej = pb.box('<b>edge-j (Nginx)</b><br/>64 MiB | 100m LRU<br/>TTL 5m | MISS/HIT', 42, 340, 168, 52, **B_CDN)
+    minj = pb.box('<b>minio-j (MinIO)</b><br/>256 MiB | 28 assets<br/>SHA-256', 42, 412, 168, 52, **B_CDN)
+    bej = pb.box('<b>backend-j x2</b> (384 MiB ea)<br/>Pools w/k/c = 10/8/6<br/>Circuit Breaker per shard<br/>503 POOL_SATURATED<br/>DB role teduh_app / payment 300s<br/>PENDING -&gt; EXPIRED', 236, 326, 260, 126, fsize=10.5, **B_APP)
+    cachej = pb.box('<b>redis-cache-j (64 MiB)</b><br/>TTL 500ms', 520, 338, 178, 48, **B_APP)
+    sessj = pb.box('<b>redis-session-j (64 MiB)</b><br/>Shared session KV', 520, 390, 178, 48, **B_APP)
+    sentj = pb.box('<b>Sentinel-J (32 MiB)</b><br/>Master: teduh-sessions', 520, 442, 178, 50, **B_APP)
 
-    paj = pb.box('<b>pool-a-j</b> (Pgpool 128m)', 44, 514, 195, 34, **B_APP)
-    pbj = pb.box('<b>pool-b-j</b> (Pgpool 128m)', 274, 514, 195, 34, **B_APP)
-    pcj = pb.box('<b>pool-c-j</b> (Pgpool 128m)', 504, 514, 195, 34, **B_APP)
+    paj = pb.box('<b>pool-a-j</b><br/>Pgpool-II 4.6 · 128 MiB<br/>64 children · max_pool=2', 44, 506, 195, 60, **B_APP)
+    pbj = pb.box('<b>pool-b-j</b><br/>Pgpool-II 4.6 · 128 MiB<br/>64 children · max_pool=2', 274, 506, 195, 60, **B_APP)
+    pcj = pb.box('<b>pool-c-j</b><br/>Pgpool-II 4.6 · 128 MiB<br/>64 children · max_pool=2', 504, 506, 195, 60, **B_APP)
 
     pgaj = pb.box('<b>pg-a-j (Primary A)</b><br/>448m | Escrowed SKU Rights A', 44, 572, 195, 50, **B_PG_PRI)
     pgbj = pb.box('<b>pg-b-j (Sync Standby B)</b><br/>448m | Remote Flush Target', 274, 632, 195, 50, **B_PG_SYNC)
     pgcj = pb.box('<b>pg-c-j (Primary C)</b><br/>448m | Escrowed SKU Rights C', 504, 572, 195, 50, **B_PG_PRI)
 
     # Surabaya mirrored (left->right: redis | backend | edge/minio) so xsite-session sits cleanly in center gap!
-    ins = pb.box('<b>ingress-s</b> (Nginx 96m)<br/>RR API -&gt; backend-s | /assets/ -&gt; edge-s (backup edge-j)', 970, 266, 350, 48, **B_APP)
-    caches = pb.box('<b>redis-cache-s</b> (64m)<br/>Catalog cache 500ms TTL', 822, 338, 178, 42, **B_APP)
-    sesss = pb.box('<b>redis-session-s</b> (64m)<br/>Async replica KV', 822, 390, 178, 42, **B_APP)
-    sents = pb.box('<b>redis-sentinel-s</b> (32m)<br/>Quorum 2/3 voter', 822, 442, 178, 42, **B_APP)
-    bes = pb.box('<b>backend-s x2</b> (1..6, 192m)<br/>Cand 4a pools: w=6, k=4, c=4<br/>(id*37)%4096 &amp; sha256%4096', 1024, 340, 260, 68, **B_APP)
-    edges = pb.box('<b>edge-s</b> (Nginx CDN 64m)<br/>100m LRU, TTL 5m, MISS/HIT', 1310, 340, 168, 52, **B_CDN)
-    mins = pb.box('<b>minio-s</b> (MinIO 256m)<br/>28 verified assets (SHA-256)', 1310, 412, 168, 52, **B_CDN)
+    ins = pb.box('<b>ingress-s</b> (nginx:1.28-alpine 96 MiB)<br/>RR API -&gt; backend-s | /assets/ -&gt; edge-s (backup edge-j)', 970, 266, 350, 48, **B_APP)
+    caches = pb.box('<b>redis-cache-s (64 MiB)</b><br/>TTL 500ms', 822, 338, 178, 48, **B_APP)
+    sesss = pb.box('<b>redis-session-s (64 MiB)</b><br/>Async replica KV', 822, 390, 178, 48, **B_APP)
+    sents = pb.box('<b>Sentinel-S (32 MiB)</b><br/>Quorum 2/3 voter', 822, 442, 178, 50, **B_APP)
+    bes = pb.box('<b>backend-s x2</b> (384 MiB ea)<br/>Pools w/k/c = 10/8/6<br/>Circuit Breaker per shard<br/>503 POOL_SATURATED<br/>DB role teduh_app / payment 300s<br/>PENDING -&gt; EXPIRED', 1024, 326, 260, 126, fsize=10.5, **B_APP)
+    edges = pb.box('<b>edge-s (Nginx)</b><br/>64 MiB | 100m LRU<br/>TTL 5m | MISS/HIT', 1310, 340, 168, 52, **B_CDN)
+    mins = pb.box('<b>minio-s (MinIO)</b><br/>256 MiB | 28 assets<br/>SHA-256', 1310, 412, 168, 52, **B_CDN)
 
-    pas = pb.box('<b>pool-a-s</b> (Pgpool 128m)', 822, 514, 195, 34, **B_APP)
-    pbs = pb.box('<b>pool-b-s</b> (Pgpool 128m)', 1052, 514, 195, 34, **B_APP)
-    pcs = pb.box('<b>pool-c-s</b> (Pgpool 128m)', 1282, 514, 195, 34, **B_APP)
+    pas = pb.box('<b>pool-a-s</b><br/>Pgpool-II 4.6 · 128 MiB<br/>64 children · max_pool=2', 822, 506, 195, 60, **B_APP)
+    pbs = pb.box('<b>pool-b-s</b><br/>Pgpool-II 4.6 · 128 MiB<br/>64 children · max_pool=2', 1052, 506, 195, 60, **B_APP)
+    pcs = pb.box('<b>pool-c-s</b><br/>Pgpool-II 4.6 · 128 MiB<br/>64 children · max_pool=2', 1282, 506, 195, 60, **B_APP)
 
     pgas = pb.box('<b>pg-a-s (Sync Standby A)</b><br/>448m | Remote Flush Target', 822, 572, 195, 50, **B_PG_SYNC)
     pgbs = pb.box('<b>pg-b-s (Primary B)</b><br/>448m | Escrowed SKU Rights B', 1052, 632, 195, 50, **B_PG_PRI)
@@ -162,13 +168,13 @@ def p01_master(pb: PageBuilder):
 
     # Recovery & Control Zone (explicitly separate control plane!)
     pb.box('<b>RECOVERY &amp; EXTERNAL CONTROL PLANE</b> (teduh.site=recovery | Net: recovery-net)', 24, 770, 1472, 152, **Z_R)
-    rbkp = pb.box('<b>recovery-backup</b> (128m)<br/>30s scheduled pg_dump + retention 4<br/>pg_basebackup &amp; WAL archive (/recovery-wal)<br/><b>asset-admin</b> (MinIO SHA-256 snapshot/restore)', 44, 808, 440, 96, **B_CTRL)
-    ctrl = pb.box('<b>External Control Plane (Outside Request Path)</b><br/>db-scaler.cjs daemon (N: 3&lt;-&gt;4 / test 2&lt;-&gt;3) + live-migration.cjs<br/>backend-scaler.cjs (1-6/site) | ha-coordinator.cjs (.fenced exit 78)<br/>backup-manager.cjs + durable journal + topology.lock', 514, 808, 560, 96, **B_CTRL)
-    sentr = pb.box('<b>redis-sentinel-r</b> (32m)<br/>3rd Sentinel voter (quorum 2/3)<br/>+ Docker/HTTP telemetry observer', 1104, 808, 372, 96, **B_CTRL)
+    rbkp = pb.box('<b>recovery-backup</b> (postgres:16-alpine 128 MiB)<br/>30s scheduled pg_dump + retention 4<br/>pg_basebackup &amp; WAL archive (/recovery-wal)<br/><b>asset-admin</b> (teduh-mc:local, on demand)', 44, 808, 440, 96, **B_CTRL)
+    ctrl = pb.box('<b>Configured Control Plane (outside request path)</b><br/>db-scaler.cjs daemon ACTIVE: DB 2–4 shards + Backend 2–4/site (tick 5s)<br/><b>Live check 2026-12-01: running · baseline 3 shards / 2 backends per site</b><br/>live-migration.cjs · ha-coordinator.cjs (.fenced exit 78) · topology.lock', 514, 808, 560, 96, **B_CTRL)
+    sentr = pb.box('<b>redis-sentinel-r</b> (redis:7-alpine 32 MiB)<br/>3rd Sentinel voter (quorum 2/3)<br/>+ Docker/HTTP telemetry observer', 1104, 808, 372, 96, **B_CTRL)
 
     # Edges routed cleanly around boxes
-    pb.edge(gr, inj, 'global-ingress', pts=[(450, 178), (375, 178)], color='#2563eb')
-    pb.edge(gr, ins, 'global-ingress', pts=[(1070, 178), (1145, 178)], color='#2563eb')
+    pb.edge(gr, inj, 'global-ingress', pts=[(760, 220), (34, 220), (34, 290), (200, 290)], color='#2563eb')
+    pb.edge(gr, ins, 'global-ingress', pts=[(760, 220), (1486, 220), (1486, 290), (1320, 290)], color='#2563eb')
     pb.edge(inj, bej, '/api/', color='#2563eb')
     pb.edge(inj, edgej, '/assets/', pts=[(200, 290), (126, 290)], color='#059669')
     pb.edge(edgej, minj, 'S3 origin', color='#059669')
@@ -201,7 +207,7 @@ def p01_master(pb: PageBuilder):
     pb.edge(ctrl, rbkp, 'control / recovery cuts', color='#d97706', bidir=True)
     pb.edge(ctrl, sentr, 'telemetry + quorum 2/3', color='#d97706', bidir=True)
 
-    pb.note('Total default envelope: 31 healthy containers (5.50 GiB Compose limits) on 1 Windows 11/WSL2 host (logical simulation, NOT physical multi-DC separation).', y=942)
+    _runtime_resource_note(pb, y=924, h=58, fsize=7.8)
 
 
 def p02_business_process(pb: PageBuilder):
@@ -217,7 +223,7 @@ def p02_business_process(pb: PageBuilder):
         ('5. Tinjau Alamat Snapshot\nRead-only default_address\ndari owner shard (ruang lingkup P1)', B_CTRL),
         ('6. Pilih Pembayaran Simulasi\nQRIS / BANK_TRANSFER / E_WALLET\nHarga dihitung di PostgreSQL', B_CTRL),
         ('7. Kirim Checkout Atomik\nPOST /api/flashsale/checkout\nHeader: raw UUIDv4 Idempotency-Key', B_PG_PRI),
-        ('8. Verifikasi Hasil & Struk\n201 CREATED / 200 DUPLICATE\nGET /api/flashsale/orders/:key', B_PG_PRI),
+        ('8. Cek Order & Pembayaran\nGET /api/flashsale/orders/:key\nPOST /api/flashsale/orders/:id/pay\nPENDING → CONFIRMED; timeout 300s → EXPIRED', B_PG_PRI),
     ]
     xs = [36, 400, 764, 1128, 36, 400, 764, 1128]
     ys = [120, 120, 120, 120, 360, 360, 360, 360]
@@ -231,7 +237,7 @@ def p02_business_process(pb: PageBuilder):
         pb.edge(ids[i], ids[i + 1], f'Langkah {i+1}->{i+2}', color='#16a34a')
 
     # Outcomes & guarantees row
-    o_ok = pb.box('<b>Sukses Atomik: 201 CREATED</b><br/>Debit stok disjoin lokal + snapshot alamat<br/>+ SIMULATED_PAID + receipt UUID setelah SyncRep', 40, 560, 440, 110, **B_PG_PRI)
+    o_ok = pb.box('<b>Checkout Atomik: 201 CREATED / PENDING</b><br/>Default SIMULATED_PAID → CONFIRMED; defer_payment → PENDING<br/>POST /orders/:id/pay confirms; expireStaleOrders → EXPIRED at 300s', 40, 560, 440, 110, **B_PG_PRI)
     o_dup = pb.box('<b>Retry Idempoten: 200 DUPLICATE / 409 CONFLICT</b><br/>Same key+buyer+payload -> struk sama (barrier WAL);<br/>Beda buyer atau payload -> ditolak 409 IDEMPOTENCY_CONFLICT', 530, 560, 460, 110, **B_CTRL)
     o_rej = pb.box('<b>Penolakan Bisnis Jujur (Bukan Error Teknis)</b><br/>409 LOCAL_STOCK_UNAVAILABLE (shard lain masih ada) |<br/>409 SOLD_OUT (global habis) | 409 USER_LIMIT (kuota)', 1040, 560, 440, 110, **B_ERR)
     pb.edge(ids[7], o_ok, 'Commit Sync', pts=[(1240, 495), (260, 495)], color='#16a34a')
@@ -242,33 +248,33 @@ def p02_business_process(pb: PageBuilder):
 
 def p03_docker_networks(pb: PageBuilder):
     pb.title(
-        '03 | Docker Containerization, Resource Envelope (5.50 GiB) & 11 Isolated Networks',
-        'Project namespace teduh-multisite: 31 healthy containers, 15 scoped volumes, 11 segmented networks (docker-compose.yml + topology.cjs).'
+        '03 | Docker Containerization, Resource Envelope (6.25 GiB) & 11 Isolated Networks',
+        'Project namespace teduh-multisite: default 31 containers, 15 scoped volumes, 11 networks. One Windows 11 / Docker Desktop WSL2 host; Docker Engine reports 16 CPUs / 3.732 GiB RAM.'
     )
-    pb.box('<b>global-ingress</b> (Loopback 127.0.0.1:8080 -> global-router 96m -> ingress-j 96m + ingress-s 96m)', 40, 96, 1440, 62, **B_CTRL)
+    pb.box('<b>global ingress + site ingress</b>: 127.0.0.1:8080 → global-router nginx:1.28-alpine (96 MiB, HTTP :80) · WAF UA/SQLi/XSS/405 · 12 Honeypot · X-Forwarded-For $remote_addr<br/>ingress-j/s: nginx:1.28-alpine (2 × 96 MiB) · real-IP 3 rate zones checkout/login/API (10/5/50 r/s defaults, 429) · local HTML · /api and /assets routing', 40, 96, 1440, 62, **B_CTRL)
     pb.box('<b>JAKARTA SITE NETWORKS &amp; CONTAINERS (14 Kontainer)</b>', 40, 178, 700, 520, **Z_J)
     pb.box('<b>SURABAYA SITE NETWORKS &amp; CONTAINERS (14 Kontainer)</b>', 780, 178, 700, 520, **Z_S)
 
-    pb.box('<b>j-app</b>: backend-j-1, backend-j-2 (192m ea)<br/>redis-cache-j (64m), redis-session-j (64m), sentinel-j (32m)', 68, 224, 644, 96, **B_APP)
-    pb.box('<b>j-assets</b>: edge-j (64m + edge-j-cache vol)<br/>minio-j (256m + minio-j-data vol)', 68, 342, 644, 96, **B_CDN)
-    pb.box('<b>j-data</b>: pool-a-j, pool-b-j, pool-c-j (128m ea, :5432)<br/>pg-a-j (Pri 448m), pg-b-j (Sync 448m), pg-c-j (Pri 448m) + 3 PG vols', 68, 460, 644, 118, **B_PG_PRI)
+    pb.box('<b>j-app</b>: backend-j ×2 default (384 MiB ea; 2–4/site)<br/>redis:7-alpine session 64 MiB AOF · redis:7-alpine Sentinel 32 MiB (quorum 2/3)<br/>redis:7-alpine Cache 64 MiB tmpfs · maxmemory 48MB · allkeys-lru · requirepass', 68, 224, 644, 96, **B_APP)
+    pb.box('<b>j-assets</b>: edge-j nginx:1.28-alpine (64 MiB · cache 100 MiB LRU · TTL 5m · proxy_cache_lock · Express fallback)<br/>minio-j teduh-minio:local (256 MiB · 28 SHA-256 assets + data volume)', 68, 342, 644, 96, **B_CDN)
+    pb.box('<b>j-data</b>: teduh-pgpool:4.6-alpine (Pgpool-II 4.6), 3 × 128 MiB · 64 children · max_pool=2<br/>postgres:16-alpine (PG16): 3 × 448 MiB · shared_buffers=128MB · max_connections=150<br/>wal_keep_size=256MB · SyncRep FIRST 1 · .fenced refuses startup (exit 78)', 68, 460, 644, 118, **B_PG_PRI)
     pb.box('<b>xsite-db | xsite-session | xsite-assets</b><br/>Cross-site bridges strictly for WAL sync, Redis repl, &amp; MinIO fallback', 68, 600, 644, 72, **B_PG_SYNC)
 
-    pb.box('<b>s-app</b>: backend-s-1, backend-s-2 (192m ea)<br/>redis-cache-s (64m), redis-session-s (64m), sentinel-s (32m)', 808, 224, 644, 96, **B_APP)
-    pb.box('<b>s-assets</b>: edge-s (64m + edge-s-cache vol)<br/>minio-s (256m + minio-s-data vol)', 808, 342, 644, 96, **B_CDN)
-    pb.box('<b>s-data</b>: pool-a-s, pool-b-s, pool-c-s (128m ea, :5432)<br/>pg-a-s (Sync 448m), pg-b-s (Pri 448m), pg-c-s (Sync 448m) + 3 PG vols', 808, 460, 644, 118, **B_PG_PRI)
+    pb.box('<b>s-app</b>: backend-s ×2 default (384 MiB ea; 2–4/site)<br/>redis:7-alpine session 64 MiB AOF · redis:7-alpine Sentinel 32 MiB (quorum 2/3)<br/>redis:7-alpine Cache 64 MiB tmpfs · maxmemory 48MB · allkeys-lru · requirepass', 808, 224, 644, 96, **B_APP)
+    pb.box('<b>s-assets</b>: edge-s nginx:1.28-alpine (64 MiB · cache 100 MiB LRU · TTL 5m · proxy_cache_lock · Express fallback)<br/>minio-s teduh-minio:local (256 MiB · 28 SHA-256 assets + data volume)', 808, 342, 644, 96, **B_CDN)
+    pb.box('<b>s-data</b>: teduh-pgpool:4.6-alpine (Pgpool-II 4.6), 3 × 128 MiB · 64 children · max_pool=2<br/>postgres:16-alpine (PG16): 3 × 448 MiB · shared_buffers=128MB · max_connections=150<br/>wal_keep_size=256MB · SyncRep FIRST 1 · .fenced refuses startup (exit 78)', 808, 460, 644, 118, **B_PG_PRI)
     pb.box('<b>recovery-net</b> (Cross-Zone Management Link)<br/>Allows pg_dump, pg_basebackup, WAL archival, PCP attach/detach, Sentinel-r', 808, 600, 644, 72, **B_CTRL)
 
-    pb.box('<b>RECOVERY ZONE (3 Kontainer Long-Running + On-Demand asset-admin):</b> recovery-backup (128m + .multisite-recovery), redis-sentinel-r (32m + vol), + global-router (96m)', 40, 720, 1440, 78, **Z_R)
-    pb.box('<b>Total As-Built Envelope N=3 (31 Kontainer):</b> PG 6x448m (2,688m) + Pgpool 6x128m (768m) + BE 4x192m (768m) + Nginx 3x96m+2x64m (416m) + MinIO 512m + Redis/Sentinel 352m + Recovery 128m = <b>5,632 MiB (5.50 GiB)</b> / 15.48 GiB Docker VM RAM.', 40, 818, 1440, 72, **B_PG_SYNC)
+    pb.box('<b>Recovery / Control Containers</b><br/>recovery-backup (128 MiB) · redis-sentinel-r (32 MiB) · global-router (96 MiB)<br/>asset-admin runs on demand', 40, 720, 1440, 78, **B_CTRL)
+    _runtime_resource_note(pb, y=818, h=100, fsize=9)
 
 
 def p04_sharding_pgpool(pb: PageBuilder):
     pb.title(
         '04 | Database Sharding, Pgpool-II Read/Write Split & Cross-Site Synchronous Replication',
-        'No global write-primary: 4,096 virtual buckets + Cand 4a pool separation (writer=6, key=4, catalog=4).'
+        'No global write-primary: 4,096 virtual buckets + Compose defaults per backend (writer=10, key=8, catalog=6).'
     )
-    be = pb.box('<b>Stateless Express Router (multisite-shard-router.js)</b><br/>buyerBucket = (buyer_id * 37) % 4096 | keyBucket = uint32_be(sha256(uuid)) % 4096<br/>Memegang 3 pool per shard aktif: <b>writerPools (max=6)</b>, <b>keyPools (max=4)</b>, <b>catalogPools (max=4)</b>', 320, 96, 880, 84, **B_APP)
+    be = pb.box('<b>Stateless Express Router (multisite-shard-router.js)</b><br/>4,096 bucket: buyer_id × 37 and SHA-256(UUID) mappings<br/>Per shard pools: <b>writer=10</b>, <b>key=8</b>, <b>catalog=6</b> (Compose env defaults)', 320, 96, 880, 84, **B_APP)
 
     pa = pb.box('<b>pool-a-{j,s}</b> (Pgpool-II 4.6.1)<br/>dynamic children=64, max_pool=2<br/>writer->Pri | catalog->Standby', 70, 250, 410, 80, **B_APP)
     pb_b = pb.box('<b>pool-b-{j,s}</b> (Pgpool-II 4.6.1)<br/>dynamic children=64, max_pool=2<br/>writer->Pri | catalog->Standby', 555, 250, 410, 80, **B_APP)
@@ -346,12 +352,12 @@ def p06_escrow_redistribution(pb: PageBuilder):
 def p07_backend_autoscaling(pb: PageBuilder):
     pb.title(
         '07 | Stateless Backend Autoscaling, Nginx Dynamic Resolver & Shared Redis Sessions',
-        'Controlled by external backend-scaler.cjs (1-6 replicas per site) outside request path; verified +81.1% RPS on app-bound load.'
+        'Autoscaling daemon is running; live check 2026-12-01: baseline is 2+2 backends / 3 shards; DB and backend control loops tick every 5 seconds.'
     )
     cl = pb.box('<b>Klien / Browser / k6 -> global-router -> ingress-{j,s}</b><br/>Upstream Nginx: <b>server backend-{j,s}:3000 resolve</b> (Docker DNS valid=5s, max_fails=1, fail_timeout=5s)', 280, 96, 960, 68, **B_APP)
-    b1 = pb.box('<b>backend-j-1 (192m)</b><br/>Stateless Express', 160, 232, 260, 74, **B_APP)
-    b2 = pb.box('<b>backend-j-2 (192m)</b><br/>Stateless Express', 490, 232, 260, 74, **B_APP)
-    b3 = pb.box('<b>backend-j-3 (Scaled Out, 192m)</b><br/>Ditemukan DNS dalam &lt;=5s', 820, 232, 290, 74, **B_PG_PRI)
+    b1 = pb.box('<b>backend-j-1 (384 MiB)</b><br/>Stateless Express', 160, 232, 260, 74, **B_APP)
+    b2 = pb.box('<b>backend-j-2 (384 MiB)</b><br/>Stateless Express', 490, 232, 260, 74, **B_APP)
+    b3 = pb.box('<b>backend-j-3 (384 MiB)</b><br/>Within 2–4/site limit', 820, 232, 290, 74, **B_PG_PRI)
     pb.edge(cl, b1, 'RR', color='#2563eb')
     pb.edge(cl, b2, 'RR', color='#2563eb')
     pb.edge(cl, b3, 'Otomatis masuk RR pasca scale', color='#16a34a', dashed=True)
@@ -361,8 +367,8 @@ def p07_backend_autoscaling(pb: PageBuilder):
     pb.edge(b2, rs, 'Validasi Sesi', color='#2563eb')
     pb.edge(b3, rs, 'Sesi Utuh Tanpa Re-login', color='#16a34a')
 
-    bs = pb.box('<b>External Controller: scripts/multisite/backend-scaler.cjs</b> (Di Luar Request Path)<br/>Menjalankan docker compose up --scale backend-{j,s}=N, menunggu health check (--wait), verifikasi discovery Nginx.<br/>Bukan tujuan request load balancer!', 180, 520, 1160, 90, **B_CTRL)
-    pb.edge(bs, b3, 'Scale-out / Drain Scale-in (1-6/site)', pts=[(1370, 565), (1370, 269)], color='#d97706')
+    bs = pb.box('<b>Active Controller: db-scaler.cjs daemon (tick 5s)</b><br/>Live check 2026-12-01: running; runtime baseline is 3 DB shards and 2 backends/site.<br/>Controls DB SCALE_OUT/IN (2–4 shards) and Backend SCALE_BACKEND_OUT/IN (2–4/site); backend-scaler.cjs helper; adminHeaders(ctx).', 180, 520, 1160, 90, **B_CTRL)
+    pb.edge(bs, b3, 'Scale-out / Drain Scale-in (2–4/site)', pts=[(1370, 565), (1370, 269)], color='#d97706')
 
     emp = pb.box('<b>Batas Terukur (C8.6 vs C9 Cand 3b):</b> Pada beban CPU-bound (40c catalog/CPU): 2+2 -> 3+3 backend menaikkan RPS <b>+81.1%</b>. Sebaliknya pada saturasi DB 1,000 VU, 2+2 -> 3+3 menurunkan confirmed orders <b>-9.2%</b> (5,900 -> 5,357) akibat antrean lock/WAL -> wajib DB sharding.', 180, 650, 1160, 84, **B_PG_SYNC)
     pb.edge(bs, emp, '', color='#64748b', dashed=True)
@@ -524,6 +530,16 @@ def _draw_core_backbone(pb: PageBuilder, client_title: str, client_sub: str, cli
     return cli, nx, be, pri, red, stb
 
 
+def _runtime_resource_note(pb: PageBuilder, y=478, h=76, fsize=8.3):
+    pb.box(
+        '<b>Host:</b> Windows 11 / Docker Desktop WSL2 / 16 vCPU / Docker VM 3.732 GiB; Docker VHDX on C: Samsung 512 GB NVMe (2 NVMe drives detected). '
+        '<b>31 containers; Compose memory caps 6,400 MiB / 6.25 GiB.</b><br/>'
+        '<b>Image / RAM per instance:</b> nginx:1.28-alpine router+ingress 96 MiB, edge 64 MiB | teduh-backend:multisite 384 MiB | '
+        'teduh-pgpool:4.6-alpine 128 MiB | postgres:16-alpine DB 448 MiB, recovery-backup 128 MiB | redis:7-alpine session/cache 64 MiB, Sentinel 32 MiB | '
+        'teduh-minio:local 256 MiB | teduh-mc:local asset-admin on-demand, no mem_limit.',
+        28, y, pb.width - 56, h, fill='none', stroke='none', fcolor='#475569', fsize=fsize, align='left',
+    )
+
 def p13_ringkas_p1(pb: PageBuilder):
     pb.title(
         'P1 — Planning & Application Setup (Multi-Site Sharding)',
@@ -541,7 +557,7 @@ def p13_ringkas_p1(pb: PageBuilder):
     )
     drp = pb.box('<b>Rencana DRP: Backup 30s + Arsip WAL</b><br/>Target RTO &lt;= 300s · RPO &lt;= 60s', 30, 320, 330, 62, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
     pb.edge(stb, drp, 'backup plan', pts=[(1032, 351)], color='#64748b', dashed=True)
-    pb.note('Diagram P1 menetapkan stack inti (Nginx, Express, Redis Sentinel, Pgpool-II + PG16, DRP) yang dipertahankan utuh hingga P5.', y=515)
+    _runtime_resource_note(pb, y=478, h=76, fsize=8.3)
 
 
 def p14_ringkas_p2(pb: PageBuilder):
@@ -562,16 +578,16 @@ def p14_ringkas_p2(pb: PageBuilder):
     drp = pb.box('<b>Rencana DRP (dari P1)</b><br/>Backup 30s + Arsip WAL', 30, 315, 290, 58, fill='#f3e8ff', stroke='#9333ea', fcolor='#4c1d95')
     pb.edge(stb, drp, 'backup plan', pts=[(1032, 344)], color='#64748b', dashed=True)
 
-    pb.box('<b>Host Windows Docker (WSL2)</b><br/>Project: teduh-multisite · 5.50 GiB RAM', 30, 405, 290, 58, **B_CTRL)
+    pb.box('<b>Host Windows 11 / Docker Desktop (WSL2)</b><br/>Docker Engine: 16 vCPU / 3.732 GiB RAM<br/>Single-host boundary; Docker VHDX on C: Samsung NVMe', 30, 405, 290, 72, **B_CTRL)
     pb.box('<b>Jaringan App &amp; Ingress (Docker)</b><br/>global · j-app · s-app', 385, 405, 360, 58, **B_CTRL)
     pb.box('<b>Jaringan DB, Cache &amp; Recovery (Docker)</b><br/>j-data · s-data · recovery-net · xsite-*', 805, 405, 540, 58, **B_CTRL)
-    pb.note('Menambahkan orkestrasi Docker Compose (31 kontainer, 11 jaringan, volume persisten) tanpa menghilangkan komponen P1.', y=515)
+    _runtime_resource_note(pb, y=478, h=76, fsize=8.3)
 
 
 def p15_ringkas_p3(pb: PageBuilder):
     pb.title(
         'P3 — Stress Testing & Autoscaling (+ k6 & Scaler Eksternal)',
-        'Stack P1–P2 (Docker teduh-multisite) diuji beban k6 dan ditambah db-scaler & backend-scaler di luar jalur request.'
+        'Stack P1–P2 (Docker teduh-multisite) diuji beban k6; db-scaler daemon mengatur skala DB & backend di luar jalur request.'
     )
     _, _, be, _, _, _ = _draw_core_backbone(
         pb,
@@ -583,13 +599,13 @@ def p15_ringkas_p3(pb: PageBuilder):
         'Pgpool-II + PG16 Sync Standby', 'Baca Katalog &amp; Fan-out WAL',
         with_volumes=True, client_edge_lbl='workload'
     )
-    ctrl = pb.box('<b>Host Controller (db-scaler &amp; backend-scaler)</b><br/>Pantau CPU, Koneksi, Lock, Latensi, &amp; Gate DR', 385, 315, 355, 62, **B_CTRL)
+    ctrl = pb.box('<b>Active Host Controller: db-scaler.cjs</b><br/>2–4 shards + 2–4 backends/site · tick 5s<br/>Live check 2026-12-01: running', 385, 315, 355, 62, **B_CTRL)
     mig = pb.box('<b>Live Migration &amp; Docker Compose Scale</b><br/>Scale-Out 3-&gt;4 / Scale-In 4-&gt;3 + Readiness', 810, 315, 375, 62, **B_CTRL)
     pb.edge(ctrl, mig, 'scale decision', color='#d97706')
     pb.edge(mig, be, 'update kontainer', pts=[(997, 282), (865, 282), (865, 134)], color='#64748b', dashed=True)
 
     pb.box('<b>Fondasi P1–P2 Tetap Aktif</b><br/>Docker teduh-multisite · 11 Jaringan · DRP 30s + WAL', 30, 408, 1315, 52, **B_CTRL)
-    pb.note('Menambahkan beban k6 dan autoscaler eksternal di host; seluruh stack P1–P2 (Nginx, Express, Redis, Pgpool-II + PG16, Docker) tetap ada.', y=515)
+    _runtime_resource_note(pb, y=478, h=76, fsize=8.3)
 
 
 def p16_ringkas_p4(pb: PageBuilder):
@@ -623,7 +639,7 @@ def p16_ringkas_p4(pb: PageBuilder):
     pb.edge(rst, rec, 'restored state', pts=[(1067, 380), (750, 380)], color='#64748b', dashed=True)
     pb.edge(ack, rec, 'audit pra-replay', color='#475569')
     pb.edge(rec, aud, 'idempotent replay', color='#475569')
-    pb.note('Menambahkan eksekusi backup/WAL, fencing, restore volume Docker, dan audit ACK di atas seluruh komponen P1–P3.', y=515)
+    _runtime_resource_note(pb, y=478, h=76, fsize=8.3)
 
 
 def p17_ringkas_p5(pb: PageBuilder):
@@ -653,11 +669,11 @@ def p17_ringkas_p5(pb: PageBuilder):
     pb.edge(nx, be, 'fallback aset', pts=[(440, 168), (645, 168)], color='#64748b', dashed=True)
     pb.edge(adm, min_, 'upload / sync', pts=[(615, 415), (665, 415), (665, 342)], color='#64748b', dashed=True)
     pb.edge(min_, ast, 'SHA-256 valid', color='#d97706')
-    pb.note('Tidak ada komponen P1–P4 yang hilang: Nginx, Express, Redis Sentinel, Pgpool-II + PG16, Volume Docker, Scaler, &amp; DRP tetap ada.', y=515)
+    _runtime_resource_note(pb, y=478, h=76, fsize=8.3)
 
 
 def main():
-    mxfile = ET.Element('mxfile', {'host': 'Electron', 'modified': '2026-11-26T14:00:00.000Z', 'agent': 'TEDUH Z4 Builder', 'version': '24.7.17', 'type': 'device'})
+    mxfile = ET.Element('mxfile', {'host': 'Electron', 'modified': '2026-12-01T13:30:00.000Z', 'agent': 'TEDUH Z4 Builder', 'version': '24.7.17', 'type': 'device'})
     pages = [
         ('z4_p01', '01_Arsitektur_Master_Lengkap', p01_master),
         ('z4_p02', '02_Proses_Bisnis_Pengguna', p02_business_process),
@@ -693,3 +709,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

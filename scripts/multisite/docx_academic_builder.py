@@ -177,9 +177,9 @@ def add_cover_page(doc: Document, meta: dict):
         ('Anggota Kelompok', 'Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho'),
         ('NIM Anggota', '[NIM Masing-Masing Anggota — Lengkapi Sebelum Pengumpulan Resmi]'),
         ('Dosen Pengampu', 'Pak Yasin ([Nama Lengkap & Gelar Dosen])'),
-        ('Baseline & Konfigurasi', 'master @ 81109fa | Namespace: teduh-multisite | Default: 3 Shards (31 Kontainer, 5.50 GiB)'),
+        ('Baseline & Konfigurasi', 'master @ 22fed1c38176 | Namespace: teduh-multisite | Default: 3 Shards (31 Kontainer, 6,400 MiB / 6.25 GiB)'),
         ('Status Verifikasi Jujur', meta['honest_status']),
-        ('Tanggal Kompilasi Teknis', '26 November 2026'),
+        ('Tanggal Kompilasi Teknis', '1 Desember 2026'),
         ('Tanggal Pengumpulan Resmi', '[Tanggal Pengumpulan Resmi — Lengkapi Sebelum Penyerahan]'),
     ]
     tbl = doc.add_table(rows=len(rows), cols=2)
