@@ -271,7 +271,7 @@ def main():
                         '--disable-gpu',
                         '--no-sandbox',
                         f'--window-size={w_svg},{h_svg}',
-                        '--force-device-scale-factor=1.5',
+                    '--force-device-scale-factor=2',
                         f'--screenshot={png_path}',
                         html_path.as_uri(),
                     ],

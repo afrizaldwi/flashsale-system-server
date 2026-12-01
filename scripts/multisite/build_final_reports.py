@@ -1,6 +1,7 @@
 """Generate the exact six Indonesian academic reports covering 5 meetings (P1 Arch, P1 DRP, P2, P3, P4, P5) in Markdown and DOCX, plus portable final-submission packaging."""
 
 import json
+import re as regex
 import shutil
 import zipfile
 from pathlib import Path
@@ -25,20 +26,6 @@ def load_json(rel: str) -> dict:
 
 
 def main():
-    # Clean rebuild of active final-submission subdirs so zero legacy P6 files can persist
-    for d in (OUT_MD, OUT_DOCX, SUB_EVIDENCE, SUB_DIAGRAMS, SUB_SUPPORT):
-        if d.exists():
-            shutil.rmtree(d)
-        d.mkdir(parents=True, exist_ok=True)
-
-    # Copy canonical visual assets & JSON summaries so submission ZIP is 100% self-contained
-    for png in sorted(SRC_EVIDENCE.glob('*.png')):
-        shutil.copy2(png, SUB_EVIDENCE / png.name)
-    for png in sorted(SRC_EVIDENCE.glob('diagram_*.png')):
-        shutil.copy2(png, SUB_DIAGRAMS / png.name)
-    drawio_src = REDESIGN / 'diagrams' / 'TEDUH_MULTI_SITE.drawio'
-    shutil.copy2(drawio_src, SUB_DIAGRAMS / 'TEDUH_MULTI_SITE.drawio')
-
     json_summaries = [
         'q1-million/q1-summary.json',
         'q1-million-v4/v4-summary.json',
@@ -58,6 +45,32 @@ def main():
         'c11-dr/c11-dr-verification.json',
         'c13-final/c13-acceptance.json',
     ]
+    # Also cover every other literal load_json() used later in this builder.
+    # This keeps the cleanup below behind a complete evidence preflight.
+    required_json = set(json_summaries)
+    required_json.update(regex.findall(r"load_json\(['\"]([^'\"]+)['\"]\)", Path(__file__).read_text(encoding='utf-8')))
+    missing = [str(RES / rel) for rel in sorted(required_json) if not (RES / rel).is_file()]
+    if missing:
+        raise FileNotFoundError(
+            'Cannot rebuild final reports; required evidence inputs are missing:\n'
+            + '\n'.join(missing)
+        )
+
+    # Clean only after validating all required evidence, so a failed rebuild
+    # never erases the previously generated submission artifacts.
+    for d in (OUT_MD, OUT_DOCX, SUB_EVIDENCE, SUB_DIAGRAMS, SUB_SUPPORT):
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True, exist_ok=True)
+
+    # Copy canonical visual assets & JSON summaries so submission ZIP is 100% self-contained
+    for png in sorted(SRC_EVIDENCE.glob('*.png')):
+        shutil.copy2(png, SUB_EVIDENCE / png.name)
+    for png in sorted(SRC_EVIDENCE.glob('diagram_*.png')):
+        shutil.copy2(png, SUB_DIAGRAMS / png.name)
+    drawio_src = REDESIGN / 'diagrams' / 'TEDUH_MULTI_SITE.drawio'
+    shutil.copy2(drawio_src, SUB_DIAGRAMS / 'TEDUH_MULTI_SITE.drawio')
+
     for rel in json_summaries:
         shutil.copy2(RES / rel, SUB_EVIDENCE / Path(rel).name)
 

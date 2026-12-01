@@ -1,0 +1,3 @@
+frontend/**/*.css text eol=lf
+frontend/**/*.js text eol=lf
+frontend/**/*.svg text eol=lf
