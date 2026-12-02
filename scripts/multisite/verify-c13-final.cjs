@@ -14,10 +14,10 @@ async function main() {
   const stats = await (await fetch('http://127.0.0.1:8080/api/stats')).json();
   const health = await (await fetch('http://127.0.0.1:8080/api/health')).json();
 
-  await fetch('http://127.0.0.1:8080/_site/jakarta/assets/product-images/phone-x-v1.webp');
-  const cdnJ2 = await fetch('http://127.0.0.1:8080/_site/jakarta/assets/product-images/phone-x-v1.webp');
-  await fetch('http://127.0.0.1:8080/_site/surabaya/assets/product-images/phone-x-v1.webp');
-  const cdnS2 = await fetch('http://127.0.0.1:8080/_site/surabaya/assets/product-images/phone-x-v1.webp');
+  await fetch('http://127.0.0.1:8080/_site/site-j/assets/product-images/phone-x-v1.webp');
+  const cdnJ2 = await fetch('http://127.0.0.1:8080/_site/site-j/assets/product-images/phone-x-v1.webp');
+  await fetch('http://127.0.0.1:8080/_site/site-s/assets/product-images/phone-x-v1.webp');
+  const cdnS2 = await fetch('http://127.0.0.1:8080/_site/site-s/assets/product-images/phone-x-v1.webp');
 
   const manifestLines = fs.readFileSync('frontend/asset-manifest.sha256', 'utf8').trim().split(/\r?\n/).filter(Boolean);
   const manifestCount = manifestLines.length;

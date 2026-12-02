@@ -74,7 +74,7 @@ Get-Content ".multisite-recovery/teduh-multisite/scheduled/latest.json"
 ## 3. Langkah 3 — Demo Arsitektur Multi-Shard, Pgpool-II & Idempotency (`P2, P3`)
 
 ```powershell
-# A. Perlihatkan status node Primary & Sync Standby di Pgpool-II Jakarta & Surabaya
+# A. Perlihatkan status node Primary & Sync Standby di Pgpool-II Site J & Site S
 docker exec teduh-multisite-pool-a-j-1 pcp_node_info -h 127.0.0.1 -p 9898 -U pcp_admin -n 0 -w
 docker exec teduh-multisite-pg-a-j-1 psql -U postgres -d flashsale -c "SELECT application_name, state, sync_state FROM pg_stat_replication;"
 docker exec teduh-multisite-pg-b-s-1 psql -U postgres -d flashsale -c "SELECT application_name, state, sync_state FROM pg_stat_replication;"
@@ -100,7 +100,7 @@ Jelaskan di hadapan dosen:
 
 ### 4B. Demo Skala Backend Stateless (`2+2 -> 3+3 -> 2+2`) Tanpa Memutus Sesi
 ```powershell
-# Skala out Surabaya/Jakarta ke 3 replika per situs:
+# Skala out Site S/Site J ke 3 replika per situs:
 node scripts/multisite/backend-scaler.cjs --site=all --replicas=3
 # Cek storefront di http://127.0.0.1:8080 — sesi login Alya tetap aktif tanpa re-login karena tersimpan di Redis Sentinel!
 # Kembalikan ke konfigurasi default 2+2:
@@ -128,7 +128,7 @@ Get-ChildItem ".multisite-recovery/teduh-multisite/scheduled"
 
 > [!WARNING]
 > Skrip di bawah ini **MENGHENTIKAN / MERUSAK KONTENER & VOLUME** atau **MEMICU FAILOVER SITUS**. Jangan jalankan selama presentasi UI utama kecuali memang sedang mendemokan uji pemulihan khusus di lingkungan terisolasi:
-> - `node scripts/multisite/verify-c7.cjs` -> memicu pemadaman seluruh situs Jakarta lalu Surabaya pada `teduh-multisite` sebelum memulihkannya kembali (`pg_rewind` + `PROTECTED`).
+> - `node scripts/multisite/verify-c7.cjs` -> memicu pemadaman seluruh situs Site J lalu Site S pada `teduh-multisite` sebelum memulihkannya kembali (`pg_rewind` + `PROTECTED`).
 > - `node scripts/multisite/verify-r4-dr.cjs` -> berjalan pada namespace terisolasi **`teduh-ms-r4`** (menghapus semua volume di fixture `teduh-ms-r4` setelah selesai), membutuhkan waktu beberapa menit dan RAM/CPU besar.
 
 ---

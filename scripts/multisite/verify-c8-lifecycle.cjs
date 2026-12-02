@@ -129,8 +129,8 @@ async function main() {
     sqlExec(ctx, `pg-${s.id}-${siteShort(s.primarySite)}`, 'TRUNCATE TABLE order_items, orders, shard_tx.key_bindings, shard_tx.buyer_quota, shard_tx.transfers, shard_tx.retired_buckets RESTART IDENTITY CASCADE;');
   }
   manifest = await bootstrapShards(ctx, manifest, { openWindow: true, resetRights: true, syntheticBuyers: true });
-  await api('POST', '/_site/jakarta/api/admin/reload-manifest');
-  await api('POST', '/_site/surabaya/api/admin/reload-manifest');
+  await api('POST', '/_site/site-j/api/admin/reload-manifest');
+  await api('POST', '/_site/site-s/api/admin/reload-manifest');
 
   // Place occupied orders across demo users 1, 2, 3 and synthetic buyers 1000..1020 BEFORE scaling
   const seedOrders = [];
@@ -348,20 +348,20 @@ async function main() {
 
   // ==================== C8.6: Backend Elasticity (2 -> 3 -> 2) ====================
   await scaleBackends(ctx, 3, 3);
-  const activeJ3 = await listActiveBackendIds(ctx, 'jakarta');
-  const activeS3 = await listActiveBackendIds(ctx, 'surabaya');
-  assert.equal(activeJ3.length, 3, `Expected 3 Jakarta backends active, got ${activeJ3.length}`);
-  assert.equal(activeS3.length, 3, `Expected 3 Surabaya backends active, got ${activeS3.length}`);
+  const activeJ3 = await listActiveBackendIds(ctx, 'site-j');
+  const activeS3 = await listActiveBackendIds(ctx, 'site-s');
+  assert.equal(activeJ3.length, 3, `Expected 3 Site J backends active, got ${activeJ3.length}`);
+  assert.equal(activeS3.length, 3, `Expected 3 Site S backends active, got ${activeS3.length}`);
   await scaleBackends(ctx, 2, 2);
-  const activeJ2 = await listActiveBackendIds(ctx, 'jakarta');
-  const activeS2 = await listActiveBackendIds(ctx, 'surabaya');
+  const activeJ2 = await listActiveBackendIds(ctx, 'site-j');
+  const activeS2 = await listActiveBackendIds(ctx, 'site-s');
   assert.equal(activeJ2.length, 2);
   assert.equal(activeS2.length, 2);
 
   fs.writeFileSync(path.join(out6, 'c8-6-verification.json'), JSON.stringify({
     ok: true,
-    expandedBackends: { jakarta: activeJ3, surabaya: activeS3 },
-    restoredBackends: { jakarta: activeJ2, surabaya: activeS2 },
+    expandedBackends: { 'site-j': activeJ3, 'site-s': activeS3 },
+    restoredBackends: { 'site-j': activeJ2, 'site-s': activeS2 },
     controllerHistory: loadState(ctx).history,
   }, null, 2));
 

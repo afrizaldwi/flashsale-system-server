@@ -158,7 +158,7 @@ def main():
     r1_md = f"""# Laporan Pertemuan 1 — Spesifikasi Arsitektur Sistem
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
@@ -169,7 +169,7 @@ def main():
 
 Dokumen pertama Pertemuan 1 ini menetapkan **spesifikasi arsitektur lengkap sistem** lintas lima pertemuan praktikum untuk platform e-commerce flash sale **TEDUH** (arsitektur *Elastic Multi-Site Sharding*). Sesuai arahan kuliah oleh **Pak Yasin**, perancangan infrastruktur awan tidak dimulai dari sekadar memilih daftar perangkat atau memperbanyak replika secara buta, melainkan berangkat dari **kebutuhan proses bisnis transaksional** serta identifikasi titik sumbatan tulis (*write bottleneck*) dan *single point of failure*.
 
-Arsitektur ini menolak rancangan lama *global single-primary database* karena seluruh transaksi penulisan keranjang multi-item akan mengantre pada satu node induk tunggal meski jumlah backend maupun replika baca diperbanyak. Sebagai solusi terdistribusi, penulisan dipecah menjadi **shard database independen (default `3` shard aktif, minimum `2`, dapat bertambah elastis menjadi `4` ke atas)** yang disebar bersilang di dua domain kegagalan logis (**Jakarta** dan **Surabaya**) ditambah **Zona Recovery & Control Plane** di luar jalur request HTTP.
+Arsitektur ini menolak rancangan lama *global single-primary database* karena seluruh transaksi penulisan keranjang multi-item akan mengantre pada satu node induk tunggal meski jumlah backend maupun replika baca diperbanyak. Sebagai solusi terdistribusi, penulisan dipecah menjadi **shard database independen (default `3` shard aktif, minimum `2`, dapat bertambah elastis menjadi `4` ke atas)** yang disebar bersilang di dua domain kegagalan logis (**Site J** dan **Site S**) ditambah **Zona Recovery & Control Plane** di luar jalur request HTTP.
 
 ---
 
@@ -239,7 +239,7 @@ Setiap pengunjung dan pembeli melewati alur bisnis penuh dari penjelajahan katal
 - **Database Partitioned & SyncRep:** Setiap shard memiliki Pgpool-II dengan *read/write split* (`num_init_children = 64`), Primary PostgreSQL 16 sebagai penulis tunggal per shard, dan Sync Standby di situs pasangan (`synchronous_commit = on`, `FIRST 1`) agar transaksi `201 CREATED` terjamin lintas situs sebelum diakui. Backend terhubung menggunakan peran *least-privilege* `teduh_app` (`FLASH_APP_DB_USER`), dengan dukungan batas waktu pembayaran `PAYMENT_TIMEOUT_SECONDS=300` (`PENDING -> CONFIRMED / EXPIRED`).
 - **Pemisahan Pool, Circuit Breaker, & Optimasi Write-Path:** Jalur kunci idempotensi lintas shard dipisahkan ke pool khusus (`keyPools`, default Compose `8`) di luar pool penulis (`writerPools`, default Compose `10`) dengan kueri 1-RTT CTE sehingga memangkas waktu eksekusi lintas shard secara signifikan. Backend juga dilengkapi *circuit breaker* (`CIRCUIT_BREAKER_POOL_THRESHOLD=5`) yang menolak checkout dengan `503` saat pool DB jenuh untuk mencegah *avalanche effect*.
 - **Keamanan Berlapis (WAF, Honeypot, Rate-Limit Real-IP, & Proteksi Cache):** `global-router.conf` memblokir User-Agent scanner (`sqlmap`, `nikto`, `nmap`, dll.) dan pola SQLi/XSS/Path Traversal serta menyediakan endpoint *honeypot* (`/.env`, `/.git`, `/wp-login.php`, dll.) yang mengembalikan `403 JSON` dan mencatat `SECURITY_EVENT` ke `stderr`. `site-ingress.conf.template` mengekstrak IP asli via `set_real_ip_from` agar `limit_req` berlaku per pengguna. Selain itu, `AUTH_SECRET` wajib seragam antar instans, `/api/admin/*` wajib menyertakan `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`), dan `redis-cache-{{j,s}}` diproteksi kata sandi (`FLASH_CACHE_REDIS_PASSWORD`).
-- **Keterbatasan Jujur Lingkungan Lokal:** Seluruh domain Jakarta, Surabaya, dan Zona Recovery tetap berjalan di atas **1 host lokal (single-node Docker)** dengan `1` `global-router` dan `1` `recovery-backup`. Detail risiko bencana, target `RTO/RPO`, *hard fencing*, dan SLA bulanan disajikan pada laporan Pertemuan 1 terpisah (**`02_P1_Disaster_Recovery_Plan.docx`**).
+- **Keterbatasan Jujur Lingkungan Lokal:** Seluruh domain Site J, Site S, dan Zona Recovery tetap berjalan di atas **1 host lokal (single-node Docker)** dengan `1` `global-router` dan `1` `recovery-backup`. Detail risiko bencana, target `RTO/RPO`, *hard fencing*, dan SLA bulanan disajikan pada laporan Pertemuan 1 terpisah (**`02_P1_Disaster_Recovery_Plan.docx`**).
 """
     reports.append(('01_P1_Spesifikasi_Arsitektur_Sistem', {
         'meeting_label': 'Pertemuan 1 (Dokumen 1/2) — Spesifikasi Arsitektur Sistem',
@@ -255,7 +255,7 @@ Setiap pengunjung dan pembeli melewati alur bisnis penuh dari penjelajahan katal
     r2_md = f"""# Laporan Pertemuan 1 — Disaster Recovery Plan (DRP)
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
@@ -272,7 +272,7 @@ Laporan ini adalah dokumen **kedua yang berdiri sendiri pada Pertemuan 1** sebag
 
 ## 2. Arsitektur Zona Recovery, Cadangan Terjadwal, dan Arsip WAL Kontinu
 
-Agar skenario terburuk (hancurnya kedua situs aktif Jakarta dan Surabaya serentak) tidak memusnahkan seluruh salinan cadangan, Zona Recovery memisahkan tiga jalur artefak persisten di `.multisite-recovery/<project>/`:
+Agar skenario terburuk (hancurnya kedua situs aktif Site J dan Site S serentak) tidak memusnahkan seluruh salinan cadangan, Zona Recovery memisahkan tiga jalur artefak persisten di `.multisite-recovery/<project>/`:
 1. **Cut Fisik + Logis Konsisten Lintas Shard (`/recovery/cuts/`):** `backup-manager.cjs` mengeksekusi **`pg_basebackup`** fisik ditambah **`pg_dump -Fc`** per shard aktif beserta validasi digest SHA-256 dan snapshot kepemilikan topologi.
 2. **Backup Terjadwal Otomatis (`30 detik`, Retensi `4`):** Kontainer `recovery-backup` menjalankan loop cadangan setiap `30 detik` terhadap seluruh shard aktif, disertai pemeriksaan daftar isi `pg_restore --list` & pembersihan otomatis.
 3. **Arsip WAL Kontinu (`/recovery-wal`):** Setiap Primary & Standby PostgreSQL mengirim segmen WAL kontinu ke penyimpanan recovery terpisah (`archive_mode=on`), menjadi jembatan krusial antara titik *cut* terakhir hingga detik terjadinya bencana.
@@ -306,8 +306,8 @@ Untuk menjawab risiko **situs padam lalu menyala ulang (split-brain)**, desain D
 
 | Skenario Pengujian | Deskripsi Gangguan yang Disuntikkan | Kriteria Kelulusan |
 |---|---|---|
-| **Kegagalan Backend Satu Situs** | Matikan seluruh backend Express Jakarta saat trafik aktif | Pemindahan rute ke situs sehat tanpa putus sesi maupun duplikasi order (`200 DUPLICATE`). |
-| **Padam Total Situs Simetris (Jakarta & Surabaya)** | Matikan seluruh layanan 1 situs secara penuh bergantian | Promosi standby sukses `RTO <= 300s`, `0` pesanan terkonfirmasi hilang. |
+| **Kegagalan Backend Satu Situs** | Matikan seluruh backend Express Site J saat trafik aktif | Pemindahan rute ke situs sehat tanpa putus sesi maupun duplikasi order (`200 DUPLICATE`). |
+| **Padam Total Situs Simetris (Site J & Site S)** | Matikan seluruh layanan 1 situs secara penuh bergantian | Promosi standby sukses `RTO <= 300s`, `0` pesanan terkonfirmasi hilang. |
 | **Isolasi Jaringan & Uji Split-Brain** | Putus `37` titik jaringan lintas situs dan coba nyalakan primary lama | Primary lama ditolak menulis dan ditolak booting (**`exit code 78`**). |
 | **Kontrol Negatif Restore Tanpa WAL Replay** | Hancurkan 2 salinan shard & pulihkan dari cut **tanpa WAL replay** | **Wajib melanggar `RPO > 60s (FAIL)`** guna membuktikan snapshot berkala saja tidak cukup. |
 | **Crash Koordinator Saat Migrasi Shard** | Hentikan koordinator tepat di tengah fase drain/migrasi | Resume otomatis via `topology.lock` dan jurnal dengan `0` selisih stok. |
@@ -336,7 +336,7 @@ Untuk menjawab risiko **situs padam lalu menyala ulang (split-brain)**, desain D
     r3_md = f"""# Laporan Pertemuan 2 — Containerization
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
@@ -357,7 +357,7 @@ Setiap domain kegagalan dipisahkan melalui subnet bridge Docker (`11` segmen jar
 
 **Tabel 2.1 — Inventaris Resmi `31` Kontainer Panjang-Umur (Default `3` Shard)**
 
-| Lapisan Layanan | Situs Jakarta | Situs Surabaya | Zona Recovery / Global | Jumlah Kontainer |
+| Lapisan Layanan | Situs Site J | Situs Site S | Zona Recovery / Global | Jumlah Kontainer |
 |---|---|---|---|---|
 | **Reverse Proxy Publik & WAF** | — | — | `global-router` (`nginx:1.28-alpine`) | **`1` Kontainer** |
 | **Ingress & Rate-Limit Per Situs** | `ingress-j` | `ingress-s` | — | **`2` Kontainer** |
@@ -448,7 +448,7 @@ function keyBucketOf(rawUuid, m = loadManifest()) {{
     r4_md = f"""# Laporan Pertemuan 3 — Stress Testing dan Autoscaling
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
@@ -589,7 +589,7 @@ Dengan menyuntikkan RTT WAN realistis **`16 ms` pada replikasi sinkron**, jangka
     r5_md = f"""# Laporan Pertemuan 4 — Disaster Recovery Test dan Restore
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
@@ -633,9 +633,9 @@ runBackupContainerExec(
 
 | Skenario Pengujian | Gangguan yang Disuntikkan & Cakupan Situs | Linimasa Terukur (`T0 -> Pulih -> Protected`) | RTO / RPO Terukur | Integritas Data & Verifikasi ACK |
 |---|---|---|---|---|
-| **Henti Penuh Situs Jakarta** | Seluruh kontainer situs Jakarta dimatikan saat checkout aktif berjalan | `T0` Stop -> Promosi + Fencing **`43,627 ms` (`43,6s`)** -> `pg_rewind` failback **`101,587 ms`** -> `PROTECTED` | **RTO `43,6s`**, **RPO `0s`** | `3` order saat degraded + `2` saat protected, `0` order hilang, `113` entri jurnal, **`.fenced exit 78 PASS`**. |
-| **Henti Penuh Situs Surabaya** | Seluruh kontainer situs Surabaya dimatikan simetris | `T0` Stop -> Failover ke Jakarta **`37,423 ms` (`37,4s`)** -> `pg_rewind` failback **`78,945 ms`** -> `PROTECTED` | **RTO `37,4s`**, **RPO `0s`** | Membuktikan simetri penuh dua arah Jakarta <-> Surabaya. |
-| **Kegagalan Semua Backend Jakarta** | Semua container Express di Jakarta (`backend-j-1/2`) dimatikan serentak saat trafik | `T0` Kill -> Global Router reroute -> **`{sc_allbe['rtoSeconds']}s`** pulih | **RTO `{sc_allbe['rtoSeconds']}s`**, `0` lost (`{sc_allbe['ackedVerified']}/{sc_allbe['ackedVerified']}`) | **`{sc_allbe['ackedVerified']}/{sc_allbe['ackedVerified']}`** full-snapshot ACK utuh (`{sc_allbe['mismatches']}` mismatch), sesi Redis tetap valid. |
+| **Henti Penuh Situs Site J** | Seluruh kontainer situs Site J dimatikan saat checkout aktif berjalan | `T0` Stop -> Promosi + Fencing **`43,627 ms` (`43,6s`)** -> `pg_rewind` failback **`101,587 ms`** -> `PROTECTED` | **RTO `43,6s`**, **RPO `0s`** | `3` order saat degraded + `2` saat protected, `0` order hilang, `113` entri jurnal, **`.fenced exit 78 PASS`**. |
+| **Henti Penuh Situs Site S** | Seluruh kontainer situs Site S dimatikan simetris | `T0` Stop -> Failover ke Site J **`37,423 ms` (`37,4s`)** -> `pg_rewind` failback **`78,945 ms`** -> `PROTECTED` | **RTO `37,4s`**, **RPO `0s`** | Membuktikan simetri penuh dua arah Site J <-> Site S. |
+| **Kegagalan Semua Backend Site J** | Semua container Express di Site J (`backend-j-1/2`) dimatikan serentak saat trafik | `T0` Kill -> Global Router reroute -> **`{sc_allbe['rtoSeconds']}s`** pulih | **RTO `{sc_allbe['rtoSeconds']}s`**, `0` lost (`{sc_allbe['ackedVerified']}/{sc_allbe['ackedVerified']}`) | **`{sc_allbe['ackedVerified']}/{sc_allbe['ackedVerified']}`** full-snapshot ACK utuh (`{sc_allbe['mismatches']}` mismatch), sesi Redis tetap valid. |
 | **Isolasi Jaringan & Uji Split-Brain** | Pemutusan **`{sc_net['disconnectedEdgesCount']}` titik jaringan** + percobaan boot primary terpartisi | `T0` Cut -> Fence & promosi **`{sc_net['failoverRtoSec']}s`** -> Boot ditolak **`exit {sc_net['fencedOldPrimaryExitCode']}`** -> Rejoin `pg_rewind` | **RTO `{sc_net['failoverRtoSec']}s`**, `0` lost (`{sc_net['ackedVerified']}/{sc_net['ackedVerified']}`) | **`{sc_net['ackedVerified']}/{sc_net['ackedVerified']}`** full-snapshot ACK terverifikasi utuh (`0` mismatch), `0` split-brain write. |
 | **Crash Koordinator Saat Migrasi** | Kill koordinator tepat pada fase `sync_init` dan `drained_buckets` | Crash -> Baca journal + `topology.lock` -> Lanjutkan state aman | Pulih Otomatis | `auditOk: true`, `3` shard akhir sehat, konservasi stok `0` selisih setelah resume. |
 | **Restore Dari Backup Terjadwal `30s`** | Pulihkan ke volume bersih langsung dari `.dump` terjadwal `30s` (`{sc_sched['scheduleId']}/a.dump`) | `T0` Wipe shard -> `pg_restore` -> Verifikasi payload penuh **`{sc_sched['rtoSeconds']}s`** | **RTO `{sc_sched['rtoSeconds']}s`** | **`{sc_sched['shardAAcksVerified']}/{sc_sched['preDestroyShardAOrders']}`** full-snapshot ACK shard kembali utuh (`0` missing, `{sc_sched['mismatches']}` mismatch). |
@@ -657,9 +657,9 @@ Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu
 
 ## 5. Tangkapan Layar Verifikasi Failover & Pemulihan Langsung di Browser
 
-![Gambar 4.3 Pra-Padam: Seluruh Shard PROTECTED streaming|sync Antara Jakarta dan Surabaya](../evidence/dr_01_protected_pre_outage.png)
+![Gambar 4.3 Pra-Padam: Seluruh Shard PROTECTED streaming|sync Antara Site J dan Site S](../evidence/dr_01_protected_pre_outage.png)
 
-![Gambar 4.4 Saat Insiden Jakarta Padam Total (DEGRADED): Surabaya Mengambil Alih Seluruh Trafik, Sesi & Aset](../evidence/dr_02_jakarta_outage_degraded.png)
+![Gambar 4.4 Saat Insiden Site J Padam Total (DEGRADED): Site S Mengambil Alih Seluruh Trafik, Sesi & Aset](../evidence/dr_02_site-j_outage_degraded.png)
 
 ![Gambar 4.5 Pasca Failback: pg_rewind Berhasil & Seluruh Shard Kembali Ke Status PROTECTED](../evidence/dr_03_post_recovery_protected.png)
 """
@@ -677,7 +677,7 @@ Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu
     r6_md = f"""# Laporan Pertemuan 5 — Content Delivery Network (CDN)
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
@@ -696,7 +696,7 @@ Laporan ini merupakan laporan resmi **Pertemuan 5 — Content Delivery Network (
 
 ## 2. Alur Dual-Origin Object Storage MinIO (`SHA-256`) & Edge Caching Layer
 
-1. **Publikasi Kembar & Manifest Kriptografis:** Layanan manajemen **`asset-admin`** mengunggah seluruh **`{c13['minioAssetCount']['manifest']}` aset statis** (gambar WebP produk, logo SVG, banner, serta bundel JS/CSS bertanda hash 16-hex) secara sinkron ke **`minio-j` (Jakarta)** dan **`minio-s` (Surabaya)**, memverifikasi setiap checksum terhadap **`frontend/asset-manifest.sha256`**, dan menyimpan cadangan snapshot bersih ke Zona Recovery (`.multisite-recovery/<project>/asset-snapshots/`).
+1. **Publikasi Kembar & Manifest Kriptografis:** Layanan manajemen **`asset-admin`** mengunggah seluruh **`{c13['minioAssetCount']['manifest']}` aset statis** (gambar WebP produk, logo SVG, banner, serta bundel JS/CSS bertanda hash 16-hex) secara sinkron ke **`minio-j` (Site J)** dan **`minio-s` (Site S)**, memverifikasi setiap checksum terhadap **`frontend/asset-manifest.sha256`**, dan menyimpan cadangan snapshot bersih ke Zona Recovery (`.multisite-recovery/<project>/asset-snapshots/`).
 2. **Kebijakan Cache Edge Terukur (`infra/multisite/nginx/cdn-edge.conf.template` & `docker-compose.yml`):** Parameter runtime baku disetel ke **`FLASH_CACHE_SIZE=100m`** (`1m` saat uji eviction paksa), **`FLASH_CACHE_TTL=5m`**, `inactive=30m`, **`proxy_cache_lock on`** (menyatukan lonjakan dingin paralel ke 1 fetch origin saja), serta **`proxy_cache_use_stale`** saat origin tersendat:
 
 ```nginx
@@ -732,7 +732,7 @@ location ~ "^/assets/((product-images|branding|banners)/[A-Za-z0-9][A-Za-z0-9._-
 | Pengujian CDN / MinIO | Skenario Terukur yang Dijalankan | Hasil Faktual Tercatat | Status |
 |---|---|---|---|
 | **Dual Upload & Audit SHA-256** | `asset-admin upload` & pemeriksaan objek di `minio-j` dan `minio-s` | **`{c13['minioAssetCount']['j']}/{c13['minioAssetCount']['manifest']}`** (`minio-j`) & **`{c13['minioAssetCount']['s']}/{c13['minioAssetCount']['manifest']}`** (`minio-s`) cocok `frontend/asset-manifest.sha256` | **PASS** |
-| **Siklus Cache `MISS -> HIT -> EXPIRED`** | Penarikan melalui `/_site/jakarta` & `/_site/surabaya` lalu verifikasi hangat akhir | Transisi nyata header **`X-Cache-Status: MISS -> HIT -> EXPIRED`**; kedua situs melaporkan **`HIT`** pada status hangat | **PASS** |
+| **Siklus Cache `MISS -> HIT -> EXPIRED`** | Penarikan melalui `/_site/site-j` & `/_site/site-s` lalu verifikasi hangat akhir | Transisi nyata header **`X-Cache-Status: MISS -> HIT -> EXPIRED`**; kedua situs melaporkan **`HIT`** pada status hangat | **PASS** |
 | **LRU Cache Eviction Nyata** | Setel zona edge berkapasitas kecil `1m` dan banjiri aset beragam | Eviction otomatis Nginx LRU memangkas isi cache disk dari **`76` berkas menjadi `36` berkas** tanpa error HTTP | **PASS** |
 | **Failover Edge & Origin Lintas Situs** | Matikan `edge-j`, lalu matikan `minio-j` di tengah permintaan gambar | `ingress-j` membelok ke **`edge-s`**, dan `edge-s` otomatis memakai **`minio-j`/`minio-s`** backup origin (`200 OK`) | **PASS** |
 | **Pemulihan Aset Bencana Total** | Musnahkan kedua container + volume `minio-j` & `minio-s`, lalu jalankan `asset-admin restore` | Seluruh `28/28` aset pulih dari snapshot zona recovery dalam fase infra `53,3s / 64,5s` (RTO total `{sc_full1['serviceRtoExactSeconds']}s` / `{sc_full2['serviceRtoExactSeconds']}s`), **`200 OK`** | **PASS** |
@@ -823,7 +823,7 @@ Hasil uji membuktikan bahwa arsitektur CDN + Object Storage TEDUH berhasil melin
 
     readme_sub = f"""# TEDUH Elastic Multi-Site Flash Sale E-Commerce — Final Academic Submission Package
 
-**Kelompok 1 · Program Studi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5**  
+**Kelompok 1 · Program Studi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5**  
 **Mata Kuliah:** Cloud Computing · **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tim Penyusun:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho *(isi NIM masing-masing pada halaman sampul sebelum penyerahan)*  
 **Arsitektur Kanonik:** Revision 2 — Elastic Multi-Site Sharding (`Cand 4a`, Default `N=3` Shards, `31` Kontainer)  

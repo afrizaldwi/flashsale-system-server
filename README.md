@@ -4,13 +4,13 @@ TEDUH is a local Docker Desktop implementation of an **Elastic Multi-Site Sharde
 
 > **Historical Legacy Manifests:** Historical single-primary files ([docker-compose.legacy-single-primary.yml](docker-compose.legacy-single-primary.yml), `docker-compose.p3.yml`, `docker-compose.p4.yml`, `docker-compose.p5.yml`) are retained **strictly as historical evidence**. The promoted default architecture in `docker-compose.yml` uses Revision 2 multi-site sharding with **3 default shards (`a, b, c`)**, configurable `min=2` and resource-bounded `max=4+`.
 >
-> **Single Physical Host Boundary:** Simulated `jakarta`, `surabaya`, and `recovery` zones run on a single Windows 11 Docker Desktop WSL2 host with separate Compose service labels, networks, and named volumes. They validate distributed logic, fencing, replication, and isolation, **not** true physical geographic disaster independence.
+> **Single Physical Host Boundary:** Simulated `site-j`, `site-s`, and `recovery` zones run on a single Windows 11 Docker Desktop WSL2 host with separate Compose service labels, networks, and named volumes. They validate distributed logic, fencing, replication, and isolation, **not** true physical geographic disaster independence.
 
 ---
 
 ## Architecture Overview (`N = 3` Default = `31` Containers)
 
-- **Global Entry:** `global-router` (`nginx:1.28-alpine`, `127.0.0.1:8080`, `backlog=4096`, `keepalive 256`) routes health-aware traffic between `ingress-j` (Jakarta) and `ingress-s` (Surabaya).
+- **Global Entry:** `global-router` (`nginx:1.28-alpine`, `127.0.0.1:8080`, `backlog=4096`, `keepalive 256`) routes health-aware traffic between `ingress-j` (Site J) and `ingress-s` (Site S).
 - **Stateless App Tier:** `backend-j` and `backend-s` (`2+2` default, `1–4` per site scalable) run `SHARDING_MODE=multisite`, caching `topology-manifest.json` (`250ms` + instant reload) without querying a central DB registry on the checkout hot path.
 - **Database Sharding Tier (`a, b, c` + dynamic `d..n`):**
   - **PostgreSQL 16 + Synchronous Standby:** `pg-a-j` (**Pri A**) ↔ `pg-a-s`, `pg-b-s` (**Pri B**) ↔ `pg-b-j`, `pg-c-j` (**Pri C**) ↔ `pg-c-s` (`FIRST 1` synchronous streaming replication in `PROTECTED` mode).
@@ -60,7 +60,7 @@ Set these environment variables in `.env.multisite.local` before initialization 
 | Inspect cluster scaler decision | `node scripts/multisite/db-scaler.cjs observe` |
 | Execute dry-run / live scaler step | `node scripts/multisite/db-scaler.cjs step --dry-run` |
 | Scale backends (`J`, `S`) | `node scripts/multisite/backend-scaler.cjs 3 3` |
-| Simulate site failover / failback | `node scripts/multisite/ha-coordinator.cjs failover-site jakarta` / `recover-site jakarta` |
+| Simulate site failover / failback | `node scripts/multisite/ha-coordinator.cjs failover-site site-j` / `recover-site site-j` |
 | Create & verify backup cut | `node scripts/multisite/backup-manager.cjs create manual` |
 | Browser E2E regression | `$env:BRAVE_BIN='C:\Program Files\Google\Chrome\Application\chrome.exe'; node tests/e2e/run-e2e.js --base-url=http://127.0.0.1:8080` |
 | Run isolated DR verification (`teduh-ms-dr`) | `$env:NODE_PATH='backend/node_modules'; node scripts/multisite/verify-c11-dr.cjs` |

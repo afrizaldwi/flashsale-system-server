@@ -84,27 +84,27 @@ async function main() {
   execCompose(ctx, ['up', '-d', '--no-build', '--wait', '--wait-timeout', '60', 'redis-session-j', 'redis-session-s', 'redis-cache-j', 'redis-cache-s', 'backend-j', 'backend-s']);
 
   // 1. Cross-replica & cross-site shared session test + backend replica stop
-  const login1 = await api('POST', '/_site/jakarta/api/session/demo-login', { body: { user_id: 1 } });
+  const login1 = await api('POST', '/_site/site-j/api/session/demo-login', { body: { user_id: 1 } });
   assert.equal(login1.status, 200);
   const cookie1 = login1.cookie;
 
   const backendsHitPre = new Set();
   for (let i = 0; i < 20; i++) {
-    const mon = await api('GET', '/_site/jakarta/api/monitor/summary');
+    const mon = await api('GET', '/_site/site-j/api/monitor/summary');
     assert.equal(mon.status, 200);
     backendsHitPre.add(mon.body.backend_id);
     if (backendsHitPre.size >= 2 && i >= 5) break;
     await new Promise((r) => setTimeout(r, 350));
   }
-  assert.ok(backendsHitPre.size >= 2, `Expected both jakarta backends hit, got ${[...backendsHitPre]}`);
+  assert.ok(backendsHitPre.size >= 2, `Expected both site-j backends hit, got ${[...backendsHitPre]}`);
 
   for (let i = 0; i < 7; i++) {
-    const s = await api('GET', '/_site/jakarta/api/session/me', { cookie: cookie1 });
+    const s = await api('GET', '/_site/site-j/api/session/me', { cookie: cookie1 });
     assert.equal(s.status, 200);
     assert.equal(s.body.id, 1);
   }
   for (let i = 0; i < 4; i++) {
-    const s = await api('GET', '/_site/surabaya/api/session/me', { cookie: cookie1 });
+    const s = await api('GET', '/_site/site-s/api/session/me', { cookie: cookie1 });
     assert.equal(s.status, 200);
     assert.equal(s.body.id, 1);
   }
@@ -113,12 +113,12 @@ async function main() {
   execDocker(ctx, ['stop', backendJ1]);
   const survivorsOk = [];
   for (let i = 0; i < 6; i++) {
-    const res = await api('GET', '/_site/jakarta/api/session/me', { cookie: cookie1 });
+    const res = await api('GET', '/_site/site-j/api/session/me', { cookie: cookie1 });
     assert.equal(res.status, 200);
     assert.equal(res.body.id, 1);
     survivorsOk.push(res.status);
   }
-  const crossSiteDuringOutage = await api('GET', '/_site/surabaya/api/session/me', { cookie: cookie1 });
+  const crossSiteDuringOutage = await api('GET', '/_site/site-s/api/session/me', { cookie: cookie1 });
   assert.equal(crossSiteDuringOutage.status, 200);
   assert.equal(crossSiteDuringOutage.body.id, 1);
   execCompose(ctx, ['up', '-d', '--no-build', '--wait', '--wait-timeout', '60', 'backend-j']);
@@ -194,7 +194,7 @@ async function main() {
   }
   assert.equal(roleJRejoined, 'slave', 'Restarted old Redis master must rejoin as replica (slave)');
 
-  // Restore Jakarta as master via SENTINEL FAILOVER for baseline symmetry
+  // Restore Site J as master via SENTINEL FAILOVER for baseline symmetry
   const failbackTarget = `${getContainerXsiteIp(ctx, 'redis-session-j')}:6379`;
   execDocker(ctx, ['exec', `${ctx.project}-redis-sentinel-j-1`, 'redis-cli', '-p', '26379', 'SENTINEL', 'FAILOVER', 'teduh-sessions']);
   let failbackOk = false;
@@ -210,26 +210,26 @@ async function main() {
 
   // 3. Site-local catalog cache: MISS -> HIT -> TTL expire -> invalidation -> Coalescing -> BYPASS outage
   flushCacheRedis(ctx, 'redis-cache-j');
-  const coldJ = await api('GET', '/_site/jakarta/api/products');
+  const coldJ = await api('GET', '/_site/site-j/api/products');
   assert.equal(coldJ.status, 200);
   assert.equal(coldJ.headers['x-catalog-cache'], 'MISS');
-  assert.equal(coldJ.headers['x-site-id'], 'jakarta');
+  assert.equal(coldJ.headers['x-site-id'], 'site-j');
 
-  const warmJ = await api('GET', '/_site/jakarta/api/products');
+  const warmJ = await api('GET', '/_site/site-j/api/products');
   assert.equal(warmJ.status, 200);
   assert.equal(warmJ.headers['x-catalog-cache'], 'HIT');
   assert.ok(Number(warmJ.headers['x-catalog-sample-age-ms']) <= 600);
 
   // Explicit invalidation
-  const invRes = await api('POST', '/_site/jakarta/api/admin/invalidate-catalog');
+  const invRes = await api('POST', '/_site/site-j/api/admin/invalidate-catalog');
   assert.equal(invRes.status, 200);
   assert.equal(invRes.body.invalidated, true);
-  const afterInvJ = await api('GET', '/_site/jakarta/api/products');
+  const afterInvJ = await api('GET', '/_site/site-j/api/products');
   assert.equal(afterInvJ.headers['x-catalog-cache'], 'MISS');
 
   // TTL expiration (> 500ms default)
   await new Promise((r) => setTimeout(r, 700));
-  const afterTtlJ = await api('GET', '/_site/jakarta/api/products');
+  const afterTtlJ = await api('GET', '/_site/site-j/api/products');
   assert.equal(afterTtlJ.headers['x-catalog-cache'], 'MISS');
 
   // Single-flight miss coalescing against single container replica (20 parallel calls)
@@ -245,38 +245,38 @@ async function main() {
   assert.equal(missCnt, 1, `Expected 1 DB origin MISS among 20 concurrent calls, got ${JSON.stringify(coalResults)}`);
   assert.equal(coalescedOrHitCnt, 19);
 
-  // Cache Redis outage fallback (BYPASS) in Jakarta while Surabaya keeps HITting independently
+  // Cache Redis outage fallback (BYPASS) in Site J while Site S keeps HITting independently
   execCompose(ctx, ['stop', 'redis-cache-j']);
   await new Promise((r) => setTimeout(r, 400));
 
   const bypassJ = [];
   for (let i = 0; i < 6; i++) {
-    const r = await api('GET', '/_site/jakarta/api/products');
+    const r = await api('GET', '/_site/site-j/api/products');
     assert.equal(r.status, 200);
     assert.equal(r.body.length, 8);
     bypassJ.push(r.headers['x-catalog-cache']);
   }
-  assert.ok(bypassJ.every((c) => c === 'BYPASS'), `Expected BYPASS on all Jakarta reads while cache stopped, got ${JSON.stringify(bypassJ)}`);
+  assert.ok(bypassJ.every((c) => c === 'BYPASS'), `Expected BYPASS on all Site J reads while cache stopped, got ${JSON.stringify(bypassJ)}`);
 
   flushCacheRedis(ctx, 'redis-cache-s');
-  await api('GET', '/_site/surabaya/api/products');
-  const surabayaStillHits = await api('GET', '/_site/surabaya/api/products');
-  assert.equal(surabayaStillHits.status, 200);
-  assert.equal(surabayaStillHits.headers['x-catalog-cache'], 'HIT');
+  await api('GET', '/_site/site-s/api/products');
+  const siteSStillHits = await api('GET', '/_site/site-s/api/products');
+  assert.equal(siteSStillHits.status, 200);
+  assert.equal(siteSStillHits.headers['x-catalog-cache'], 'HIT');
 
   // Recover redis-cache-j and verify HIT resumes after backoff window
   execCompose(ctx, ['up', '-d', '--no-build', '--wait', '--wait-timeout', '60', 'redis-cache-j']);
   let cacheRecovered = false;
   for (let i = 0; i < 20; i++) {
     await new Promise((r) => setTimeout(r, 300));
-    const r1 = await api('GET', '/_site/jakarta/api/products');
-    const r2 = await api('GET', '/_site/jakarta/api/products');
+    const r1 = await api('GET', '/_site/site-j/api/products');
+    const r2 = await api('GET', '/_site/site-j/api/products');
     if (r2.headers['x-catalog-cache'] === 'HIT') {
       cacheRecovered = true;
       break;
     }
   }
-  assert.equal(cacheRecovered, true, 'Jakarta catalog cache did not recover HIT mode after restart');
+  assert.equal(cacheRecovered, true, 'Site J catalog cache did not recover HIT mode after restart');
 
   const summary = {
     ok: true,
@@ -284,7 +284,7 @@ async function main() {
     project: ctx.project,
     sessionReplicaFailover: {
       backendsObservedPre: [...backendsHitPre],
-      jakartaSurvivorsOkCount: survivorsOk.length,
+      siteJSurvivorsOkCount: survivorsOk.length,
       crossSiteDuringOutageStatus: crossSiteDuringOutage.status,
     },
     sentinelSessionFailover: {
@@ -294,7 +294,7 @@ async function main() {
       existingSessionPreservedUserId: meAfterFailover.body.id,
       postFailoverLoginStatus: login3AfterFailover.status,
       oldMasterRejoinedRole: roleJRejoined,
-      failbackRestoredJakarta: failbackOk,
+      failbackRestoredSite J: failbackOk,
     },
     catalogCache: {
       coldHeader: coldJ.headers['x-catalog-cache'],
@@ -304,7 +304,7 @@ async function main() {
       afterTtlHeader: afterTtlJ.headers['x-catalog-cache'],
       coalescingBurst: { total: 20, miss: missCnt, coalescedOrHit: coalescedOrHitCnt },
       outageFallbackHeadersJ: bypassJ,
-      surabayaIndependentHitDuringJOutage: surabayaStillHits.headers['x-catalog-cache'],
+      site-sIndependentHitDuringJOutage: siteSStillHits.headers['x-catalog-cache'],
       recoveredCacheHitsJ: cacheRecovered,
     },
   };

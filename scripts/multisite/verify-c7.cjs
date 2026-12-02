@@ -74,8 +74,8 @@ async function main() {
     sqlExec(ctx, `pg-${s.id}-${siteShort(s.primarySite)}`, 'TRUNCATE TABLE order_items, orders, shard_tx.key_bindings, shard_tx.buyer_quota, shard_tx.transfers RESTART IDENTITY CASCADE;');
   }
   manifest = await bootstrapShards(ctx, manifest, { openWindow: true, resetRights: true });
-  await api('POST', '/_site/jakarta/api/admin/reload-manifest');
-  await api('POST', '/_site/surabaya/api/admin/reload-manifest');
+  await api('POST', '/_site/site-j/api/admin/reload-manifest');
+  await api('POST', '/_site/site-s/api/admin/reload-manifest');
 
   const cookies = await loginAll();
   const preJOrders = [
@@ -85,9 +85,9 @@ async function main() {
   ];
   for (const o of preJOrders) assert.equal(o.status, 201);
 
-  // 1. Simulate full Jakarta site outage & execute fencing + failover to Surabaya
+  // 1. Simulate full Site J site outage & execute fencing + failover to Site S
   const tJFail0 = Date.now();
-  const jFailover = await failoverSite(ctx, 'jakarta');
+  const jFailover = await failoverSite(ctx, 'site-j');
   const jFailoverMs = Date.now() - tJFail0;
 
   // Verify stale fenced primary REFUSES to start writable (.fenced -> exit 78)
@@ -102,45 +102,45 @@ async function main() {
   assert.equal(fencedRefusalExit, 78, `Expected exit 78 fencing refusal on pg-a-j, got ${fencedRefusalExit}: ${fencedRefusalMsg}`);
   assert.match(fencedRefusalMsg, /FENCING REFUSAL/);
 
-  // Verify Sentinel failover in Surabaya + all 3 shards writable in DEGRADED mode via Surabaya & global router!
+  // Verify Sentinel failover in Site S + all 3 shards writable in DEGRADED mode via Site S & global router!
   await new Promise((r) => setTimeout(r, 4500)); // allow 3-Sentinel (2/3: s+r) quorum election if just stopped
-  const survRdyS = await api('GET', '/_site/surabaya/api/session/ready');
-  assert.equal(survRdyS.status, 200, `Session not ready on Surabaya during Jakarta outage: ${survRdyS.text}`);
+  const survRdyS = await api('GET', '/_site/site-s/api/session/ready');
+  assert.equal(survRdyS.status, 200, `Session not ready on Site S during Site J outage: ${survRdyS.text}`);
 
   const degradedCookies = await loginAll();
   const duringJOrders = [
-    await placeOrder(degradedCookies[1], 1, 4, '/_site/surabaya'), // healthy shard b in DEGRADED mode
-    await placeOrder(degradedCookies[2], 2, 4, '/_site/surabaya'), // promoted shard c on pg-c-s
+    await placeOrder(degradedCookies[1], 1, 4, '/_site/site-s'), // healthy shard b in DEGRADED mode
+    await placeOrder(degradedCookies[2], 2, 4, '/_site/site-s'), // promoted shard c on pg-c-s
     await placeOrder(degradedCookies[3], 3, 4),                    // promoted shard a via global router `/`
   ];
   for (const o of duringJOrders) {
-    assert.equal(o.status, 201, `Checkout failed during Jakarta outage: ${o.status} ${o.text}`);
+    assert.equal(o.status, 201, `Checkout failed during Site J outage: ${o.status} ${o.text}`);
     assert.equal(o.headers['x-durability-mode'], 'DEGRADED');
-    assert.equal(o.headers['x-site-id'], 'surabaya');
+    assert.equal(o.headers['x-site-id'], 'site-s');
   }
 
-  // Verify Jakarta cannot accept traffic while down
-  const deadJProbe = await api('GET', '/_site/jakarta/api/health');
-  assert.ok(deadJProbe.status >= 500, `Expected dead Jakarta ingress failure, got ${deadJProbe.status}`);
+  // Verify Site J cannot accept traffic while down
+  const deadJProbe = await api('GET', '/_site/site-j/api/health');
+  assert.ok(deadJProbe.status >= 500, `Expected dead Site J ingress failure, got ${deadJProbe.status}`);
 
-  // 2. Recover Jakarta (rejoin via pg_rewind -> REPROTECTING -> PROTECTED -> home switchover)
+  // 2. Recover Site J (rejoin via pg_rewind -> REPROTECTING -> PROTECTED -> home switchover)
   const tJRec0 = Date.now();
-  const jRecover = await recoverSite(ctx, 'jakarta', { restoreHome: true });
+  const jRecover = await recoverSite(ctx, 'site-j', { restoreHome: true });
   const jRecoverMs = Date.now() - tJRec0;
 
   // Allow Sentinels to notice recovered redis-session-j & check post-failback PROTECTED orders
   await new Promise((r) => setTimeout(r, 1500));
   const postJCookies = await loginAll();
   const postJOrders = [
-    await placeOrder(postJCookies[1], 1, 5, '/_site/jakarta'),
-    await placeOrder(postJCookies[3], 3, 5, '/_site/jakarta'),
+    await placeOrder(postJCookies[1], 1, 5, '/_site/site-j'),
+    await placeOrder(postJCookies[3], 3, 5, '/_site/site-j'),
   ];
   for (const o of postJOrders) {
     assert.equal(o.status, 201, `Post-recovery checkout failed: ${o.status} ${o.text}`);
     assert.equal(o.headers['x-durability-mode'], 'PROTECTED');
   }
 
-  // Verify pre-outage + during-outage orders are still durably visible in Surabaya & Jakarta!
+  // Verify pre-outage + during-outage orders are still durably visible in Site S & Site J!
   const histUser3 = await api('GET', '/api/flashsale/orders', { cookie: postJCookies[3] });
   assert.equal(histUser3.status, 200);
   const histIds3 = new Set(histUser3.body.map((o) => o.id));
@@ -148,28 +148,28 @@ async function main() {
   assert.ok(histIds3.has(duringJOrders[2].body.order.id), 'Mid-failover order missing on shard a');
   assert.ok(histIds3.has(postJOrders[1].body.order.id), 'Post-failback order missing on shard a');
 
-  // 3. Simulate full Surabaya site outage & failover to Jakarta
+  // 3. Simulate full Site S site outage & failover to Site J
   const tSFail0 = Date.now();
-  const sFailover = await failoverSite(ctx, 'surabaya');
+  const sFailover = await failoverSite(ctx, 'site-s');
   const sFailoverMs = Date.now() - tSFail0;
 
-  const survRdyJ = await api('GET', '/_site/jakarta/api/session/ready');
+  const survRdyJ = await api('GET', '/_site/site-j/api/session/ready');
   assert.equal(survRdyJ.status, 200);
   const degradedJCookies = await loginAll();
   const duringSOrders = [
-    await placeOrder(degradedJCookies[1], 1, 7, '/_site/jakarta'), // promoted shard b on pg-b-j
-    await placeOrder(degradedJCookies[2], 2, 7, '/_site/jakarta'), // degraded shard c on pg-c-j
-    await placeOrder(degradedJCookies[3], 3, 7),                   // global `/` routed to jakarta
+    await placeOrder(degradedJCookies[1], 1, 7, '/_site/site-j'), // promoted shard b on pg-b-j
+    await placeOrder(degradedJCookies[2], 2, 7, '/_site/site-j'), // degraded shard c on pg-c-j
+    await placeOrder(degradedJCookies[3], 3, 7),                   // global `/` routed to site-j
   ];
   for (const o of duringSOrders) {
-    assert.equal(o.status, 201, `Checkout failed during Surabaya outage: ${o.status} ${o.text}`);
+    assert.equal(o.status, 201, `Checkout failed during Site S outage: ${o.status} ${o.text}`);
     assert.equal(o.headers['x-durability-mode'], 'DEGRADED');
-    assert.equal(o.headers['x-site-id'], 'jakarta');
+    assert.equal(o.headers['x-site-id'], 'site-j');
   }
 
-  // 4. Recover Surabaya & restore full PROTECTED symmetric cluster
+  // 4. Recover Site S & restore full PROTECTED symmetric cluster
   const tSRec0 = Date.now();
-  const sRecover = await recoverSite(ctx, 'surabaya', { restoreHome: true });
+  const sRecover = await recoverSite(ctx, 'site-s', { restoreHome: true });
   const sRecoverMs = Date.now() - tSRec0;
 
   // Verify all 6 Pgpools UP & sync replication restored on A/B/C
@@ -200,10 +200,10 @@ async function main() {
     ok: true,
     timestamp: new Date().toISOString(),
     project: ctx.project,
-    jakartaOutage: { failoverMs: jFailoverMs, fencedExitCode: fencedRefusalExit, failover: jFailover, ordersPlacedDegraded: duringJOrders.length },
-    jakartaRecovery: { recoverMs: jRecoverMs, recover: jRecover, ordersPlacedProtected: postJOrders.length, zeroOrderLossVerifiedOnShardA: true },
-    surabayaOutage: { failoverMs: sFailoverMs, failover: sFailover, ordersPlacedDegraded: duringSOrders.length },
-    surabayaRecovery: { recoverMs: sRecoverMs, recover: sRecover },
+    siteJOutage: { failoverMs: jFailoverMs, fencedExitCode: fencedRefusalExit, failover: jFailover, ordersPlacedDegraded: duringJOrders.length },
+    siteJRecovery: { recoverMs: jRecoverMs, recover: jRecover, ordersPlacedProtected: postJOrders.length, zeroOrderLossVerifiedOnShardA: true },
+    siteSOutage: { failoverMs: sFailoverMs, failover: sFailover, ordersPlacedDegraded: duringSOrders.length },
+    site-sRecovery: { recoverMs: sRecoverMs, recover: sRecover },
     pgpoolsPostRecovery: poolSummary,
     auditBeforeReset: finalStats.body,
     journalEntries: journalLines,

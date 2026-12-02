@@ -358,7 +358,7 @@ async function main() {
   if (recomputeOnly) {
     for (const vus of vusLadder) {
       const r = JSON.parse(fs.readFileSync(path.join(OUT_DIR, `f2-wan16ms-${vus}vu.json`), 'utf8'));
-      const jProf = r.checkoutProfileSnap?.jakarta?.[0] || {};
+      const jProf = r.checkoutProfileSnap?.site-j?.[0] || {};
       wanLadder.push({
         wanRttMs: 16,
         vus,
@@ -384,7 +384,7 @@ async function main() {
       await new Promise((r) => setTimeout(r, 1500));
       for (const vus of vusLadder) {
         const r = runWanStep(`f2-wan16ms-${vus}vu`, { vus, duration: '20s', seed: 20261125 });
-        const jProf = r.checkoutProfileSnap?.jakarta?.[0] || {};
+        const jProf = r.checkoutProfileSnap?.site-j?.[0] || {};
         const row = {
           wanRttMs: 16,
           vus,

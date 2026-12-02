@@ -44,7 +44,7 @@ async function resetQ1Fixture(ctx, manifest, supplyBySku, maxPerUser = 50) {
     maxPerUser,
     supplyBySku,
   });
-  for (const s of ['jakarta', 'surabaya']) {
+  for (const s of ['site-j', 'site-s']) {
     for (let i = 0; i < 4; i++) {
       await fetch(`${BASE_URL}/_site/${s}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
       await fetch(`${BASE_URL}/_site/${s}/api/admin/invalidate-catalog`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});

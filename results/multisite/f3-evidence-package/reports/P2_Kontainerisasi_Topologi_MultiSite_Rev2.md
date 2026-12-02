@@ -9,11 +9,11 @@
 ## Bab II (P2) — Kontainerisasi Multi-Site, Jaringan, Pgpool-II & Isolasi Pool R2 (`Cand 4a`)
 
 ### 2.1 Topologi Layanan & Pemisahan Domain Kegagalan (`31` Kontainer Default `N = 3`)
-Konfigurasi baku `docker-compose.yml` + `docker-compose.shards.generated.yml` ([c2-verification.json](../../../results/multisite/c2-infra/c2-verification.json)) menjalankan **`31` kontainer sehat**: **`14` di Jakarta**, **`14` di Surabaya**, dan **`3` di zona pemulihan**, terpisah dalam **`11` jaringan Docker internal/terkendali** dan **`15` volume**.
+Konfigurasi baku `docker-compose.yml` + `docker-compose.shards.generated.yml` ([c2-verification.json](../../../results/multisite/c2-infra/c2-verification.json)) menjalankan **`31` kontainer sehat**: **`14` di Site J**, **`14` di Site S**, dan **`3` di zona pemulihan**, terpisah dalam **`11` jaringan Docker internal/terkendali** dan **`15` volume**.
 
 > **Disclosure Batasan Redundansi Fisik:** Kedua situs aktif dan zona recovery berjalan pada satu WSL2 VM host Windows 11 (`12` vCPU, `15.48 GiB` RAM, satu disk virtual `docker_data.vhdx`). Pemisahan ini membuktikan isolasi logis (*network partition*, *volume*, *fencing*), **bukan** redundansi geografis fisik multi-DC nyata.
 
-| Lapisan | Jakarta (`teduh.site=jakarta`) | Surabaya (`teduh.site=surabaya`) | Kontrol (`teduh.site=recovery`) | Peran Teknis |
+| Lapisan | Site J (`teduh.site=site-j`) | Site S (`teduh.site=site-s`) | Kontrol (`teduh.site=recovery`) | Peran Teknis |
 |---|---|---|---|---|
 | **Global Router** | — | — | `global-router` (`96m`) | Gerbang `127.0.0.1:8080`, *backlog 4096*, *keepalive 256* |
 | **Site Ingress** | `ingress-j` (`96m`) | `ingress-s` (`96m`) | — | Round-robin `backend-{j,s}` (`/api/`) & `edge-{j,s}` (`/assets/`) |
@@ -29,7 +29,7 @@ Konfigurasi baku `docker-compose.yml` + `docker-compose.shards.generated.yml` ([
 3. **Alur Transaksi Terpartisi & Optimasi `Cand 4a` (R2):**
    - Pada R2 dilakukan *component profiling* (`route`, `keyBinding`, `pool`, `begin`, `advisoryLock`, `fence`, `productLocks`, `writes`, `commit`, `walDelta`) pada `500-VU C-standard (40/60 multi-item, 30s)`: terungkap `reserveKeyExternal` semula memakai **5 SQL RTT** di atas `writerPools` yang sedang macet oleh `FOR UPDATE` (`crossShard avgTotal = 1,724.58 ms`).
    - Memisahkan **`keyPools` khusus (`MULTISITE_KEY_POOL_MAX=4`)** dan mengkoalesensikan `reserveKeyExternal` ke **1-RTT CTE** (`WITH fence AS MATERIALIZED ..., ins AS (...)`) pada **`Cand 4a`** meningkatkan order terkonfirmasi **`+22.2%` (`6,729 → 8,026` orders; `187.39 → 227.34 conf/s`, `0.00%` err)**, sekaligus memangkas rata-rata waktu server checkout **hampir separuh (`crossShard 1,724.58 → 926.00 ms`, `sameShard 970.58 → 508.62 ms`)**.
-   - Verifikasi keselamatan R2 ([r2-verification.json](../../../results/multisite/r2-opt/r2-verification.json)) juga membuktikan **`rebalanceSkewedStock()`** (memulihkan `409 LOCAL_STOCK_UNAVAILABLE` di shard `a` via transfer hak stok disjoin `b → a` menjadi `201 CREATED`) serta **4 skenario crash idempotensi lintas-shard** (`case2A..2D` incl. crash pasca-reservasi key, replay pasca-commit, migrasi fenced `503`, dan failover Jakarta → Surabaya → failback) lulus penuh dengan `0` pelanggaran audit.
+   - Verifikasi keselamatan R2 ([r2-verification.json](../../../results/multisite/r2-opt/r2-verification.json)) juga membuktikan **`rebalanceSkewedStock()`** (memulihkan `409 LOCAL_STOCK_UNAVAILABLE` di shard `a` via transfer hak stok disjoin `b → a` menjadi `201 CREATED`) serta **4 skenario crash idempotensi lintas-shard** (`case2A..2D` incl. crash pasca-reservasi key, replay pasca-commit, migrasi fenced `503`, dan failover Site J → Site S → failback) lulus penuh dengan `0` pelanggaran audit.
 
 ![Alur Kepemilikan Key Binding dan Transaksi Lokal Buyer Shard](evidence/diagram_P2_P3_Checkout_Ownership.png)
 

@@ -26,13 +26,13 @@ function defaultPolicy(overrides = {}) {
     backendCpuHighPct: Number(process.env.SCALER_BACKEND_CPU_HIGH_PCT || 75),
     backendCpuLowPct: Number(process.env.SCALER_BACKEND_CPU_LOW_PCT || 20),
     backendMinPerSite: Number(process.env.SCALER_BACKEND_MIN || 2),
-    backendMaxPerSite: Number(process.env.SCALER_BACKEND_MAX || 4),
+    backendMaxPerSite: Number(process.env.SCALER_BACKEND_MAX || 6),
     backendOutSustainTicks: Number(process.env.SCALER_BACKEND_OUT_TICKS || 2),
     backendInSustainTicks: Number(process.env.SCALER_BACKEND_IN_TICKS || 3),
     scaleOutSustainTicks: Number(process.env.SCALER_OUT_TICKS || 2),
     scaleInSustainTicks: Number(process.env.SCALER_IN_TICKS || 3),
     cooldownMs: Number(process.env.SCALER_COOLDOWN_MS || 6000),
-    ramBudgetMb: Number(process.env.SCALER_RAM_BUDGET_MB || 5200),
+    ramBudgetMb: Number(process.env.SCALER_RAM_BUDGET_MB || 16384),
     scaleInFloorShards: Number(process.env.SCALER_SCALE_IN_FLOOR || 0),
     ...overrides,
   };
@@ -82,6 +82,7 @@ function readDockerStats(ctx) {
     env: ctx.env,
     encoding: 'utf8',
     timeout: 20000,
+    maxBuffer: 16 * 1024 * 1024,
   }).trim();
   const map = new Map();
   for (const line of raw.split(/\r?\n/).filter(Boolean)) {

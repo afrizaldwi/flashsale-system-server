@@ -951,7 +951,7 @@
         '<strong>Spesifikasi Produk</strong>' +
         '<span class="card-meta-line">SKU Resmi: ' + u.escapeHtml(product.sku) + '</span>' +
         '<span class="card-meta-line">Kuota Sesi: ' + initialStock + ' unit (Maks ' + product.max_per_user + '/akun)</span>' +
-        '<span class="card-meta-line">Pengiriman: Gudang TEDUH, Jakarta</span>' +
+        '<span class="card-meta-line">Pengiriman: Gudang TEDUH, Site J</span>' +
         '</div>' +
         '<div class="pdp-box">' +
         '<strong>Ulasan Sesi Lokal (Tersimpan di Perangkat Anda)</strong>' +

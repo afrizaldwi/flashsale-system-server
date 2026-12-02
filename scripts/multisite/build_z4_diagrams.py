@@ -129,10 +129,10 @@ def p01_master(pb: PageBuilder):
     pb.edge(user, gr, 'HTTP :8080', color='#2563eb')
 
     # Site failure boundaries (wide center channel x=718..802 for clean cross-site Redis link)
-    pb.box('<b>JAKARTA SITE FAILURE DOMAIN</b> (teduh.site=jakarta | Nets: j-app, j-data, j-assets)', 24, 224, 692, 526, **Z_J)
-    pb.box('<b>SURABAYA SITE FAILURE DOMAIN</b> (teduh.site=surabaya | Nets: s-app, s-data, s-assets)', 804, 224, 692, 526, **Z_S)
+    pb.box('<b>SITE_J SITE FAILURE DOMAIN</b> (teduh.site=site-j | Nets: j-app, j-data, j-assets)', 24, 224, 692, 526, **Z_J)
+    pb.box('<b>SITE_S SITE FAILURE DOMAIN</b> (teduh.site=site-s | Nets: s-app, s-data, s-assets)', 804, 224, 692, 526, **Z_S)
 
-    # Jakarta components (left->right: edge/minio | backend | redis)
+    # Site J components (left->right: edge/minio | backend | redis)
     inj = pb.box('<b>ingress-j</b> (nginx:1.28-alpine 96 MiB)<br/>RR API -&gt; backend-j | /assets/ -&gt; edge-j (backup edge-s)', 200, 266, 350, 48, **B_APP)
     edgej = pb.box('<b>edge-j (Nginx)</b><br/>64 MiB | 100m LRU<br/>TTL 5m | MISS/HIT', 42, 340, 168, 52, **B_CDN)
     minj = pb.box('<b>minio-j (MinIO)</b><br/>256 MiB | 28 assets<br/>SHA-256', 42, 412, 168, 52, **B_CDN)
@@ -149,7 +149,7 @@ def p01_master(pb: PageBuilder):
     pgbj = pb.box('<b>pg-b-j (Sync Standby B)</b><br/>448m | Remote Flush Target', 274, 632, 195, 50, **B_PG_SYNC)
     pgcj = pb.box('<b>pg-c-j (Primary C)</b><br/>448m | Escrowed SKU Rights C', 504, 572, 195, 50, **B_PG_PRI)
 
-    # Surabaya mirrored (left->right: redis | backend | edge/minio) so xsite-session sits cleanly in center gap!
+    # Site S mirrored (left->right: redis | backend | edge/minio) so xsite-session sits cleanly in center gap!
     ins = pb.box('<b>ingress-s</b> (nginx:1.28-alpine 96 MiB)<br/>RR API -&gt; backend-s | /assets/ -&gt; edge-s (backup edge-j)', 970, 266, 350, 48, **B_APP)
     caches = pb.box('<b>redis-cache-s (64 MiB)</b><br/>TTL 500ms', 822, 338, 178, 48, **B_APP)
     sesss = pb.box('<b>redis-session-s (64 MiB)</b><br/>Async replica KV', 822, 390, 178, 48, **B_APP)
@@ -252,8 +252,8 @@ def p03_docker_networks(pb: PageBuilder):
         'Project namespace teduh-multisite: default 31 containers, 15 scoped volumes, 11 networks. One Windows 11 / Docker Desktop WSL2 host; Docker Engine reports 16 CPUs / 3.732 GiB RAM.'
     )
     pb.box('<b>global ingress + site ingress</b>: 127.0.0.1:8080 → global-router nginx:1.28-alpine (96 MiB, HTTP :80) · WAF UA/SQLi/XSS/405 · 12 Honeypot · X-Forwarded-For $remote_addr<br/>ingress-j/s: nginx:1.28-alpine (2 × 96 MiB) · real-IP 3 rate zones checkout/login/API (10/5/50 r/s defaults, 429) · local HTML · /api and /assets routing', 40, 96, 1440, 62, **B_CTRL)
-    pb.box('<b>JAKARTA SITE NETWORKS &amp; CONTAINERS (14 Kontainer)</b>', 40, 178, 700, 520, **Z_J)
-    pb.box('<b>SURABAYA SITE NETWORKS &amp; CONTAINERS (14 Kontainer)</b>', 780, 178, 700, 520, **Z_S)
+    pb.box('<b>SITE_J SITE NETWORKS &amp; CONTAINERS (14 Kontainer)</b>', 40, 178, 700, 520, **Z_J)
+    pb.box('<b>SITE_S SITE NETWORKS &amp; CONTAINERS (14 Kontainer)</b>', 780, 178, 700, 520, **Z_S)
 
     pb.box('<b>j-app</b>: backend-j ×2 default (384 MiB ea; 2–4/site)<br/>redis:7-alpine session 64 MiB AOF · redis:7-alpine Sentinel 32 MiB (quorum 2/3)<br/>redis:7-alpine Cache 64 MiB tmpfs · maxmemory 48MB · allkeys-lru · requirepass', 68, 224, 644, 96, **B_APP)
     pb.box('<b>j-assets</b>: edge-j nginx:1.28-alpine (64 MiB · cache 100 MiB LRU · TTL 5m · proxy_cache_lock · Express fallback)<br/>minio-j teduh-minio:local (256 MiB · 28 SHA-256 assets + data volume)', 68, 342, 644, 96, **B_CDN)
@@ -284,9 +284,9 @@ def p04_sharding_pgpool(pb: PageBuilder):
     pb.edge(be, pb_b, 'Buckets 1366..2730', color='#16a34a')
     pb.edge(be, pc, 'Buckets 2731..4095', color='#16a34a')
 
-    sga = pb.box('<b>SHARD A</b> (Seq: 1e12 + 1..)<br/><b>Primary: pg-a-j (Jakarta)</b><br/>Standby Sync: pg-a-s (Surabaya)<br/>Stok disjoin: SKU1=67, SKU2=17..', 70, 400, 410, 128, **B_PG_PRI)
-    sgb = pb.box('<b>SHARD B</b> (Seq: 2e12 + 1..)<br/><b>Primary: pg-b-s (Surabaya)</b><br/>Standby Sync: pg-b-j (Jakarta)<br/>Stok disjoin: SKU1=67, SKU2=17..', 555, 400, 410, 128, **B_PG_PRI)
-    sgc = pb.box('<b>SHARD C</b> (Seq: 3e12 + 1..)<br/><b>Primary: pg-c-j (Jakarta)</b><br/>Standby Sync: pg-c-s (Surabaya)<br/>Stok disjoin: SKU1=66, SKU2=16..', 1040, 400, 410, 128, **B_PG_PRI)
+    sga = pb.box('<b>SHARD A</b> (Seq: 1e12 + 1..)<br/><b>Primary: pg-a-j (Site J)</b><br/>Standby Sync: pg-a-s (Site S)<br/>Stok disjoin: SKU1=67, SKU2=17..', 70, 400, 410, 128, **B_PG_PRI)
+    sgb = pb.box('<b>SHARD B</b> (Seq: 2e12 + 1..)<br/><b>Primary: pg-b-s (Site S)</b><br/>Standby Sync: pg-b-j (Site J)<br/>Stok disjoin: SKU1=67, SKU2=17..', 555, 400, 410, 128, **B_PG_PRI)
+    sgc = pb.box('<b>SHARD C</b> (Seq: 3e12 + 1..)<br/><b>Primary: pg-c-j (Site J)</b><br/>Standby Sync: pg-c-s (Site S)<br/>Stok disjoin: SKU1=66, SKU2=16..', 1040, 400, 410, 128, **B_PG_PRI)
 
     pb.edge(pa, sga, 'teduh-writer->pg-a-j | teduh-catalog->pg-a-s', color='#16a34a')
     pb.edge(pb_b, sgb, 'teduh-writer->pg-b-s | teduh-catalog->pg-b-j', color='#16a34a')
@@ -424,16 +424,16 @@ def p09_drp_backup_wal(pb: PageBuilder):
 def p10_site_failover_fencing(pb: PageBuilder):
     pb.title(
         '10 | Whole-Site Outage State Machine: Fencing (exit 78), Promotion, Failback & Reprotection',
-        'Tested symmetrically in Jakarta (43.6s/48.5s RTO) and Surabaya (37.4s/46.1s RTO) outages plus 37-endpoint network isolation (63s).'
+        'Tested symmetrically in Site J (43.6s/48.5s RTO) and Site S (37.4s/46.1s RTO) outages plus 37-endpoint network isolation (63s).'
     )
     st1 = pb.box('<b>1. PROTECTED</b><br/>A, B, C: primary + sync standby (FIRST 1)<br/>0s RPO single-fault guarantee', 60, 120, 320, 96, **B_PG_PRI)
-    st2 = pb.box('<b>2. FENCING / UNKNOWN</b><br/>Jakarta outage / net-isolate (37 net edges)<br/>Acquire topology.lock; stop old nodes;<br/>Write <b>.fenced</b> flag (refuse boot <b>exit 78</b>)', 440, 120, 420, 96, **B_ERR)
-    st3 = pb.box('<b>3. DEGRADED</b><br/>Promote surviving Surabayan standbys (pg-a-s, pg-c-s);<br/>Keep pg-b-s writable; clear sync requirement;<br/>Detach failed nodes in Pgpool; route global-&gt;ingress-s', 920, 120, 540, 96, **B_CTRL)
+    st2 = pb.box('<b>2. FENCING / UNKNOWN</b><br/>Site J outage / net-isolate (37 net edges)<br/>Acquire topology.lock; stop old nodes;<br/>Write <b>.fenced</b> flag (refuse boot <b>exit 78</b>)', 440, 120, 420, 96, **B_ERR)
+    st3 = pb.box('<b>3. DEGRADED</b><br/>Promote surviving Site Sn standbys (pg-a-s, pg-c-s);<br/>Keep pg-b-s writable; clear sync requirement;<br/>Detach failed nodes in Pgpool; route global-&gt;ingress-s', 920, 120, 540, 96, **B_CTRL)
     pb.edge(st1, st2, 'Fault detected', color='#dc2626')
     pb.edge(st2, st3, 'Fence proven', color='#d97706')
 
     st4 = pb.box('<b>4. REPROTECTING (Failback pg_rewind)</b><br/>Old primary dilarang tulis (DR-S06 exit 78).<br/>Jalankan pg_rewind / basebackup dari primary baru,<br/>Clear .fenced, start ulang sebagai standby &amp; catch-up WAL', 440, 310, 620, 106, **B_APP)
-    pb.edge(st3, st4, 'Situs Jakarta pulih &amp; siap gabung', color='#2563eb')
+    pb.edge(st3, st4, 'Situs Site J pulih &amp; siap gabung', color='#2563eb')
 
     st5 = pb.box('<b>5. PROTECTED Restored</b><br/>Re-enable synchronous_standby_names FIRST 1;<br/>pcp_attach_node pada Pgpool-{a,b,c}-{j,s};<br/>Opsional planned switchover kembalikan home primary', 440, 485, 620, 100, **B_PG_PRI)
     pb.edge(st4, st5, 'streaming|sync verified', color='#16a34a')
@@ -447,9 +447,9 @@ def p10_site_failover_fencing(pb: PageBuilder):
 def p11_full_destructive_recovery(pb: PageBuilder):
     pb.title(
         '11 | Full Dual-Site Destruction Reconstruction (V2 Strict Pre-Replay Audit) vs DR-S07 Negative Control',
-        'All Jakarta & Surabaya volumes destroyed inside teduh-ms-r4 -> reconstructed in 175.1s & 183.8s (<= 300s SLA), 0 lost ACKs.'
+        'All Site J & Site S volumes destroyed inside teduh-ms-r4 -> reconstructed in 175.1s & 183.8s (<= 300s SLA), 0 lost ACKs.'
     )
-    loss = pb.box('<b>Bencana Total Kedua Situs (T0)</b><br/>Stop &amp; rm -f SEMUA 27 kontainer + 14 volume di Jakarta &amp; Surabaya<br/>(DB A/B/C, MinIO, Edge Cache, Redis Session/Sentinel/Cache, Ingress)<br/>Hanya Recovery Zone &amp; Manifest yang dipertahankan!', 140, 100, 1240, 88, **B_ERR)
+    loss = pb.box('<b>Bencana Total Kedua Situs (T0)</b><br/>Stop &amp; rm -f SEMUA 27 kontainer + 14 volume di Site J &amp; Site S<br/>(DB A/B/C, MinIO, Edge Cache, Redis Session/Sentinel/Cache, Ingress)<br/>Hanya Recovery Zone &amp; Manifest yang dipertahankan!', 140, 100, 1240, 88, **B_ERR)
 
     r1 = pb.box('<b>Fase 1: Infrastruktur Sesi &amp; CDN</b><br/>Up redis-session/sentinel/cache + minio-{j,s} + edge-{j,s}<br/><b>asset-admin restore</b> -&gt; 28 aset SHA-256 terverifikasi (53.3s / 64.5s)', 70, 240, 440, 110, **B_CDN)
     r2 = pb.box('<b>Fase 2: Rekonstruksi DB + WAL Replay</b><br/>restoreShardsFromCut(walReplay=true):<br/>Unpack base.tar.gz + replay /recovery-wal -&gt; Sync Standby (155.3s / 166.2s)', 550, 240, 440, 110, **B_PG_PRI)
@@ -472,13 +472,13 @@ def p12_cdn_minio_delivery(pb: PageBuilder):
         'API backends return metadata URLs only; browsers fetch static WebP & hashed JS/CSS bytes directly via Nginx CDN Edges.'
     )
     adm = pb.box('<b>asset-admin (mc CLI + SHA-256 Check)</b><br/>Upload 28 aset &amp; verifikasi frontend/asset-manifest.sha256<br/>Simpan snapshot pemulihan ke recovery zone', 80, 110, 390, 92, **B_CTRL)
-    mj = pb.box('<b>minio-j</b> (Origin Jakarta, 256m)<br/>Bucket: assets/ (28 SHA-256 files)', 120, 300, 270, 76, **B_CDN)
-    ms = pb.box('<b>minio-s</b> (Origin Surabaya, 256m)<br/>Bucket: assets/ (28 SHA-256 files)', 120, 450, 270, 76, **B_CDN)
+    mj = pb.box('<b>minio-j</b> (Origin Site J, 256m)<br/>Bucket: assets/ (28 SHA-256 files)', 120, 300, 270, 76, **B_CDN)
+    ms = pb.box('<b>minio-s</b> (Origin Site S, 256m)<br/>Bucket: assets/ (28 SHA-256 files)', 120, 450, 270, 76, **B_CDN)
     pb.edge(adm, mj, 'Dual verified upload J', color='#d97706')
     pb.edge(adm, ms, 'Dual verified upload S', pts=[(80, 156), (62, 156), (62, 488)], color='#d97706')
 
-    ej = pb.box('<b>edge-j</b> (Nginx Cache Jakarta, 64m)<br/>proxy_cache cdn_cache 100m LRU, TTL 5m<br/>MISS / HIT / EXPIRED / STALE + proxy_cache_lock', 535, 290, 355, 88, **B_CDN)
-    es = pb.box('<b>edge-s</b> (Nginx Cache Surabaya, 64m)<br/>proxy_cache cdn_cache 100m LRU, TTL 5m<br/>X-Edge-Site: surabaya, X-Cache-Status', 535, 444, 355, 88, **B_CDN)
+    ej = pb.box('<b>edge-j</b> (Nginx Cache Site J, 64m)<br/>proxy_cache cdn_cache 100m LRU, TTL 5m<br/>MISS / HIT / EXPIRED / STALE + proxy_cache_lock', 535, 290, 355, 88, **B_CDN)
+    es = pb.box('<b>edge-s</b> (Nginx Cache Site S, 64m)<br/>proxy_cache cdn_cache 100m LRU, TTL 5m<br/>X-Edge-Site: site-s, X-Cache-Status', 535, 444, 355, 88, **B_CDN)
 
     pb.edge(ej, mj, 'primary (J)', pts=[(535, 322), (390, 322)], color='#059669')
     pb.edge(es, ms, 'primary (S)', pts=[(535, 502), (390, 502)], color='#059669')
@@ -494,8 +494,8 @@ def p12_cdn_minio_delivery(pb: PageBuilder):
 
     br = pb.box('<b>Browser / Pelanggan (via global-router :8080)</b><br/>1) GET /api/products -&gt; dapat JSON + link /assets/product-images/*.webp<br/>2) GET /assets/... -&gt; dilayani Nginx CDN tanpa membebani PostgreSQL!<br/>Uji C6 &amp; R3: 1,000 VU CDN-only = <b>1,349.43 req/s</b> (34,483 reqs, p95=902.05 ms, 0% err) | LRU eviksi 76-&gt;36 file', 535, 110, 915, 108, **B_APP)
     fb = pb.box('<b>Emergency Fallback (@asset_backend_fallback):</b> Jika ke-2 edge mati (502/503/504), ingress meneruskan ke Express /frontend.', 535, 600, 915, 60, **B_CTRL)
-    pb.edge(br, ij, 'GET /assets/* via Jakarta', color='#2563eb')
-    pb.edge(br, is_, 'GET /assets/* via Surabaya', pts=[(1380, 218), (1380, 488)], color='#2563eb')
+    pb.edge(br, ij, 'GET /assets/* via Site J', color='#2563eb')
+    pb.edge(br, is_, 'GET /assets/* via Site S', pts=[(1380, 218), (1380, 488)], color='#2563eb')
     pb.edge(is_, fb, 'Hanya saat edge-j &amp; edge-s down', color='#d97706', dashed=True)
 
 

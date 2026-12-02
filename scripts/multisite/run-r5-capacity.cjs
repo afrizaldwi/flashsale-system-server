@@ -191,7 +191,7 @@ function build1MModel(r3, r1, wanResults) {
     const apiBandwidthMbps = Math.round(((readsPerSec * 4200 * 8) / 1e6) * 100) / 100; // ~4.2 KB JSON catalog response
     const cdnAssetBandwidthGbps = Math.round(((readsPerSec * 48000 * 8) / 1e9) * 100) / 100; // Separate Nginx Edge static offload
 
-    // Single-site survival (Jakarta OR Surabaya lost -> surviving site holds 100% primaries & API!)
+    // Single-site survival (Site J OR Site S lost -> surviving site holds 100% primaries & API!)
     const survivingSiteMinVcpu = Math.ceil(shardsRequired * 2.0 + totalBackends * 0.6 + 8);
     const survivingSiteMinRamGiB = Math.ceil(shardsRequired * 1.5 + totalBackends * 0.25 + 8);
 
@@ -308,7 +308,7 @@ async function main() {
       setWanProxyRtt(ctx, activeShards, rttMs);
       await new Promise((r) => setTimeout(r, 1500));
       const r = runBench(`r5-wan-${rttMs}ms-100vu`, { vus: 100, duration: '20s', seed: 20261125 });
-      const jProf = r.checkoutProfileSnap?.jakarta?.[0] || {};
+      const jProf = r.checkoutProfileSnap?.site-j?.[0] || {};
       wanResults.push({
         wanRttMs: rttMs,
         vus: 100,

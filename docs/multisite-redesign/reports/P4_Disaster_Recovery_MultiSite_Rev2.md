@@ -9,12 +9,12 @@
 ## Bab IV (P4) — Disaster Recovery Lintas Situs, Fencing, WAL Replay, Backup Terjadwal & Rekonstruksi Total Kedua Situs (`C7, C11 & R4`)
 
 ### 4.1 Mesin State Ketahanan & Kontrol Negatif `DR-S07` vs Pemulihan WAL `R4`
-Siklus pemulihan mengikuti transisi resmi `PROTECTED → FENCING → DEGRADED (exit 78 + .fenced) → REPROTECTING (pg_rewind) → PROTECTED`. Di samping `15/15` skenario `C11` (`teduh-ms-dr`: Jakarta failover `48.5s`, Surabaya `46.1s`, `DR-S09` `262s`, serta kontrol negatif `DR-S07` cut-only tanpa WAL replay yang menghasilkan **`rpoBoundaryAge = 117s > 60s` [`RPO FAIL`]**), audit lanjutan **R4** ([r4-dr-verification.json](../../../results/multisite/r4-dr/r4-dr-verification.json)) mengeksekusi **7 pengujian destruktif tambahan** pada proyek terisolasi `teduh-ms-r4` (port `18809`):
+Siklus pemulihan mengikuti transisi resmi `PROTECTED → FENCING → DEGRADED (exit 78 + .fenced) → REPROTECTING (pg_rewind) → PROTECTED`. Di samping `15/15` skenario `C11` (`teduh-ms-dr`: Site J failover `48.5s`, Site S `46.1s`, `DR-S09` `262s`, serta kontrol negatif `DR-S07` cut-only tanpa WAL replay yang menghasilkan **`rpoBoundaryAge = 117s > 60s` [`RPO FAIL`]**), audit lanjutan **R4** ([r4-dr-verification.json](../../../results/multisite/r4-dr/r4-dr-verification.json)) mengeksekusi **7 pengujian destruktif tambahan** pada proyek terisolasi `teduh-ms-r4` (port `18809`):
 
 | Skenario R4 Baru | Kondisi Gangguan & Pemulihan Teruji | Metrik & Audit Terukur (`PASS`) |
 |---|---|---|
-| **`DR-R4-ALL-BE-DOWN`** | Matikan seluruh replika `backend-j-1 & backend-j-2` bersamaan | **`RTO = 8s`**, Surabaya menangani 100% trafik (**`54/54` ACK**, `0` hilang) |
-| **`DR-R4-NET-ISOLATE`** | Putus total **seluruh 37 edge jaringan Docker** situs Jakarta | **`Failover RTO = 63s`**, `pg-a-j` ditolak **`exit 78`**, `pg_rewind` pulih, **`240/240` ACK (`0` hilang)** |
+| **`DR-R4-ALL-BE-DOWN`** | Matikan seluruh replika `backend-j-1 & backend-j-2` bersamaan | **`RTO = 8s`**, Site S menangani 100% trafik (**`54/54` ACK**, `0` hilang) |
+| **`DR-R4-NET-ISOLATE`** | Putus total **seluruh 37 edge jaringan Docker** situs Site J | **`Failover RTO = 63s`**, `pg-a-j` ditolak **`exit 78`**, `pg_rewind` pulih, **`240/240` ACK (`0` hilang)** |
 | **`DR-R4-CRASH-PROV-RETIRE`** | Injeksi crash kontroler di fase `sync_init` (`provisionShard`) & `drained_buckets` (`scaleInRetireShard`) | Keduanya dilanjutkan mulus oleh `resumePendingMigration()`, shard akhir `['a','b','c']`, **`auditOk: true`** |
 | **`DR-R4-SCHED-RESTORE`** | Hancurkan volume `pg-a-j/s`, pulihkan langsung dari **`/recovery/scheduled/sched-20261126T084024Z/a.dump`** | **`RTO = 29s`**, **`100/100`** order shard `a` pulih, stream standby `PROTECTED`, `auditOk: true` |
 | **`DR-R4-SHARD-PAIR-WAL-PASS`** | Hancurkan kedua salinan DB shard `a` lalu pulihkan **dengan WAL replay (`walReplay: true`)** | **`RTO = 29s`**, **`RPO = 0s`**, order pasca-cut `1000000000119` pulih utuh (kontras positif atas `DR-S07` cut-only `FAIL`) |
@@ -25,11 +25,11 @@ Siklus pemulihan mengikuti transisi resmi `PROTECTED → FENCING → DEGRADED (e
 
 ![Grafik Pemulihan Bencana R4 vs Kontrol Negatif DR-S07](evidence/chart_8_r4_dr_complete.png)
 
-### 4.2 Bukti Screenshot Live Siklus Outage Jakarta → Surabaya (`DEGRADED`) → Failback (`PROTECTED`)
+### 4.2 Bukti Screenshot Live Siklus Outage Site J → Site S (`DEGRADED`) → Failback (`PROTECTED`)
 
-![Dashboard Monitor Sebelum Gangguan (PROTECTED Jakarta-Surabaya)](evidence/dr_01_protected_pre_outage.png)
+![Dashboard Monitor Sebelum Gangguan (PROTECTED Site J-Site S)](evidence/dr_01_protected_pre_outage.png)
 
-![Dashboard Monitor Saat Outage Jakarta (Surabaya Aktif Menjawab)](evidence/dr_02_jakarta_outage_degraded.png)
+![Dashboard Monitor Saat Outage Site J (Site S Aktif Menjawab)](evidence/dr_02_site-j_outage_degraded.png)
 
 ![Dashboard Monitor Pasca-Failback pg_rewind ke Mode PROTECTED](evidence/dr_03_post_recovery_protected.png)
 

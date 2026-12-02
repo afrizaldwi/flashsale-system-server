@@ -46,9 +46,9 @@ function isCommitDoubt(error) {
 }
 
 function createMultisiteRouter() {
-  const site = process.env.TEDUH_SITE || 'jakarta';
+  const site = process.env.TEDUH_SITE || 'site-j';
   const manifestPath = process.env.TEDUH_MANIFEST_PATH || '/runtime/topology-manifest.json';
-  const siteShort = site === 'jakarta' ? 'j' : 's';
+  const siteShort = site === 'site-j' ? 'j' : 's';
   const catalogCacheUrl = process.env.CATALOG_CACHE_REDIS_URL || '';
 
   // TTL cache katalog produk di Redis.

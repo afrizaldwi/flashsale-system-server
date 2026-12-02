@@ -67,7 +67,7 @@ async function main() {
   }
   const baseSupply = { 1: 200, 2: 50, 3: 300, 4: 120, 5: 90, 6: 40, 7: 80, 8: 60 };
   manifest = await bootstrapShards(ctx, manifest, { openWindow: true, resetRights: true, syntheticBuyers: true, allowResetWithOrders: true, supplyBySku: baseSupply });
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     for (let i = 0; i < 4; i++) {
       await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
     }
@@ -157,18 +157,18 @@ async function main() {
   assert.equal(rAfterMig.status, 201, `Post-migration retry failed: ${rAfterMig.status} ${JSON.stringify(rAfterMig.body)}`);
   assert.equal(rAfterMig.headers['x-key-shard'], 'a', 'Key bucket must now be served by recipient shard a');
 
-  // ---- TEST 2D: Cross-shard checkout/retry across real site failover (Jakarta outage -> Surabaya DEGRADED -> failback) ----
-  const failBuyerA = findBuyerOnShard(manifest, 'a', usedA); // owner a (Jakarta primary -> promotes to Surabaya)
-  const { key: failKeyC } = findKeyOnShard(manifest, 'c'); // key c (Jakarta primary -> promotes to Surabaya)
+  // ---- TEST 2D: Cross-shard checkout/retry across real site failover (Site J outage -> Site S DEGRADED -> failback) ----
+  const failBuyerA = findBuyerOnShard(manifest, 'a', usedA); // owner a (Site J primary -> promotes to Site S)
+  const { key: failKeyC } = findKeyOnShard(manifest, 'c'); // key c (Site J primary -> promotes to Site S)
   const failBody = { user_id: failBuyerA, payment_method: 'QRIS', items: [{ product_id: 4, quantity: 1 }] };
-  const failRes = await failoverSite(ctx, 'jakarta');
+  const failRes = await failoverSite(ctx, 'site-j');
   assert.equal(failRes.ok, true);
 
   const cookieFailA = await loginBuyer(failBuyerA);
   const rDuringFailover = await postCheckout(cookieFailA, failKeyC, failBody);
-  assert.equal(rDuringFailover.status, 201, `Cross-shard checkout during Jakarta outage on Surabaya failed: ${rDuringFailover.status} ${JSON.stringify(rDuringFailover.body)}`);
+  assert.equal(rDuringFailover.status, 201, `Cross-shard checkout during Site J outage on Site S failed: ${rDuringFailover.status} ${JSON.stringify(rDuringFailover.body)}`);
 
-  const recRes = await recoverSite(ctx, 'jakarta');
+  const recRes = await recoverSite(ctx, 'site-j');
   assert.equal(recRes.ok, true);
   const rReplayAfterFailback = await postCheckout(cookieFailA, failKeyC, failBody);
   assert.equal(rReplayAfterFailback.status, 200);

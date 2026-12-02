@@ -123,17 +123,17 @@ async function main() {
   assert.equal(baselineRun2x2.ok, 40, `Expected 40/40 matched baseline requests ok: ${JSON.stringify(baselineRun2x2)}`);
 
   await scaleBackends(ctx, 3, 3);
-  const activeJ3 = await listActiveBackendIds(ctx, 'jakarta');
-  const activeS3 = await listActiveBackendIds(ctx, 'surabaya');
-  assert.equal(activeJ3.length, 3, `Expected 3 Jakarta backends active, got ${activeJ3.length}`);
-  assert.equal(activeS3.length, 3, `Expected 3 Surabaya backends active, got ${activeS3.length}`);
+  const activeJ3 = await listActiveBackendIds(ctx, 'site-j');
+  const activeS3 = await listActiveBackendIds(ctx, 'site-s');
+  assert.equal(activeJ3.length, 3, `Expected 3 Site J backends active, got ${activeJ3.length}`);
+  assert.equal(activeS3.length, 3, `Expected 3 Site S backends active, got ${activeS3.length}`);
 
   const expandedRun3x3 = await runMatchedSample('backend-3x3', 1460);
   assert.equal(expandedRun3x3.ok, 40, `Expected 40/40 matched expanded requests ok: ${JSON.stringify(expandedRun3x3)}`);
 
   await scaleBackends(ctx, 2, 2);
-  const activeJ2 = await listActiveBackendIds(ctx, 'jakarta');
-  const activeS2 = await listActiveBackendIds(ctx, 'surabaya');
+  const activeJ2 = await listActiveBackendIds(ctx, 'site-j');
+  const activeS2 = await listActiveBackendIds(ctx, 'site-s');
   assert.equal(activeJ2.length, 2);
   assert.equal(activeS2.length, 2);
 
@@ -171,8 +171,8 @@ async function main() {
     timestamp: new Date().toISOString(),
     dynamicShardReaderCheck: { shard: dynamicShard, poolJNodes, poolSNodes, readerRouting },
     matchedComparison: { baselineRun2x2, expandedRun3x3 },
-    expandedBackends: { jakarta: activeJ3, surabaya: activeS3 },
-    restoredBackends: { jakarta: activeJ2, surabaya: activeS2 },
+    expandedBackends: { 'site-j': activeJ3, 'site-s': activeS3 },
+    restoredBackends: { 'site-j': activeJ2, 'site-s': activeS2 },
     independentSqlAudit: { ok: sqlMismatch === 0, sqlOrdersTotal, skus: independentSqlAudit },
     finalApiAudit: finalApiAudit.body,
     controllerHistory: loadState(ctx).history,

@@ -45,9 +45,9 @@ runBackupContainerExec(
 
 | Skenario Pengujian | Gangguan yang Disuntikkan & Cakupan Situs | Linimasa Terukur (`T0 -> Pulih -> Protected`) | RTO / RPO Terukur | Integritas Data & Verifikasi ACK |
 |---|---|---|---|---|
-| **Henti Penuh Situs Jakarta** | Seluruh kontainer situs Jakarta dimatikan saat checkout aktif berjalan | `T0` Stop -> Promosi + Fencing **`43,627 ms` (`43,6s`)** -> `pg_rewind` failback **`101,587 ms`** -> `PROTECTED` | **RTO `43,6s`**, **RPO `0s`** | `3` order saat degraded + `2` saat protected, `0` order hilang, `113` entri jurnal, **`.fenced exit 78 PASS`**. |
-| **Henti Penuh Situs Surabaya** | Seluruh kontainer situs Surabaya dimatikan simetris | `T0` Stop -> Failover ke Jakarta **`37,423 ms` (`37,4s`)** -> `pg_rewind` failback **`78,945 ms`** -> `PROTECTED` | **RTO `37,4s`**, **RPO `0s`** | Membuktikan simetri penuh dua arah Jakarta <-> Surabaya. |
-| **Kegagalan Semua Backend Jakarta** | Semua container Express di Jakarta (`backend-j-1/2`) dimatikan serentak saat trafik | `T0` Kill -> Global Router reroute -> **`10s`** pulih | **RTO `10s`**, `0` lost (`36/36`) | **`36/36`** full-snapshot ACK utuh (`0` mismatch), sesi Redis tetap valid. |
+| **Henti Penuh Situs Site J** | Seluruh kontainer situs Site J dimatikan saat checkout aktif berjalan | `T0` Stop -> Promosi + Fencing **`43,627 ms` (`43,6s`)** -> `pg_rewind` failback **`101,587 ms`** -> `PROTECTED` | **RTO `43,6s`**, **RPO `0s`** | `3` order saat degraded + `2` saat protected, `0` order hilang, `113` entri jurnal, **`.fenced exit 78 PASS`**. |
+| **Henti Penuh Situs Site S** | Seluruh kontainer situs Site S dimatikan simetris | `T0` Stop -> Failover ke Site J **`37,423 ms` (`37,4s`)** -> `pg_rewind` failback **`78,945 ms`** -> `PROTECTED` | **RTO `37,4s`**, **RPO `0s`** | Membuktikan simetri penuh dua arah Site J <-> Site S. |
+| **Kegagalan Semua Backend Site J** | Semua container Express di Site J (`backend-j-1/2`) dimatikan serentak saat trafik | `T0` Kill -> Global Router reroute -> **`10s`** pulih | **RTO `10s`**, `0` lost (`36/36`) | **`36/36`** full-snapshot ACK utuh (`0` mismatch), sesi Redis tetap valid. |
 | **Isolasi Jaringan & Uji Split-Brain** | Pemutusan **`37` titik jaringan** + percobaan boot primary terpartisi | `T0` Cut -> Fence & promosi **`79s`** -> Boot ditolak **`exit 78`** -> Rejoin `pg_rewind` | **RTO `79s`**, `0` lost (`97/97`) | **`97/97`** full-snapshot ACK terverifikasi utuh (`0` mismatch), `0` split-brain write. |
 | **Crash Koordinator Saat Migrasi** | Kill koordinator tepat pada fase `sync_init` dan `drained_buckets` | Crash -> Baca journal + `topology.lock` -> Lanjutkan state aman | Pulih Otomatis | `auditOk: true`, `3` shard akhir sehat, konservasi stok `0` selisih setelah resume. |
 | **Restore Dari Backup Terjadwal `30s`** | Pulihkan ke volume bersih langsung dari `.dump` terjadwal `30s` (`sched-20261126T223507Z/a.dump`) | `T0` Wipe shard -> `pg_restore` -> Verifikasi payload penuh **`64s`** | **RTO `64s`** | **`63/63`** full-snapshot ACK shard kembali utuh (`0` missing, `0` mismatch). |
@@ -69,8 +69,8 @@ Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu
 
 ## 5. Tangkapan Layar Verifikasi Failover & Pemulihan Langsung di Browser
 
-![Gambar 4.3 Pra-Padam: Seluruh Shard PROTECTED streaming|sync Antara Jakarta dan Surabaya](../evidence/dr_01_protected_pre_outage.png)
+![Gambar 4.3 Pra-Padam: Seluruh Shard PROTECTED streaming|sync Antara Site J dan Site S](../evidence/dr_01_protected_pre_outage.png)
 
-![Gambar 4.4 Saat Insiden Jakarta Padam Total (DEGRADED): Surabaya Mengambil Alih Seluruh Trafik, Sesi & Aset](../evidence/dr_02_jakarta_outage_degraded.png)
+![Gambar 4.4 Saat Insiden Site J Padam Total (DEGRADED): Site S Mengambil Alih Seluruh Trafik, Sesi & Aset](../evidence/dr_02_site-j_outage_degraded.png)
 
 ![Gambar 4.5 Pasca Failback: pg_rewind Berhasil & Seluruh Shard Kembali Ke Status PROTECTED](../evidence/dr_03_post_recovery_protected.png)

@@ -1,8 +1,8 @@
 # 03 — Docker multi-site topology
 ## Target service inventory
-Default **three** active shard groups (`A`, `B`, `C`), configurable `N` (minimum 2, initial local cap 4). Use Docker Compose labels `teduh.site=jakarta|surabaya|recovery` and `teduh.shard=<id>` (for shard-scoped DB/Pgpool services) plus exact project identity `teduh-multisite` (and unique `teduh-ms-<runid>` for destructive fixtures); all named volumes scoped to project. Separate site app/data/asset networks (`j-app`, `j-data`, `j-assets`, `s-app`, `s-data`, `s-assets`), controlled cross-site replication (`xsite-db`, `xsite-session`, `xsite-assets`) and recovery/ingress networks (`global-ingress`, `recovery-net`); global router joins `global-ingress` only, not DB. Cross-site DB links are explicit; do not isolate a site so thoroughly that replication cannot function normally. Site outage disables ALL site-labeled workloads, not only its database. Recovery zone never mounted into site volumes as sole backup source.
+Default **three** active shard groups (`A`, `B`, `C`), configurable `N` (minimum 2, initial local cap 4). Use Docker Compose labels `teduh.site=site-j|site-s|recovery` and `teduh.shard=<id>` (for shard-scoped DB/Pgpool services) plus exact project identity `teduh-multisite` (and unique `teduh-ms-<runid>` for destructive fixtures); all named volumes scoped to project. Separate site app/data/asset networks (`j-app`, `j-data`, `j-assets`, `s-app`, `s-data`, `s-assets`), controlled cross-site replication (`xsite-db`, `xsite-session`, `xsite-assets`) and recovery/ingress networks (`global-ingress`, `recovery-net`); global router joins `global-ingress` only, not DB. Cross-site DB links are explicit; do not isolate a site so thoroughly that replication cannot function normally. Site outage disables ALL site-labeled workloads, not only its database. Recovery zone never mounted into site volumes as sole backup source.
 
-| Service | Jakarta | Surabaya | Recovery |
+| Service | Site J | Site S | Recovery |
 |---|---|---|---|
 | global router | — | — | `global-router` Nginx (loopback published port) |
 | site ingress | `ingress-j` | `ingress-s` | — |

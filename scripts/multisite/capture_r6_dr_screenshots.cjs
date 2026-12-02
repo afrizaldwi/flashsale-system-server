@@ -45,23 +45,23 @@ async function main() {
     await capturePng(browser, 'dr_01_protected_pre_outage.png');
   });
 
-  // 2. Simulate Jakarta Site Outage -> failoverSite('jakarta') -> Capture Active DEGRADED Outage Monitor Dashboard
+  // 2. Simulate Site J Site Outage -> failoverSite('site-j') -> Capture Active DEGRADED Outage Monitor Dashboard
   const jSvcs = ['ingress-j', 'backend-j', 'edge-j', 'minio-j', 'redis-cache-j', 'redis-sentinel-j', 'redis-session-j'];
   for (const s of Object.values(manifest.shards).filter((x) => x.state === 'active')) {
     jSvcs.push(`pool-${s.id}-j`, `pg-${s.id}-j`);
   }
   execFileSync('docker', composeArgs(ctx, ['stop', '-t', '3', ...jSvcs]), { env: ctx.env, stdio: 'pipe', timeout: 120000 });
   try {
-    await failoverSite(ctx, 'jakarta');
+    await failoverSite(ctx, 'site-j');
     await sleep(1500);
     await withBrowser(async (browser) => {
       await openMonitorPage(browser, BASE_URL, { viewport: { width: 1440, height: 1900, deviceScaleFactor: 1, mobile: false, touch: false }, dark: true });
       await waitMonitorPopulated(browser);
-      await capturePng(browser, 'dr_02_jakarta_outage_degraded.png');
+      await capturePng(browser, 'dr_02_site-j_outage_degraded.png');
     });
   } finally {
-    // 3. Recover Jakarta cleanly back to home primaries + PROTECTED sync -> Capture Post-Recovery Dashboard
-    await recoverSite(ctx, 'jakarta', { restoreHome: true });
+    // 3. Recover Site J cleanly back to home primaries + PROTECTED sync -> Capture Post-Recovery Dashboard
+    await recoverSite(ctx, 'site-j', { restoreHome: true });
     await sleep(1500);
   }
 
@@ -75,7 +75,7 @@ async function main() {
     ok: true,
     captured: [
       'dr_01_protected_pre_outage.png',
-      'dr_02_jakarta_outage_degraded.png',
+      'dr_02_site-j_outage_degraded.png',
       'dr_03_post_recovery_protected.png',
     ],
   }, null, 2));

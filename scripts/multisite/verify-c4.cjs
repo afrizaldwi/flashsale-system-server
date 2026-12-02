@@ -74,7 +74,7 @@ async function main() {
   manifest = await cleanTransactions(ctx, manifest);
 
   // Force manifest reload across ingress -> backend pools
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     const r = await api('POST', `/_site/${site}/api/admin/reload-manifest`);
     assert.equal(r.status, 200);
   }
@@ -256,7 +256,7 @@ async function main() {
   const raceShard = sessions[2].ownerShard;
   for (const sid of ['a', 'b', 'c']) {
     const sInfo = manifest.shards[sid];
-    const pSvc = `pg-${sid}-${sInfo.primarySite === 'jakarta' ? 'j' : 's'}`;
+    const pSvc = `pg-${sid}-${sInfo.primarySite === 'site-j' ? 'j' : 's'}`;
     sqlExec(ctx, pSvc, `UPDATE products SET stock = ${sid === raceShard ? 1 : 0} WHERE id = 6;`);
   }
   const curM = JSON.parse(fs.readFileSync(ctx.manifestPath, 'utf8'));
@@ -267,8 +267,8 @@ async function main() {
   curM.catalogSupply['6'] = totalSold6 + 1;
   curM.generation += 1;
   fs.writeFileSync(ctx.manifestPath, JSON.stringify(curM, null, 2));
-  await api('POST', '/_site/jakarta/api/admin/reload-manifest');
-  await api('POST', '/_site/surabaya/api/admin/reload-manifest');
+  await api('POST', '/_site/site-j/api/admin/reload-manifest');
+  await api('POST', '/_site/site-s/api/admin/reload-manifest');
 
   const raceResponses = await Promise.all(
     Array.from({ length: 10 }, (_, idx) => {
@@ -307,7 +307,7 @@ async function main() {
   manifest.generation += 1;
   fs.writeFileSync(ctx.manifestPath, JSON.stringify(manifest, null, 2));
   await cleanTransactions(ctx, manifest);
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     await api('POST', `/_site/${site}/api/admin/reload-manifest`);
   }
   const cleanAudit = await api('GET', '/api/stats');

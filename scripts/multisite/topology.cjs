@@ -13,15 +13,15 @@ function shardLetterForSeq(seq) {
 }
 
 function defaultPrimarySiteForSeq(seq) {
-  return seq % 2 === 1 ? 'jakarta' : 'surabaya';
+  return seq % 2 === 1 ? 'site-j' : 'site-s';
 }
 
 function oppositeSite(site) {
-  return site === 'jakarta' ? 'surabaya' : 'jakarta';
+  return site === 'site-j' ? 'site-s' : 'site-j';
 }
 
 function siteShort(site) {
-  return site === 'jakarta' ? 'j' : 's';
+  return site === 'site-j' ? 'j' : 's';
 }
 
 function buyerBucketOf(buyerId) {
@@ -100,9 +100,9 @@ function renderShardsCompose(manifest) {
     const sSite = shard.standbySite;
     const pShort = siteShort(pSite);
     const sShort = siteShort(sSite);
-    const jIsPrimary = pSite === 'jakarta';
+    const jIsPrimary = pSite === 'site-j';
 
-    for (const site of ['jakarta', 'surabaya']) {
+    for (const site of ['site-j', 'site-s']) {
       const short = siteShort(site);
       const isPrimary = site === pSite;
       const role = isPrimary ? 'primary' : 'standby';
@@ -115,7 +115,7 @@ function renderShardsCompose(manifest) {
       lines.push(`    image: postgres:16-alpine`);
       lines.push(`    entrypoint: ["/bin/sh", "/pg-node-entrypoint.sh"]`);
       lines.push(`    stop_grace_period: 20s`);
-      lines.push(`    mem_limit: ${manifest.pgMemLimit || process.env.TEDUH_PG_MEM_LIMIT || '448m'}`);
+      lines.push(`    mem_limit: ${manifest.pgMemLimit || process.env.TEDUH_PG_MEM_LIMIT || '1024m'}`);
       if (manifest.pgCpus || process.env.TEDUH_PG_CPUS) {
         lines.push(`    cpus: ${Number(manifest.pgCpus || process.env.TEDUH_PG_CPUS)}`);
       }
@@ -172,7 +172,7 @@ function renderShardsCompose(manifest) {
       lines.push(`  ${poolName}:`);
       lines.push(`    image: teduh-pgpool:4.6-alpine`);
       lines.push(`    stop_grace_period: 10s`);
-      lines.push(`    mem_limit: 128m`);
+      lines.push(`    mem_limit: 256m`);
       lines.push(`    restart: "no"`);
       lines.push(`    labels:`);
       lines.push(`      teduh.project: \${COMPOSE_PROJECT_NAME}`);

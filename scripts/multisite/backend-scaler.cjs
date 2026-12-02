@@ -40,9 +40,9 @@ if (require.main === module) {
   const ctx = getContext();
   (async () => {
     const res = await scaleBackends(ctx, j, s);
-    const activeJ = await listActiveBackendIds(ctx, 'jakarta');
-    const activeS = await listActiveBackendIds(ctx, 'surabaya');
-    console.log(JSON.stringify({ ...res, activeBackendIds: { jakarta: activeJ, surabaya: activeS } }, null, 2));
+    const activeJ = await listActiveBackendIds(ctx, 'site-j');
+    const activeS = await listActiveBackendIds(ctx, 'site-s');
+    console.log(JSON.stringify({ ...res, activeBackendIds: { 'site-j': activeJ, 'site-s': activeS } }, null, 2));
   })().catch((err) => {
     console.error(err);
     process.exit(1);

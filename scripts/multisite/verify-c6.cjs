@@ -56,23 +56,23 @@ async function main() {
   clearEdgeCache(ctx, 'edge-s');
   await new Promise((r) => setTimeout(r, 300));
 
-  const coldJ = await fetchRaw(`/_site/jakarta${sampleAsset}`);
-  const warmJ = await fetchRaw(`/_site/jakarta${sampleAsset}`);
+  const coldJ = await fetchRaw(`/_site/site-j${sampleAsset}`);
+  const warmJ = await fetchRaw(`/_site/site-j${sampleAsset}`);
   assert.equal(coldJ.status, 200);
   assert.equal(coldJ.headers['x-cache-status'], 'MISS');
   assert.equal(warmJ.status, 200);
   assert.equal(warmJ.headers['x-cache-status'], 'HIT');
-  assert.equal(warmJ.headers['x-edge-site'], 'jakarta');
+  assert.equal(warmJ.headers['x-edge-site'], 'site-j');
 
-  const coldS = await fetchRaw(`/_site/surabaya${sampleAsset}`);
-  const warmS = await fetchRaw(`/_site/surabaya${sampleAsset}`);
+  const coldS = await fetchRaw(`/_site/site-s${sampleAsset}`);
+  const warmS = await fetchRaw(`/_site/site-s${sampleAsset}`);
   assert.equal(coldS.status, 200);
   assert.equal(coldS.headers['x-cache-status'], 'MISS');
   assert.equal(warmS.status, 200);
   assert.equal(warmS.headers['x-cache-status'], 'HIT');
-  assert.equal(warmS.headers['x-edge-site'], 'surabaya');
+  assert.equal(warmS.headers['x-edge-site'], 'site-s');
 
-  const bundleRes = await fetchRaw(`/_site/jakarta${sampleBundle}`);
+  const bundleRes = await fetchRaw(`/_site/site-j${sampleBundle}`);
   assert.equal(bundleRes.status, 200);
   assert.match(bundleRes.headers['cache-control'] || '', /immutable/);
 
@@ -100,12 +100,12 @@ async function main() {
     FLASH_CACHE_SIZE: '100m',
   });
   clearEdgeCache(ctx, 'edge-j');
-  const ttlMiss = await fetchRaw(`/_site/jakarta${sampleAsset}`);
+  const ttlMiss = await fetchRaw(`/_site/site-j${sampleAsset}`);
   assert.equal(ttlMiss.headers['x-cache-status'], 'MISS');
-  const ttlHit = await fetchRaw(`/_site/jakarta${sampleAsset}`);
+  const ttlHit = await fetchRaw(`/_site/site-j${sampleAsset}`);
   assert.equal(ttlHit.headers['x-cache-status'], 'HIT');
   await new Promise((r) => setTimeout(r, 3500));
-  const ttlExpired = await fetchRaw(`/_site/jakarta${sampleAsset}`);
+  const ttlExpired = await fetchRaw(`/_site/site-j${sampleAsset}`);
   assert.equal(ttlExpired.headers['x-cache-status'], 'EXPIRED');
 
   // 4b. Size-based LRU eviction test on edge-j (`FLASH_CACHE_TTL=5m`, `FLASH_CACHE_SIZE=1m`)
@@ -115,10 +115,10 @@ async function main() {
   });
   clearEdgeCache(ctx, 'edge-j');
   execCompose(ctx, ['--profile', 'asset-ops', 'run', '--rm', '-e', 'ALLOW_SYNTHETIC_ASSET_VERSION=yes', 'asset-admin', 'fixture-capacity']);
-  await fetchRaw(`/_site/jakarta${sampleAsset}`);
+  await fetchRaw(`/_site/site-j${sampleAsset}`);
   await new Promise((r) => setTimeout(r, 1200)); // advance >1s Nginx LRU clock granularity before fill
   for (let i = 1; i <= 75; i++) {
-    const r = await fetchRaw(`/_site/jakarta/assets/product-images/cache-cap-${i}.webp`);
+    const r = await fetchRaw(`/_site/site-j/assets/product-images/cache-cap-${i}.webp`);
     assert.equal(r.status, 200);
   }
   let edgeCacheFileCount = 76;
@@ -130,8 +130,8 @@ async function main() {
     if (edgeCacheFileCount < 75) break;
   }
   assert.ok(edgeCacheFileCount < 75, `Expected LRU eviction (<75 cached files on disk), got ${edgeCacheFileCount}`);
-  const newestKept = await fetchRaw(`/_site/jakarta/assets/product-images/cache-cap-75.webp`);
-  const oldestEvicted = await fetchRaw(`/_site/jakarta/assets/product-images/cache-cap-1.webp`);
+  const newestKept = await fetchRaw(`/_site/site-j/assets/product-images/cache-cap-75.webp`);
+  const oldestEvicted = await fetchRaw(`/_site/site-j/assets/product-images/cache-cap-1.webp`);
   assert.equal(newestKept.headers['x-cache-status'], 'HIT', 'Expected newest entry cache-cap-75 retained in 1m LRU cache');
   assert.equal(oldestEvicted.headers['x-cache-status'], 'MISS', 'Expected oldest entry cache-cap-1 evicted by 1m LRU cache limit');
   // Restore baseline 5m / 100m on edge-j and clean synthetic cache-cap objects
@@ -144,19 +144,19 @@ async function main() {
 
   // 5. Edge outage failover: stop edge-j -> ingress-j uses peer edge-s cleanly
   execCompose(ctx, ['stop', 'edge-j']);
-  const duringEdgeOutage = await fetchRaw(`/_site/jakarta${sampleAsset}`);
+  const duringEdgeOutage = await fetchRaw(`/_site/site-j${sampleAsset}`);
   assert.equal(duringEdgeOutage.status, 200);
-  assert.equal(duringEdgeOutage.headers['x-edge-site'], 'surabaya');
+  assert.equal(duringEdgeOutage.headers['x-edge-site'], 'site-s');
   execCompose(ctx, ['up', '-d', '--no-build', '--wait', '--wait-timeout', '60', 'edge-j']);
 
   // 6. Origin outage failover: stop minio-j, clear edge-j -> edge-j falls back to minio-s backup
   execCompose(ctx, ['stop', 'minio-j']);
   clearEdgeCache(ctx, 'edge-j');
-  const duringOriginOutage = await fetchRaw(`/_site/jakarta${sampleAsset}`);
+  const duringOriginOutage = await fetchRaw(`/_site/site-j${sampleAsset}`);
   assert.equal(duringOriginOutage.status, 200);
   assert.equal(duringOriginOutage.headers['x-cache-status'], 'MISS');
   const originIpInOutage = duringOriginOutage.headers['x-origin-addr'] || '';
-  const warmAfterOriginOutage = await fetchRaw(`/_site/jakarta${sampleAsset}`);
+  const warmAfterOriginOutage = await fetchRaw(`/_site/site-j${sampleAsset}`);
   assert.equal(warmAfterOriginOutage.headers['x-cache-status'], 'HIT');
   execCompose(ctx, ['up', '-d', '--no-build', '--wait', '--wait-timeout', '60', 'minio-j']);
 
@@ -175,8 +175,8 @@ async function main() {
     manifestEntries: manifestLines.length,
     uploadSummary: uploadOut.split(/\r?\n/).pop(),
     edgeCaching: {
-      jakarta: { cold: coldJ.headers['x-cache-status'], warm: warmJ.headers['x-cache-status'] },
-      surabaya: { cold: coldS.headers['x-cache-status'], warm: warmS.headers['x-cache-status'] },
+      'site-j': { cold: coldJ.headers['x-cache-status'], warm: warmJ.headers['x-cache-status'] },
+      'site-s': { cold: coldS.headers['x-cache-status'], warm: warmS.headers['x-cache-status'] },
       ttlTest: { miss: ttlMiss.headers['x-cache-status'], hit: ttlHit.headers['x-cache-status'], expired: ttlExpired.headers['x-cache-status'] },
       evictionTest: {
         oldestEvictedStatus: oldestEvicted.headers['x-cache-status'],

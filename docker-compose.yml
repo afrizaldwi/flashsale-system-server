@@ -3,7 +3,7 @@ x-backend-common: &backend-common
   image: teduh-backend:multisite
   # Dinaikkan dari 192m: pool koneksi DB + in-flight requests butuh lebih banyak heap.
   # Rumus: ~24MB base + (MULTISITE_WRITER_POOL_MAX * 2MB) + buffer request.
-  mem_limit: ${TEDUH_BACKEND_MEM_LIMIT:-384m}
+  mem_limit: ${TEDUH_BACKEND_MEM_LIMIT:-512m}
   stop_grace_period: 12s
   restart: "no"
   healthcheck:
@@ -14,7 +14,7 @@ x-backend-common: &backend-common
 
 x-redis-session-common: &redis-session-common
   image: redis:7-alpine
-  mem_limit: 64m
+  mem_limit: 128m
   stop_grace_period: 10s
   restart: "no"
   healthcheck:
@@ -28,8 +28,8 @@ x-redis-cache-common: &redis-cache-common
   # --requirepass: proteksi cache Redis dengan password.
   # Meski di jaringan internal (j-app / s-app), password penting sebagai
   # defense-in-depth — cegah akses tidak sah jika ada container lain yang kompromi.
-  command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${FLASH_CACHE_REDIS_PASSWORD}"]
-  mem_limit: 64m
+  command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${FLASH_CACHE_REDIS_PASSWORD}"]
+  mem_limit: 128m
   stop_grace_period: 5s
   restart: "no"
   tmpfs: [/data]
@@ -42,7 +42,7 @@ x-redis-cache-common: &redis-cache-common
 x-sentinel-common: &sentinel-common
   image: redis:7-alpine
   entrypoint: ["/bin/sh", "/sentinel-entrypoint.sh"]
-  mem_limit: 32m
+  mem_limit: 64m
   stop_grace_period: 5s
   restart: "no"
   healthcheck:
@@ -55,7 +55,7 @@ services:
   # ==================== RECOVERY / CONTROL ZONE ====================
   global-router:
     image: nginx:1.28-alpine
-    mem_limit: 96m
+    mem_limit: 192m
     stop_grace_period: 10s
     restart: "no"
     labels:
@@ -99,7 +99,7 @@ services:
   recovery-backup:
     image: postgres:16-alpine
     command: ["sh", "/scripts/multisite/recovery-backup-loop.sh"]
-    mem_limit: 128m
+    mem_limit: 256m
     stop_grace_period: 5s
     restart: "no"
     labels:
@@ -122,20 +122,20 @@ services:
       timeout: 3s
       retries: 10
 
-  # ==================== SITE JAKARTA ====================
+  # ==================== SITE SITE_J ====================
   ingress-j:
     image: nginx:1.28-alpine
-    mem_limit: 96m
+    mem_limit: 192m
     stop_grace_period: 10s
     restart: "no"
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: jakarta
+      teduh.site: site-j
       teduh.role: ingress
     networks: [global-ingress, j-app, xsite-assets]
     environment:
       NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_|^RATE_"
-      SITE_NAME: jakarta
+      SITE_NAME: site-j
       LOCAL_BACKEND_HOST: backend-j
       LOCAL_EDGE_HOST: edge-j
       PEER_EDGE_HOST: edge-s
@@ -155,7 +155,7 @@ services:
       backend-j:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_ingress/live | grep -q jakarta"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_ingress/live | grep -q site-j"]
       interval: 3s
       timeout: 2s
       retries: 15
@@ -165,12 +165,12 @@ services:
     scale: ${TEDUH_BACKEND_COUNT_J:-2}
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: jakarta
+      teduh.site: site-j
       teduh.role: backend
     networks: [j-app, xsite-session]
     environment:
       SHARDING_MODE: ${SHARDING_MODE:-multisite}
-      TEDUH_SITE: jakarta
+      TEDUH_SITE: site-j
       TEDUH_PROJECT: ${COMPOSE_PROJECT_NAME}
       TEDUH_MANIFEST_PATH: /runtime/topology-manifest.json
       POSTGRES_PASSWORD: ${FLASH_APP_DB_PASSWORD:-${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}}
@@ -185,9 +185,9 @@ services:
       SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
       SYNTHETIC_BUYER_MAX: ${SYNTHETIC_BUYER_MAX:-15999}
       CHECKOUT_PROFILE: ${CHECKOUT_PROFILE:-no}
-      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-10}
-      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-8}
-      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-6}
+      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-16}
+      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-12}
+      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-8}
       CATALOG_CACHE_TTL_MS: ${CATALOG_CACHE_TTL_MS:-500}
       CIRCUIT_BREAKER_POOL_THRESHOLD: ${CIRCUIT_BREAKER_POOL_THRESHOLD:-5}
       PAYMENT_TIMEOUT_SECONDS: ${PAYMENT_TIMEOUT_SECONDS:-300}
@@ -212,7 +212,7 @@ services:
     command: ["redis-server", "--requirepass", "${FLASH_REDIS_PASSWORD}", "--masterauth", "${FLASH_REDIS_PASSWORD}", "--appendonly", "yes", "--save", "60 1"]
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: jakarta
+      teduh.site: site-j
       teduh.role: redis-session
     networks: [xsite-session]
     environment:
@@ -224,7 +224,7 @@ services:
     <<: *sentinel-common
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: jakarta
+      teduh.site: site-j
       teduh.role: redis-sentinel
     networks: [xsite-session]
     environment:
@@ -240,7 +240,7 @@ services:
     <<: *redis-cache-common
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: jakarta
+      teduh.site: site-j
       teduh.role: redis-cache
     environment:
       FLASH_CACHE_REDIS_PASSWORD: ${FLASH_CACHE_REDIS_PASSWORD:?Set FLASH_CACHE_REDIS_PASSWORD}
@@ -252,12 +252,12 @@ services:
       target: server
     image: teduh-minio:local
     command: ["server", "/data"]
-    mem_limit: 256m
+    mem_limit: 512m
     stop_grace_period: 15s
     restart: "no"
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: jakarta
+      teduh.site: site-j
       teduh.role: minio
     networks: [j-assets, xsite-assets, recovery-net]
     environment:
@@ -273,21 +273,21 @@ services:
 
   edge-j:
     image: nginx:1.28-alpine
-    mem_limit: 64m
+    mem_limit: 128m
     stop_grace_period: 10s
     restart: "no"
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: jakarta
+      teduh.site: site-j
       teduh.role: cdn-edge
     networks: [j-app, j-assets, xsite-assets]
     environment:
       NGINX_ENVSUBST_FILTER: "^FLASH_|^SITE_|^LOCAL_|^PEER_"
-      SITE_NAME: jakarta
+      SITE_NAME: site-j
       LOCAL_MINIO_HOST: minio-j
       PEER_MINIO_HOST: minio-s
       FLASH_CACHE_TTL: ${FLASH_CACHE_TTL:-5m}
-      FLASH_CACHE_SIZE: ${FLASH_CACHE_SIZE:-100m}
+      FLASH_CACHE_SIZE: ${FLASH_CACHE_SIZE:-256m}
     volumes:
       - ./infra/multisite/nginx/cdn-edge.conf.template:/etc/nginx/templates/default.conf.template:ro
       - edge-j-cache:/var/cache/nginx/cdn
@@ -300,20 +300,20 @@ services:
       timeout: 2s
       retries: 15
 
-  # ==================== SITE SURABAYA ====================
+  # ==================== SITE SITE_S ====================
   ingress-s:
     image: nginx:1.28-alpine
-    mem_limit: 96m
+    mem_limit: 192m
     stop_grace_period: 10s
     restart: "no"
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: surabaya
+      teduh.site: site-s
       teduh.role: ingress
     networks: [global-ingress, s-app, xsite-assets]
     environment:
       NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_|^RATE_"
-      SITE_NAME: surabaya
+      SITE_NAME: site-s
       LOCAL_BACKEND_HOST: backend-s
       LOCAL_EDGE_HOST: edge-s
       PEER_EDGE_HOST: edge-j
@@ -333,7 +333,7 @@ services:
       backend-s:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_ingress/live | grep -q surabaya"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_ingress/live | grep -q site-s"]
       interval: 3s
       timeout: 2s
       retries: 15
@@ -343,12 +343,12 @@ services:
     scale: ${TEDUH_BACKEND_COUNT_S:-2}
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: surabaya
+      teduh.site: site-s
       teduh.role: backend
     networks: [s-app, xsite-session]
     environment:
       SHARDING_MODE: ${SHARDING_MODE:-multisite}
-      TEDUH_SITE: surabaya
+      TEDUH_SITE: site-s
       TEDUH_PROJECT: ${COMPOSE_PROJECT_NAME}
       TEDUH_MANIFEST_PATH: /runtime/topology-manifest.json
       POSTGRES_PASSWORD: ${FLASH_APP_DB_PASSWORD:-${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}}
@@ -363,9 +363,9 @@ services:
       SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
       SYNTHETIC_BUYER_MAX: ${SYNTHETIC_BUYER_MAX:-15999}
       CHECKOUT_PROFILE: ${CHECKOUT_PROFILE:-no}
-      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-10}
-      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-8}
-      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-6}
+      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-16}
+      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-12}
+      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-8}
       CATALOG_CACHE_TTL_MS: ${CATALOG_CACHE_TTL_MS:-500}
       CIRCUIT_BREAKER_POOL_THRESHOLD: ${CIRCUIT_BREAKER_POOL_THRESHOLD:-5}
       PAYMENT_TIMEOUT_SECONDS: ${PAYMENT_TIMEOUT_SECONDS:-300}
@@ -390,7 +390,7 @@ services:
     command: ["redis-server", "--requirepass", "${FLASH_REDIS_PASSWORD}", "--masterauth", "${FLASH_REDIS_PASSWORD}", "--replicaof", "redis-session-j", "6379", "--appendonly", "yes", "--save", "60 1"]
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: surabaya
+      teduh.site: site-s
       teduh.role: redis-session
     networks: [xsite-session]
     environment:
@@ -405,7 +405,7 @@ services:
     <<: *sentinel-common
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: surabaya
+      teduh.site: site-s
       teduh.role: redis-sentinel
     networks: [xsite-session]
     environment:
@@ -421,7 +421,7 @@ services:
     <<: *redis-cache-common
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: surabaya
+      teduh.site: site-s
       teduh.role: redis-cache
     environment:
       FLASH_CACHE_REDIS_PASSWORD: ${FLASH_CACHE_REDIS_PASSWORD:?Set FLASH_CACHE_REDIS_PASSWORD}
@@ -433,12 +433,12 @@ services:
       target: server
     image: teduh-minio:local
     command: ["server", "/data"]
-    mem_limit: 256m
+    mem_limit: 512m
     stop_grace_period: 15s
     restart: "no"
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: surabaya
+      teduh.site: site-s
       teduh.role: minio
     networks: [s-assets, xsite-assets, recovery-net]
     environment:
@@ -454,21 +454,21 @@ services:
 
   edge-s:
     image: nginx:1.28-alpine
-    mem_limit: 64m
+    mem_limit: 128m
     stop_grace_period: 10s
     restart: "no"
     labels:
       teduh.project: ${COMPOSE_PROJECT_NAME}
-      teduh.site: surabaya
+      teduh.site: site-s
       teduh.role: cdn-edge
     networks: [s-app, s-assets, xsite-assets]
     environment:
       NGINX_ENVSUBST_FILTER: "^FLASH_|^SITE_|^LOCAL_|^PEER_"
-      SITE_NAME: surabaya
+      SITE_NAME: site-s
       LOCAL_MINIO_HOST: minio-s
       PEER_MINIO_HOST: minio-j
       FLASH_CACHE_TTL: ${FLASH_CACHE_TTL:-5m}
-      FLASH_CACHE_SIZE: ${FLASH_CACHE_SIZE:-100m}
+      FLASH_CACHE_SIZE: ${FLASH_CACHE_SIZE:-256m}
     volumes:
       - ./infra/multisite/nginx/cdn-edge.conf.template:/etc/nginx/templates/default.conf.template:ro
       - edge-s-cache:/var/cache/nginx/cdn

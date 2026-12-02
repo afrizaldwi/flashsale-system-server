@@ -130,7 +130,7 @@ async function main() {
       if (state === 'streaming|sync') break;
       await new Promise((r) => setTimeout(r, 250));
     }
-    for (const site of ['jakarta', 'surabaya']) {
+    for (const site of ['site-j', 'site-s']) {
       const poolService = `pool-${shard.id}-${siteShort(site)}`;
       const nodes = showPoolNodes(ctx, poolService, { allowTransient: true }) || [];
       for (const n of nodes) {
@@ -221,7 +221,7 @@ async function main() {
   for (const shard of activeShards) {
     const pIps = primaryIpMap.get(shard.id);
     const sIps = standbyIpMap.get(shard.id);
-    for (const site of ['jakarta', 'surabaya']) {
+    for (const site of ['site-j', 'site-s']) {
       const poolService = `pool-${shard.id}-${siteShort(site)}`;
       const backendService = `backend-${siteShort(site)}`;
       const nodes = showPoolNodes(ctx, poolService);

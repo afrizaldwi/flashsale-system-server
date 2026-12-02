@@ -115,8 +115,8 @@ async function bootstrapShards(ctx, manifest, options = {}) {
       // Build owned demo + synthetic user rows strictly for buckets belonging to this shard
       const ownedDemoUsers = [
         [1, 'Alya Demo', 'Jl. Taman Demo 1, Bandung 40111'],
-        [2, 'Bima Demo', 'Jl. Kebun Demo 2, Jakarta 10110'],
-        [3, 'Citra Demo', 'Jl. Daun Demo 3, Surabaya 60111'],
+        [2, 'Bima Demo', 'Jl. Kebun Demo 2, Site J 10110'],
+        [3, 'Citra Demo', 'Jl. Daun Demo 3, Site S 60111'],
       ].filter(([id]) => manifest.buyerBuckets[buyerBucketOf(id)][0] === shard.id);
 
       const synMaxId = 1000 + Math.max(1000, Number(options.syntheticBuyerCount || 3000)) - 1;

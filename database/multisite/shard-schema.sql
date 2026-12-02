@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS shard_tx.local_identity (
     project text NOT NULL,
     shard text NOT NULL,
     shard_seq integer NOT NULL CHECK (shard_seq > 0),
-    site text NOT NULL CHECK (site IN ('jakarta', 'surabaya')),
+    site text NOT NULL CHECK (site IN ('site-j', 'site-s')),
     system_id text NOT NULL,
     incarnation integer NOT NULL DEFAULT 1 CHECK (incarnation > 0),
     writable boolean NOT NULL DEFAULT true,

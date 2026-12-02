@@ -14,6 +14,7 @@ function execCompose(ctx, args, opts = {}) {
     env: { ...ctx.env, ...(opts.extraEnv || {}) },
     encoding: 'utf8',
     timeout: opts.timeout || 150000,
+    maxBuffer: opts.maxBuffer || 64 * 1024 * 1024,
     input: opts.input,
   }).trim();
 }
@@ -51,8 +52,8 @@ function shardSqlJson(ctx, pgService, sql, params = []) {
 
 function runOnShardWriterPool(ctx, shardId, workJs, payload) {
   // Execute node script inside a running backend on site whose pool-{shardId}-{short} is active, or primary site's backend!
-  // Note: during Jakarta/Surabaya normal operation, BOTH backend-j and backend-s connect to pool-{shardId}-{siteShort}!
-  // Pick a running backend service (jakarta first, fallback surabaya).
+  // Note: during Site J/Site S normal operation, BOTH backend-j and backend-s connect to pool-{shardId}-{siteShort}!
+  // Pick a running backend service (site-j first, fallback site-s).
   const manifest = ensureTopology(ctx);
   let targetBackend = 'backend-j';
   let site = 'j';
@@ -99,7 +100,7 @@ async function publishManifestAndSync(ctx, manifest) {
   manifest.updatedAt = new Date().toISOString();
   writeTopologyFiles(manifest, ctx.runtimeRoot, ctx.shardsCompose);
   const port = ctx.env.TEDUH_GLOBAL_PORT || 8080;
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     for (let i = 0; i < 4; i++) {
       try {
         await fetch(`http://127.0.0.1:${port}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) });

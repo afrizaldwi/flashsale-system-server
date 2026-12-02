@@ -81,7 +81,7 @@ Aplikasi **TEDUH Flash Sale E-Commerce** memproses penjualan kilat (*flash sale*
 
 ### 1.2 Keputusan Arsitektur Inti Revision 2 (`ADR-01` s.d. `ADR-14` + Audit R2)
 - **`ADR-01` Penolakan Global Single-Primary:** Menindaklanjuti kritik dosen dan temuan kegagalan R4 pada beban tinggi, transaksi write dipartisi antar shard independen dan tidak boleh kembali ke satu primary global.
-- **`ADR-02` Elastic Multi-Site Sharding (`N` Konfigurabel, Baku `3`):** Tiga shard aktif default (`a, b, c`; min `2`, batas lokal `4`) terdistribusi simetris lintas situs logis **Jakarta** (`a, c` primary; `b` sync standby) dan **Surabaya** (`b` primary; `a, c` sync standby).
+- **`ADR-02` Elastic Multi-Site Sharding (`N` Konfigurabel, Baku `3`):** Tiga shard aktif default (`a, b, c`; min `2`, batas lokal `4`) terdistribusi simetris lintas situs logis **Site J** (`a, c` primary; `b` sync standby) dan **Site S** (`b` primary; `a, c` sync standby).
 - **`ADR-03` & `ADR-06` Buyer-Affinity + Disjoint Escrow + Key Partitioning:**
   - Bucket pembeli stabil di `4,096` virtual bucket `(buyer_id * 37) mod 4096`.
   - Stok escrow SKU dibagi disjoin ke tiap shard; order ID memakai blok `shard_seq * 10^12 + 1` plus UUID `receipt_id`.
@@ -100,11 +100,11 @@ def build_chap2():
     return f"""## Bab II (P2) — Kontainerisasi Multi-Site, Jaringan, Pgpool-II & Isolasi Pool R2 (`Cand 4a`)
 
 ### 2.1 Topologi Layanan & Pemisahan Domain Kegagalan (`31` Kontainer Default `N = 3`)
-Konfigurasi baku `docker-compose.yml` + `docker-compose.shards.generated.yml` ([c2-verification.json](../../../results/multisite/c2-infra/c2-verification.json)) menjalankan **`{c2['totalContainers']}` kontainer sehat**: **`{c2['countsBySite']['jakarta']}` di Jakarta**, **`{c2['countsBySite']['surabaya']}` di Surabaya**, dan **`{c2['countsBySite']['recovery']}` di zona pemulihan**, terpisah dalam **`11` jaringan Docker internal/terkendali** dan **`15` volume**.
+Konfigurasi baku `docker-compose.yml` + `docker-compose.shards.generated.yml` ([c2-verification.json](../../../results/multisite/c2-infra/c2-verification.json)) menjalankan **`{c2['totalContainers']}` kontainer sehat**: **`{c2['countsBySite']['site-j']}` di Site J**, **`{c2['countsBySite']['site-s']}` di Site S**, dan **`{c2['countsBySite']['recovery']}` di zona pemulihan**, terpisah dalam **`11` jaringan Docker internal/terkendali** dan **`15` volume**.
 
 > **Disclosure Batasan Redundansi Fisik:** Kedua situs aktif dan zona recovery berjalan pada satu WSL2 VM host Windows 11 (`12` vCPU, `15.48 GiB` RAM, satu disk virtual `docker_data.vhdx`). Pemisahan ini membuktikan isolasi logis (*network partition*, *volume*, *fencing*), **bukan** redundansi geografis fisik multi-DC nyata.
 
-| Lapisan | Jakarta (`teduh.site=jakarta`) | Surabaya (`teduh.site=surabaya`) | Kontrol (`teduh.site=recovery`) | Peran Teknis |
+| Lapisan | Site J (`teduh.site=site-j`) | Site S (`teduh.site=site-s`) | Kontrol (`teduh.site=recovery`) | Peran Teknis |
 |---|---|---|---|---|
 | **Global Router** | — | — | `global-router` (`96m`) | Gerbang `127.0.0.1:8080`, *backlog 4096*, *keepalive 256* |
 | **Site Ingress** | `ingress-j` (`96m`) | `ingress-s` (`96m`) | — | Round-robin `backend-{{j,s}}` (`/api/`) & `edge-{{j,s}}` (`/assets/`) |
@@ -120,7 +120,7 @@ Konfigurasi baku `docker-compose.yml` + `docker-compose.shards.generated.yml` ([
 3. **Alur Transaksi Terpartisi & Optimasi `Cand 4a` (R2):**
    - Pada R2 dilakukan *component profiling* (`route`, `keyBinding`, `pool`, `begin`, `advisoryLock`, `fence`, `productLocks`, `writes`, `commit`, `walDelta`) pada `500-VU C-standard (40/60 multi-item, 30s)`: terungkap `reserveKeyExternal` semula memakai **5 SQL RTT** di atas `writerPools` yang sedang macet oleh `FOR UPDATE` (`crossShard avgTotal = 1,724.58 ms`).
    - Memisahkan **`keyPools` khusus (`MULTISITE_KEY_POOL_MAX=4`)** dan mengkoalesensikan `reserveKeyExternal` ke **1-RTT CTE** (`WITH fence AS MATERIALIZED ..., ins AS (...)`) pada **`Cand 4a`** meningkatkan order terkonfirmasi **`+22.2%` (`{r2_pre['throughput']['createdOrders']:,} → {r2_4a['throughput']['createdOrders']:,}` orders; `{r2_pre['throughput']['k6ConfirmedPerSec']:.2f} → {r2_4a['throughput']['k6ConfirmedPerSec']:.2f} conf/s`, `0.00%` err)**, sekaligus memangkas rata-rata waktu server checkout **hampir separuh (`crossShard 1,724.58 → 926.00 ms`, `sameShard 970.58 → 508.62 ms`)**.
-   - Verifikasi keselamatan R2 ([r2-verification.json](../../../results/multisite/r2-opt/r2-verification.json)) juga membuktikan **`rebalanceSkewedStock()`** (memulihkan `409 LOCAL_STOCK_UNAVAILABLE` di shard `a` via transfer hak stok disjoin `b → a` menjadi `201 CREATED`) serta **4 skenario crash idempotensi lintas-shard** (`case2A..2D` incl. crash pasca-reservasi key, replay pasca-commit, migrasi fenced `503`, dan failover Jakarta → Surabaya → failback) lulus penuh dengan `0` pelanggaran audit.
+   - Verifikasi keselamatan R2 ([r2-verification.json](../../../results/multisite/r2-opt/r2-verification.json)) juga membuktikan **`rebalanceSkewedStock()`** (memulihkan `409 LOCAL_STOCK_UNAVAILABLE` di shard `a` via transfer hak stok disjoin `b → a` menjadi `201 CREATED`) serta **4 skenario crash idempotensi lintas-shard** (`case2A..2D` incl. crash pasca-reservasi key, replay pasca-commit, migrasi fenced `503`, dan failover Site J → Site S → failback) lulus penuh dengan `0` pelanggaran audit.
 
 ![Alur Kepemilikan Key Binding dan Transaksi Lokal Buyer Shard](evidence/diagram_P2_P3_Checkout_Ownership.png)
 
@@ -209,12 +209,12 @@ def build_chap4():
     return f"""## Bab IV (P4) — Disaster Recovery Lintas Situs, Fencing, WAL Replay, Backup Terjadwal & Rekonstruksi Total Kedua Situs (`C7, C11 & R4`)
 
 ### 4.1 Mesin State Ketahanan & Kontrol Negatif `DR-S07` vs Pemulihan WAL `R4`
-Siklus pemulihan mengikuti transisi resmi `PROTECTED → FENCING → DEGRADED (exit 78 + .fenced) → REPROTECTING (pg_rewind) → PROTECTED`. Di samping `15/15` skenario `C11` (`teduh-ms-dr`: Jakarta failover `48.5s`, Surabaya `46.1s`, `DR-S09` `262s`, serta kontrol negatif `DR-S07` cut-only tanpa WAL replay yang menghasilkan **`rpoBoundaryAge = {c11['DR-S07']['rpoBoundaryAgeSeconds']}s > 60s` [`RPO FAIL`]**), audit lanjutan **R4** ([r4-dr-verification.json](../../../results/multisite/r4-dr/r4-dr-verification.json)) mengeksekusi **7 pengujian destruktif tambahan** pada proyek terisolasi `teduh-ms-r4` (port `18809`):
+Siklus pemulihan mengikuti transisi resmi `PROTECTED → FENCING → DEGRADED (exit 78 + .fenced) → REPROTECTING (pg_rewind) → PROTECTED`. Di samping `15/15` skenario `C11` (`teduh-ms-dr`: Site J failover `48.5s`, Site S `46.1s`, `DR-S09` `262s`, serta kontrol negatif `DR-S07` cut-only tanpa WAL replay yang menghasilkan **`rpoBoundaryAge = {c11['DR-S07']['rpoBoundaryAgeSeconds']}s > 60s` [`RPO FAIL`]**), audit lanjutan **R4** ([r4-dr-verification.json](../../../results/multisite/r4-dr/r4-dr-verification.json)) mengeksekusi **7 pengujian destruktif tambahan** pada proyek terisolasi `teduh-ms-r4` (port `18809`):
 
 | Skenario R4 Baru | Kondisi Gangguan & Pemulihan Teruji | Metrik & Audit Terukur (`PASS`) |
 |---|---|---|
-| **`DR-R4-ALL-BE-DOWN`** | Matikan seluruh replika `backend-j-1 & backend-j-2` bersamaan | **`RTO = {d1['rtoSeconds']}s`**, Surabaya menangani 100% trafik (**`{d1['ackedVerified']}/{d1['ackedVerified']}` ACK**, `0` hilang) |
-| **`DR-R4-NET-ISOLATE`** | Putus total **seluruh 37 edge jaringan Docker** situs Jakarta | **`Failover RTO = {d2['failoverRtoSec']}s`**, `pg-a-j` ditolak **`exit {d2['fencedOldPrimaryExitCode']}`**, `pg_rewind` pulih, **`{d2['ackedVerified']}/{d2['ackedVerified']}` ACK (`0` hilang)** |
+| **`DR-R4-ALL-BE-DOWN`** | Matikan seluruh replika `backend-j-1 & backend-j-2` bersamaan | **`RTO = {d1['rtoSeconds']}s`**, Site S menangani 100% trafik (**`{d1['ackedVerified']}/{d1['ackedVerified']}` ACK**, `0` hilang) |
+| **`DR-R4-NET-ISOLATE`** | Putus total **seluruh 37 edge jaringan Docker** situs Site J | **`Failover RTO = {d2['failoverRtoSec']}s`**, `pg-a-j` ditolak **`exit {d2['fencedOldPrimaryExitCode']}`**, `pg_rewind` pulih, **`{d2['ackedVerified']}/{d2['ackedVerified']}` ACK (`0` hilang)** |
 | **`DR-R4-CRASH-PROV-RETIRE`** | Injeksi crash kontroler di fase `sync_init` (`provisionShard`) & `drained_buckets` (`scaleInRetireShard`) | Keduanya dilanjutkan mulus oleh `resumePendingMigration()`, shard akhir `['a','b','c']`, **`auditOk: true`** |
 | **`DR-R4-SCHED-RESTORE`** | Hancurkan volume `pg-a-j/s`, pulihkan langsung dari **`/recovery/scheduled/{d4['scheduleId']}/a.dump`** | **`RTO = {d4['rtoSeconds']}s`**, **`{d4['restoredShardAOrders']}/{d4['preDestroyShardAOrders']}`** order shard `a` pulih, stream standby `PROTECTED`, `auditOk: true` |
 | **`DR-R4-SHARD-PAIR-WAL-PASS`** | Hancurkan kedua salinan DB shard `a` lalu pulihkan **dengan WAL replay (`walReplay: true`)** | **`RTO = {d5['rtoSeconds']}s`**, **`RPO = 0s`**, order pasca-cut `{d5['postCutOrderId']}` pulih utuh (kontras positif atas `DR-S07` cut-only `FAIL`) |
@@ -225,11 +225,11 @@ Siklus pemulihan mengikuti transisi resmi `PROTECTED → FENCING → DEGRADED (e
 
 ![Grafik Pemulihan Bencana R4 vs Kontrol Negatif DR-S07](evidence/chart_8_r4_dr_complete.png)
 
-### 4.2 Bukti Screenshot Live Siklus Outage Jakarta → Surabaya (`DEGRADED`) → Failback (`PROTECTED`)
+### 4.2 Bukti Screenshot Live Siklus Outage Site J → Site S (`DEGRADED`) → Failback (`PROTECTED`)
 
-![Dashboard Monitor Sebelum Gangguan (PROTECTED Jakarta-Surabaya)](evidence/dr_01_protected_pre_outage.png)
+![Dashboard Monitor Sebelum Gangguan (PROTECTED Site J-Site S)](evidence/dr_01_protected_pre_outage.png)
 
-![Dashboard Monitor Saat Outage Jakarta (Surabaya Aktif Menjawab)](evidence/dr_02_jakarta_outage_degraded.png)
+![Dashboard Monitor Saat Outage Site J (Site S Aktif Menjawab)](evidence/dr_02_site-j_outage_degraded.png)
 
 ![Dashboard Monitor Pasca-Failback pg_rewind ke Mode PROTECTED](evidence/dr_03_post_recovery_protected.png)
 """
@@ -242,7 +242,7 @@ def build_chap5():
 Revisi 2 memisahkan distribusi file biner statis dari jalur transaksi Express API memakai **dua origin MinIO (`minio-j`, `minio-s`)** terverifikasi SHA-256 (`28` entri pada `asset-manifest.sha256`, cache immutable `max-age=31536000` untuk JS/CSS ber-hash) dan **dua CDN Edge Nginx (`edge-j`, `edge-s`, cache `100m` LRU, TTL `5m`)** dengan failover berlapis (*local edge → peer edge → Express fallback*).
 
 ### 5.2 Pengujian Fungsional CDN, Eviksi LRU & Beban `1,000 VU` Khusus Aset (`R3`)
-1. **Verifikasi C6 (`c6-verification.json`):** Transisi `MISS → HIT → EXPIRED` terbukti di kedua situs; pengujian batas cache `1m` menyusutkan **`76 → 36`** file aktif (eviksi LRU tepat pada aset terlama); mematikan `edge-j` langsung dilayani `edge-s` (`X-Edge-Site: surabaya`); mematikan `minio-j` mengambil dari backup `minio-s`.
+1. **Verifikasi C6 (`c6-verification.json`):** Transisi `MISS → HIT → EXPIRED` terbukti di kedua situs; pengujian batas cache `1m` menyusutkan **`76 → 36`** file aktif (eviksi LRU tepat pada aset terlama); mematikan `edge-j` langsung dilayani `edge-s` (`X-Edge-Site: site-s`); mematikan `minio-j` mengambil dari backup `minio-s`.
 2. **Pemisahan Kinerja CDN Aset Statis vs Katalog API Dinamis (`R3`):**
    - **CDN Static Assets (`r3-1000vu-cdn-assets.json`, `1,000 VU`, `100 ms` think):** Melayani **`{cdn['requests']:,}` permintaan** (`product-images/*.webp`, `styles.<hash>.css`, `app.<hash>.js`) pada **`{cdn['rps']:,.2f} req/s`**, **`0.00%` failed**, `100%` check `200`, **`p50 = {cdn['p50Ms']:.2f} ms`, `p95 = {cdn['p95Ms']:.2f} ms <= 1,000 ms`** tanpa menyentuh PostgreSQL sama sekali.
    - **Dynamic API Catalog (`r3-1000vu-browse-r1/r2`, `GET /api/products`):** Melayani rata-rata **`2,440.30 req/s`** (`p95 = 351–385 ms`, `0.00%` err) dari cache Redis per situs + koalesensi 20:1.
@@ -260,7 +260,7 @@ def build_chap6():
 
 | Checkpoint / Audit | Status | Temuan Kunci Terukur & Artefak |
 |---|---|---|
-| **C0–C7** | **PASS** | Baseline aman `81109fa`, 10 kontainer protected (`rapid-mind`, `manajemen-kost`) utuh, `31` kontainer sehat (`N=3`), `15/15` Pgpool R/W split, Redis Sentinel `6,528 ms`, MinIO `28/28` SHA-256, Jakarta/Surabaya `.fenced` (`exit 78`) & `pg_rewind`. |
+| **C0–C7** | **PASS** | Baseline aman `81109fa`, 10 kontainer protected (`rapid-mind`, `manajemen-kost`) utuh, `31` kontainer sehat (`N=3`), `15/15` Pgpool R/W split, Redis Sentinel `6,528 ms`, MinIO `28/28` SHA-256, Site J/Site S `.fenced` (`exit 78`) & `pg_rewind`. |
 | **C8 + R1** | **PASS** | `2 vs 3 vs 4` shard terkontrol (fixed `2,688 MiB / 7.2 vCPU` & incremental `448m`) membuktikan penurunan `coSucc p95` (`3,330 → 2,813 ms`) & pembatasan IOPS disk tunggal (`3.11 → 4.68 ms` WAL fsync); **daemon kontinu `db-scaler.cjs daemon`** otomatis scale `3→4` (`shard d`), melayani order live di `d`, lalu kembali `4→3`. |
 | **C9 + R2 (`Cand 4a`)** | **PASS** | Koalesensi SQL `11→6` RTT, `Cand 4a` memisahkan **`keyPools=4`** + **1-RTT CTE `reserveKeyExternal`** (`+22.2%` `500 VU` throughput `187.4 → 227.3 conf/s`, `crossShard 1,724.6 → 926.0 ms`), `rebalanceSkewedStock()` & 4 crash idempotensi lintas-shard lulus `0` error. |
 | **C10 + R3 + F1** | **`PARTIAL`** | Tangga `10–1000 VU` & F1 telemetri: kualifikasi **`<= 1,000 ms` tercapai sampai `200 VU` (`240.56 conf/s`, `737.47 ms p95` R3; `814.8–898.0 ms` warm F1; `225 VU = 1,049.3 ms`)**; `50 vs 500` race **`50/50`** (`0` oversell); CDN **`1,349 req/s` (`p95=902 ms`)**; **`Cand 4a` dipertahankan** vs `F1-C1/C2/C3` (`1,000 VU × 60s = 13,105 orders`, `195.88/s`, `1.06%` err). |
@@ -289,7 +289,7 @@ def build_chap6():
    - **J:** Penolakan jujur `409 LOCAL_STOCK_UNAVAILABLE` (bukan palsu `SOLD_OUT`) memberi tahu pemanggil bahwa stok di shard lain masih ada, lalu `rebalanceSkewedStock()` di kontroler memindahkan hak stok disjoin antar shard lewat protokol transfer dua fase `shard_tx.transfers` (`verified` di R2: memulihkan `409 → 201 CREATED`).
 5. **T: Apa bedanya `DR-S07` cut-only dengan `DR-R4-SHARD-PAIR-WAL-PASS` & `DR-R4-DUAL-SITE-FULL`?**
    - **J:** `DR-S07` adalah kontrol negatif wajib (`walReplay: false`) yang membuktikan restore dari cut fisik tanpa WAL menghasilkan `RPO = 117s > 60s` (`FAIL`). Sebaliknya `DR-R4-SHARD-PAIR-WAL-PASS` (`29s` RTO) dan **dua kali penghancuran penuh kedua situs (`2,582` & `2,969` order, `103s`/`105s` RTO)** memulihkan **100% transaksi (`RPO = 0s`, `0` missing, `0` corrupt)** berkat arsip WAL + restore MinIO terverifikasi SHA-256.
-6. **T: Apa dampak latensi jaringan antar-kota (`Jakarta–Surabaya`) terhadap angka shard `1.000.000` user di `R5/F2`?**
+6. **T: Apa dampak latensi jaringan antar-kota (`Site J–Site S`) terhadap angka shard `1.000.000` user di `R5/F2`?**
    - **J:** Tangga eksperimen langsung `teduh-wan-proxy` di `16 ms` WAN RTT (`PROTECTED`) pada `F2` menemukan jangkar sub-`1,000 ms` berada di **`20 VU` (`35.82 conf/s`, `coSucc p95 = 163.29 ms`, `0.00%` err -> `9.55 conf/s/shard` aman pada utilisasi `80%`)**, sementara `35–100 VU` menembus `1,131–2,542 ms`. Dengan jangkar sub-detik asli dan audit pool `14 × B_site` Pgpool + beban *checkout/login* di Express, model 1M terkoreksi jujur menjadi **`96` shard (`60` backend + PgBouncer)** untuk 1M event visitors (`S1`) dan **`191` shard (`430` backend)** untuk waiting room `1,000 conf/s` (`S2`).
 7. **T: Bagaimana memperluas `4,096` virtual bucket di atas `64` shard tanpa merusak pemetaan `orders` live?**
    - **J:** Menggunakan **Power-of-Two Online Split** (`4,096 → 8,192 → 65,536`): pada tahap pemekaran manifes, sub-bucket `b` dan `b+B` dipetakan ke shard pemilik lama yang sama secara zero-downtime sebelum `migrateBuckets` memindahkan setengahnya bertahap ke shard baru.
@@ -299,7 +299,7 @@ def build_chap6():
 
 c1_md = f"""# Laporan Praktikum Pertemuan 1 — Spesifikasi Arsitektur Multi-Site & DRP Awal (Revision 2, Post-Audit R0–R6)
 
-- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 1 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Surabaya)
+- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 1 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Site S)
 - **Tim:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho
 - **Diagram Editable:** [P1_P2_MultiSite_AsBuilt.drawio](../diagrams/P1_P2_MultiSite_AsBuilt.drawio) · [TEDUH_MULTI_SITE.drawio](../diagrams/TEDUH_MULTI_SITE.drawio)
 
@@ -310,7 +310,7 @@ c1_md = f"""# Laporan Praktikum Pertemuan 1 — Spesifikasi Arsitektur Multi-Sit
 
 c2_md = f"""# Laporan Praktikum Pertemuan 2 — Kontainerisasi Multi-Site, Pgpool-II, Sentinel & Jalur Tulis R2 (Revision 2, Post-Audit R0–R6)
 
-- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 2 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Surabaya)
+- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 2 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Site S)
 - **Tim:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho
 - **Diagram Editable:** [P1_P2_MultiSite_AsBuilt.drawio](../diagrams/P1_P2_MultiSite_AsBuilt.drawio) · [P2_P3_Checkout_Ownership.drawio](../diagrams/P2_P3_Checkout_Ownership.drawio)
 
@@ -321,7 +321,7 @@ c2_md = f"""# Laporan Praktikum Pertemuan 2 — Kontainerisasi Multi-Site, Pgpoo
 
 c3_md = f"""# Laporan Praktikum Pertemuan 3 — Skalabilitas Shard R1, Audit R3 `10–1000 VU` & Model Kapasitas R5 (Revision 2)
 
-- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 3 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Surabaya)
+- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 3 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Site S)
 - **Tim:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho
 - **Klasifikasi C10:** **`PARTIAL`** (Kualifikasi sub-1s hingga **`200 VU` / `240.56 conf/s`**; `0%–3.72%` err, `50/50` race, audit SQL 100% lulus)
 
@@ -332,7 +332,7 @@ c3_md = f"""# Laporan Praktikum Pertemuan 3 — Skalabilitas Shard R1, Audit R3 
 
 c4_md = f"""# Laporan Praktikum Pertemuan 4 — Disaster Recovery, Fencing, Backup Terjadwal & Dual-Site Reconstruction R4 (Revision 2)
 
-- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 4 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Surabaya)
+- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 4 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Site S)
 - **Tim:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho
 - **Diagram Editable:** [P4_Disaster_Recovery_AsBuilt.drawio](../diagrams/P4_Disaster_Recovery_AsBuilt.drawio)
 
@@ -343,7 +343,7 @@ c4_md = f"""# Laporan Praktikum Pertemuan 4 — Disaster Recovery, Fencing, Back
 
 c5_md = f"""# Laporan Praktikum Pertemuan 5 — Dual MinIO Object Storage & Content Delivery Network Nginx Edge (Revision 2)
 
-- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 5 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Surabaya)
+- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 5 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Site S)
 - **Tim:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho
 - **Diagram Editable:** [P5_CDN_MinIO_AsBuilt.drawio](../diagrams/P5_CDN_MinIO_AsBuilt.drawio)
 
@@ -354,7 +354,7 @@ c5_md = f"""# Laporan Praktikum Pertemuan 5 — Dual MinIO Object Storage & Cont
 
 c6_md = f"""# Laporan Praktikum Pertemuan 6 — Evaluasi Final As-Built R0–R6, Ketertelusuran, Demo & Tanya Jawab Sidang (Revision 2)
 
-- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 6 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Surabaya)
+- **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 6 (Kelompok 1, Sistem Informasi, UIN Sunan Ampel Site S)
 - **Tim:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho
 - **Dokumen Matriks & Audit:** [FINAL_CHECKPOINT_MATRIX.md](../checkpoint-evidence/FINAL_CHECKPOINT_MATRIX.md) · [R0_R6_AUDIT_LEDGER.md](../R0_R6_AUDIT_LEDGER.md)
 
@@ -365,7 +365,7 @@ c6_md = f"""# Laporan Praktikum Pertemuan 6 — Evaluasi Final As-Built R0–R6,
 
 master_md = f"""# Laporan Akhir Komprehensif — TEDUH Elastic Multi-Site Flash Sale E-Commerce (Pertemuan 1–6, Revision 2 Post-Audit R0–R6)
 
-- **Mata Kuliah:** Cloud Computing — Sistem Informasi, UIN Sunan Ampel Surabaya
+- **Mata Kuliah:** Cloud Computing — Sistem Informasi, UIN Sunan Ampel Site S
 - **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho
 - **Status Evaluasi Jujur:** **`PARTIAL`** secara keseluruhan (`C0–C9, C11–C12, R0–R6 = PASS`; **`C10 / G9 = PARTIAL`** karena `checkoutSuccess p95 <= 1,000 ms` tercapai sampai `200 VU` / `240.56 conf/s` pada satu host laptop, sedangkan beban tulis konstan `1,000 VU` melebihi `1,000 ms`)
 - **Diagram Arsitektur Editable (`.drawio`):** [TEDUH_MULTI_SITE.drawio](../diagrams/TEDUH_MULTI_SITE.drawio)

@@ -22,7 +22,7 @@ Setiap domain kegagalan dipisahkan melalui subnet bridge Docker (`11` segmen jar
 
 **Tabel 2.1 — Inventaris Resmi `31` Kontainer Panjang-Umur (Default `3` Shard)**
 
-| Lapisan Layanan | Situs Jakarta | Situs Surabaya | Zona Recovery / Global | Jumlah Kontainer |
+| Lapisan Layanan | Situs Site J | Situs Site S | Zona Recovery / Global | Jumlah Kontainer |
 |---|---|---|---|---|
 | **Reverse Proxy Publik & WAF** | — | — | `global-router` (`nginx:1.28-alpine`) | **`1` Kontainer** |
 | **Ingress & Rate-Limit Per Situs** | `ingress-j` | `ingress-s` | — | **`2` Kontainer** |

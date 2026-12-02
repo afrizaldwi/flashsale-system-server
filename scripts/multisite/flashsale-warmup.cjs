@@ -4,7 +4,7 @@
  * Jalankan script ini ~10-15 menit SEBELUM flash sale dibuka.
  *
  * Yang dilakukan:
- *  1. Scale up backend (Jakarta + Surabaya)
+ *  1. Scale up backend (Site J + Site S)
  *  2. Reload Nginx rate limiting config
  *  3. Invalidate catalog cache (agar saat flash sale buka, data fresh)
  *  4. Smoke test semua endpoint penting
@@ -24,8 +24,8 @@ const { scaleBackends, listActiveBackendIds } = require('./backend-scaler.cjs');
 const BASE_URL = `http://127.0.0.1`;
 
 // ── Konfigurasi default flash sale ────────────────────────────────────────────
-const FLASH_SCALE_J  = Number(process.argv[2] || 4);  // backend Jakarta
-const FLASH_SCALE_S  = Number(process.argv[3] || 4);  // backend Surabaya
+const FLASH_SCALE_J  = Number(process.argv[2] || 4);  // backend Site J
+const FLASH_SCALE_S  = Number(process.argv[3] || 4);  // backend Site S
 
 function log(emoji, msg) {
   console.log(`${emoji}  [${new Date().toISOString()}] ${msg}`);
@@ -88,7 +88,7 @@ async function reloadNginx(ctx, service) {
   console.log('\n' + '═'.repeat(60));
   console.log('🚀  FLASH SALE WARMUP SCRIPT');
   console.log('═'.repeat(60));
-  info(`Target scale: Jakarta=${FLASH_SCALE_J} backend, Surabaya=${FLASH_SCALE_S} backend`);
+  info(`Target scale: Site J=${FLASH_SCALE_J} backend, Site S=${FLASH_SCALE_S} backend`);
   info(`Catalog cache TTL: ${ctx.env.CATALOG_CACHE_TTL_MS || 500}ms (dari CATALOG_CACHE_TTL_MS)`);
   console.log('─'.repeat(60) + '\n');
 
@@ -130,28 +130,28 @@ async function reloadNginx(ctx, service) {
   if (!monitorToken) {
     warn('MONITOR_OPERATOR_TOKEN tidak ditemukan di env — invalidate mungkin kena 401');
   }
-  const invJ = await invalidateCatalogCache(port, 'jakarta', monitorToken);
-  const invS = await invalidateCatalogCache(port, 'surabaya', monitorToken);
+  const invJ = await invalidateCatalogCache(port, 'site-j', monitorToken);
+  const invS = await invalidateCatalogCache(port, 'site-s', monitorToken);
   if (invJ && invS) results.ok++; else results.warn++;
 
   // ── STEP 5: Smoke test semua endpoint ─────────────────────────────────────
   console.log('\n' + '─'.repeat(60));
   info('STEP 5/5 — Smoke test endpoint penting...');
   const checks = await Promise.all([
-    checkEndpoint('Jakarta live',   `${BASE_URL}:${port}/_site/jakarta/api/live`,   'live'),
-    checkEndpoint('Surabaya live',  `${BASE_URL}:${port}/_site/surabaya/api/live`,  'live'),
-    checkEndpoint('Jakarta health', `${BASE_URL}:${port}/_site/jakarta/api/health`, 'writable'),
-    checkEndpoint('Surabaya health',`${BASE_URL}:${port}/_site/surabaya/api/health`,'writable'),
+    checkEndpoint('Site J live',   `${BASE_URL}:${port}/_site/site-j/api/live`,   'live'),
+    checkEndpoint('Site S live',  `${BASE_URL}:${port}/_site/site-s/api/live`,  'live'),
+    checkEndpoint('Site J health', `${BASE_URL}:${port}/_site/site-j/api/health`, 'writable'),
+    checkEndpoint('Site S health',`${BASE_URL}:${port}/_site/site-s/api/health`,'writable'),
     checkEndpoint('Katalog produk', `${BASE_URL}:${port}/api/products`,             null),
     checkEndpoint('Session ready',  `${BASE_URL}:${port}/api/session/ready`,        'ready'),
   ]);
   checks.forEach(c => c ? results.ok++ : results.fail++);
 
   // ── Cek backend aktif ─────────────────────────────────────────────────────
-  const activeJ = await listActiveBackendIds(ctx, 'jakarta');
-  const activeS = await listActiveBackendIds(ctx, 'surabaya');
-  info(`Backend Jakarta aktif  : ${activeJ.length} instance`);
-  info(`Backend Surabaya aktif : ${activeS.length} instance`);
+  const activeJ = await listActiveBackendIds(ctx, 'site-j');
+  const activeS = await listActiveBackendIds(ctx, 'site-s');
+  info(`Backend Site J aktif  : ${activeJ.length} instance`);
+  info(`Backend Site S aktif : ${activeS.length} instance`);
 
   // ── Ringkasan ─────────────────────────────────────────────────────────────
   console.log('\n' + '═'.repeat(60));
@@ -172,8 +172,8 @@ async function reloadNginx(ctx, service) {
   }
 
   console.log('💡  Tips: Monitor sistem saat flash sale berlangsung:');
-  console.log(`   curl http://127.0.0.1:${port}/_site/jakarta/api/monitor/summary | jq`);
-  console.log(`   curl http://127.0.0.1:${port}/_site/surabaya/api/monitor/summary | jq\n`);
+  console.log(`   curl http://127.0.0.1:${port}/_site/site-j/api/monitor/summary | jq`);
+  console.log(`   curl http://127.0.0.1:${port}/_site/site-s/api/monitor/summary | jq\n`);
 })().catch(err => {
   fail(`Warmup gagal: ${err.message}`);
   process.exit(1);

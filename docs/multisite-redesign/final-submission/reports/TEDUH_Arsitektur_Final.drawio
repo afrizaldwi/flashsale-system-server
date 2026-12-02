@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="TEDUH-Architecture-Blueprint" version="24.7.17">
+  <diagram id="teduh-arsitektur-final" name="Arsitektur Final TEDUH (As-Built)">
+    <mxGraphModel dx="2400" dy="1764" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1764" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;TEDUH · ARSITEKTUR FINAL MULTI-SITE ELASTIS (AS-BUILT)&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=21;fontColor=#0F172A;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="36" y="18" width="1800" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Dua situs logis aktif (Site J &amp; Site S) + Zona Recovery pada Docker Compose · satu titik masuk :8080 · WAF &amp; Honeypot → Ingress (Rate Limit) → Backend (2–4/situs) → CDN MinIO &amp; Redis Sentinel → Pgpool-II → PostgreSQL Shard A–C (auto-scale D)" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=12;fontColor=#475569;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="36" y="48" width="2320" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="36" y="78" width="2328" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="56" y="101" as="sourcePoint"/>
+            <mxPoint x="104" y="101" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" value="alur request / data" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=11.5;fontColor=#1E293B;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="110" y="91" width="140" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#15803D;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="254" y="101" as="sourcePoint"/>
+            <mxPoint x="302" y="101" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" value="aset statis (/assets/ → CDN)" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=11.5;fontColor=#1E293B;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="308" y="91" width="205" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="516" y="101" as="sourcePoint"/>
+            <mxPoint x="564" y="101" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="10" value="replikasi lintas situs (Redis &amp; SyncRep PG16)" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=11.5;fontColor=#1E293B;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="570" y="91" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="874" y="101" as="sourcePoint"/>
+            <mxPoint x="922" y="101" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" value="failover (situs padam → .fenced exit 78 &amp; promosi standby)" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=11.5;fontColor=#1E293B;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="928" y="91" width="375" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="&lt;b&gt;Spesifikasi tiap kotak = batas keras RAM Compose (mem_limit, bukan pemakaian riil). Total default 31 kontainer = 12.544 MiB (12,25 GiB).&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;color:#475569&#x27;&gt;Dual-active: Site J &amp; Site S sama-sama aktif · Replikasi = pemulihan bencana (RPO 0s) · Sharding = membagi beban tulis (scalability).&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=11;fontColor=#0F172A;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="82" width="1030" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="&lt;b&gt;Pengguna · Browser / k6 Load Generator&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11.5px;color:#334155&#x27;&gt;login · katalog · keranjang · checkout · dashboard monitor&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Inter;fontSize=14;fontColor=#1E3A8A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="950" y="140" width="500" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1200" y="190" as="sourcePoint"/>
+            <mxPoint x="1200" y="214" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" value="&lt;b&gt;Titik Masuk Tunggal · global-router (nginx:1.28-alpine · 192 MiB RAM)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11.8px;color:#0F172A&#x27;&gt;HTTP :8080 → :80 · WAF ringan (UA/SQLi/XSS/405) · 12 Honeypot (log stderr) · X-Forwarded-For $remote_addr&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11.5px;color:#047857&#x27;&gt;membagi trafik aktif ke Situs Site J &amp; Site S (health-aware); otomatis alihkan penuh saat 1 situs padam&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.8;fontFamily=Inter;fontSize=14;fontColor=#065F46;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="710" y="214" width="980" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="jalur aktif (Site J · global-ingress)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#EFF6FF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="960" y="290" as="sourcePoint"/>
+            <mxPoint x="220" y="466" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="960" y="314"/>
+              <mxPoint x="220" y="314"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" value="jalur aktif (Site S · global-ingress)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#EFF6FF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1440" y="290" as="sourcePoint"/>
+            <mxPoint x="2180" y="466" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="1440" y="314"/>
+              <mxPoint x="2180" y="314"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" value="failover otomatis (jika 1 situs padam)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.6;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#B91C1C;labelBackgroundColor=#FEF2F2;fontStyle=1;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1480" y="290" as="sourcePoint"/>
+            <mxPoint x="2204" y="466" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="1480" y="334"/>
+              <mxPoint x="2204" y="334"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFBFC;strokeColor=#64748B;strokeWidth=1.8;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="36" y="350" width="1068" height="954" as="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="&lt;b style=&#x27;font-size:13.5px;color:#0F172A&#x27;&gt;SITUS SITE J · AKTIF (teduh.site=site-j)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11.5px;color:#334155&#x27;&gt;Host: Windows 11 · Docker Desktop WSL2 · 12 vCPU · 32 GB DDR5 (WSL2 20 GiB)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#475569&#x27;&gt;Storage: Samsung 512 GB NVMe (2 SSD NVMe terdeteksi di host · Docker VHDX di C:)&lt;/span&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Jaringan: j-app · j-data · j-assets | 14 kontainer aktif · total batas maks: 6.016 MiB RAM&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="252" y="358" width="830" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="22" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFBFC;strokeColor=#64748B;strokeWidth=1.8;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1296" y="350" width="1068" height="954" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" value="&lt;b style=&#x27;font-size:13.5px;color:#0F172A&#x27;&gt;SITUS SITE S · AKTIF (teduh.site=site-s)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11.5px;color:#334155&#x27;&gt;Domain kegagalan logis terpisah pada host yang sama (simulasi multi-site dual-active)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#475569&#x27;&gt;Menjalankan Primary Shard B + Sync Standby Shard A &amp; C (simetris penuh saat failover)&lt;/span&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Jaringan: s-app · s-data · s-assets | 14 kontainer aktif · total batas maks: 6.016 MiB RAM&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="1314" y="358" width="830" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="24" value="&lt;b&gt;DOCKER ENGINE · Docker Compose (Situs Site J)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#94A3B8;strokeWidth=1.4;fontFamily=Inter;fontSize=11.5;fontColor=#475569;align=left;verticalAlign=top;spacingLeft=12;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="440" width="1040" height="850" as="geometry"/>
+        </mxCell>
+        <mxCell id="25" value="&lt;b&gt;DOCKER ENGINE · Docker Compose (Situs Site S)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#94A3B8;strokeWidth=1.4;fontFamily=Inter;fontSize=11.5;fontColor=#475569;align=left;verticalAlign=top;spacingLeft=12;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="440" width="1040" height="850" as="geometry"/>
+        </mxCell>
+        <mxCell id="26" value="&lt;b style=&#x27;font-size:13px;color:#991B1B&#x27;&gt;Site Ingress · ingress-j&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#7F1D1D&#x27;&gt;nginx:1.28-alpine · 192 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;Rate Limit real-IP 3 zona (429)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;HTML shell · /api/ → backend · /assets/ → edge&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="66" y="466" width="310" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="27" value="&lt;b style=&#x27;font-size:13px;color:#92400E&#x27;&gt;CDN Edge &amp; MinIO (Site J)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#78350F&#x27;&gt;edge-j (128 MiB · 256m LRU · TTL 5m)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;minio-j (512 MiB · 28 aset SHA-256)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;failover peer edge/minio · fallback Express&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="466" width="310" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="28" value="/assets/" style="edgeStyle=none;rounded=0;html=1;strokeColor=#15803D;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10;fontColor=#15803D;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="376" y="508" as="sourcePoint"/>
+            <mxPoint x="420" y="508" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" value="/api/*" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10;fontColor=#1E40AF;labelBackgroundColor=#EFF6FF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="221" y="550" as="sourcePoint"/>
+            <mxPoint x="221" y="578" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="30" value="&lt;b style=&#x27;font-size:12px;color:#1E3A8A&#x27;&gt;BACKEND · backend-j (teduh-backend:multisite · stateless · auto-scale 2 → 6/situs)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.3px;color:#334155&#x27;&gt;Pools w=16/k=12/c=8 · Circuit Breaker per-shard (503) · Role DB teduh_app · Timeout bayar 5 mnt (PENDING → EXPIRED)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="66" y="578" width="664" height="208" as="geometry"/>
+        </mxCell>
+        <mxCell id="31" value="&lt;b style=&#x27;font-size:12.5px;color:#1E3A8A&#x27;&gt;Backend J-1&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#15803D&#x27;&gt;AKTIF (default)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#0F172A&#x27;&gt;512 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Node.js :3000&lt;br/&gt;health: /api/ready&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="80" y="628" width="150" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="32" value="&lt;b style=&#x27;font-size:12.5px;color:#1E3A8A&#x27;&gt;Backend J-2&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#15803D&#x27;&gt;AKTIF (default)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#0F172A&#x27;&gt;512 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Node.js :3000&lt;br/&gt;health: /api/ready&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="241" y="628" width="150" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="33" value="&lt;b style=&#x27;font-size:12.5px;color:#1E3A8A&#x27;&gt;Backend J-3&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#1D4ED8&#x27;&gt;AUTO-SCALE&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#0F172A&#x27;&gt;512 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Node.js :3000&lt;br/&gt;via db-scaler.cjs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="402" y="628" width="150" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="34" value="&lt;b style=&#x27;font-size:12.5px;color:#1E3A8A&#x27;&gt;Backend J-4&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#1D4ED8&#x27;&gt;AUTO-SCALE&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#0F172A&#x27;&gt;512 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Node.js :3000&lt;br/&gt;via db-scaler.cjs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="563" y="628" width="150" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="35" value="routing O(1) tanpa registry: buyer_bucket = (user_id × 37) % 4096 · key_bucket = sha256(Idempotency-Key) % 4096" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=10.2;fontColor=#475569;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="78" y="756" width="644" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="36" value="teduh-writer &amp; teduh-catalog" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10;fontColor=#334155;labelBackgroundColor=#F1F5F9;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="398" y="786" as="sourcePoint"/>
+            <mxPoint x="398" y="814" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="&lt;b style=&#x27;font-size:12px;color:#0F172A&#x27;&gt;SHARD ROUTER · Pgpool-II 4.6 (Site J · R/W Split · 96 children · max_pool=2)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Memisahkan koneksi tulis (teduh-writer → Primary) dan baca katalog (teduh-catalog → Sync Standby terdekat)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="66" y="814" width="664" height="172" as="geometry"/>
+        </mxCell>
+        <mxCell id="38" value="&lt;b style=&#x27;font-size:12.5px;color:#0F172A&#x27;&gt;pool-a-j&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Shard A&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;256 MiB&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Pri: J · Stb: S&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="80" y="864" width="150" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="39" value="&lt;b style=&#x27;font-size:12.5px;color:#0F172A&#x27;&gt;pool-b-j&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Shard B&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;256 MiB&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Pri: S · Stb: J&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="241" y="864" width="150" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="40" value="&lt;b style=&#x27;font-size:12.5px;color:#0F172A&#x27;&gt;pool-c-j&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Shard C&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;256 MiB&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Pri: J · Stb: S&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="402" y="864" width="150" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="41" value="&lt;b style=&#x27;font-size:12.5px;color:#0F172A&#x27;&gt;pool-d-j&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Shard D (auto)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;256 MiB&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;saat scale 4&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="563" y="864" width="150" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="42" value="&lt;b style=&#x27;font-size:12px;color:#0F172A&#x27;&gt;Keamanan &amp; Isolasi (Site J)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;• Role DB teduh_app (NOSUPERUSER, CRUD minimal)&lt;br/&gt;• Redis Cache --requirepass terpisah dari Sesi&lt;br/&gt;• AUTH_SECRET &amp; X-Monitor-Token seragam&lt;br/&gt;• 3 jaringan terisolasi: j-app, j-data, j-assets&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.2;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="66" y="1008" width="324" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="43" value="&lt;b style=&#x27;font-size:12px;color:#0F172A&#x27;&gt;Integritas Transaksi &amp; Stok&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;• 8 SKU = 940 unit stok terpartisi (0 oversell)&lt;br/&gt;• ORDER BY id FOR UPDATE (anti-deadlock)&lt;br/&gt;• Idempotency-Key UUIDv4 (201 vs 200 DUPLICATE)&lt;br/&gt;• Time limit bayar 5 mnt (PENDING → EXPIRED)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.2;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="406" y="1008" width="324" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="44" value="&lt;b style=&#x27;font-size:12px;color:#92400E&#x27;&gt;Ketahanan &amp; Failover Lokal (Site J)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;1. Backend mati → ingress-j langsung alihkan ke replika sehat (max_fails=1, tanpa putus sesi Redis)&lt;br/&gt;2. Edge/MinIO lokal mati → pindah ke peer situs pasangan → fallback terakhir Express (X-Asset-Fallback)&lt;br/&gt;3. Situs Site J padam → ha-coordinator tulis .fenced (exit 78) &amp; promosikan Sync Standby situs pasangan&lt;br/&gt;4. Saat pulih → wajib pg_rewind sebelum rejoin Sync Standby hingga kembali ke status PROTECTED&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.2;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="66" y="1148" width="664" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="45" value="&lt;b style=&#x27;font-size:12px;color:#6B21A8&#x27;&gt;REDIS · Sesi &amp; Cache (Site J)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#9333EA;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="746" y="466" width="330" height="264" as="geometry"/>
+        </mxCell>
+        <mxCell id="46" value="&lt;b style=&#x27;font-size:12.5px;color:#581C87&#x27;&gt;Redis Session PRIMARY&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;redis-session-j · redis:7-alpine · 128 MiB · AOF&lt;/span&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.8px;color:#6B21A8&#x27;&gt;master teduh-sessions&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="760" y="498" width="302" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="47" value="&lt;b style=&#x27;font-size:12px;color:#6B21A8&#x27;&gt;Redis Sentinel-J (64 MiB RAM)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#475569&#x27;&gt;quorum 2/3 voter (bersama Sentinel-R)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A855F7;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="760" y="578" width="302" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="48" value="&lt;b style=&#x27;font-size:12px;color:#581C87&#x27;&gt;Redis Catalog Cache · redis-cache-j&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;128 MiB · tmpfs · maxmemory 96MB · LRU&lt;/span&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#6B21A8&#x27;&gt;TTL 500ms · --requirepass (terpisah dr sesi)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A855F7;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="760" y="646" width="302" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="49" value="&lt;b style=&#x27;font-size:12px;color:#4C1D95&#x27;&gt;DATABASE SHARD (scalable 2 → 4)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.2px;color:#5B21B6&#x27;&gt;postgres:16-alpine · 1.024 MiB/node · shared_buffers 256MB&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.6;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="746" y="748" width="330" height="526" as="geometry"/>
+        </mxCell>
+        <mxCell id="50" value="&lt;b style=&#x27;font-size:12.5px;color:#3B0764&#x27;&gt;Shard A · pg-a-j PRIMARY&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E293B&#x27;&gt;1.024 MiB · Escrowed SKU Rights A&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;SyncRep FIRST 1 · .fenced exit 78&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="760" y="798" width="302" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="51" value="&lt;b style=&#x27;font-size:12.5px;color:#4C1D95&#x27;&gt;Shard B · pg-b-j SYNC STANDBY&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E293B&#x27;&gt;1.024 MiB · Remote Flush Target&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Read Catalog · siap promosi Primary&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="760" y="914" width="302" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="52" value="&lt;b style=&#x27;font-size:12.5px;color:#3B0764&#x27;&gt;Shard C · pg-c-j PRIMARY&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E293B&#x27;&gt;1.024 MiB · Escrowed SKU Rights C&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;SyncRep FIRST 1 · .fenced exit 78&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="760" y="1030" width="302" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="53" value="&lt;b style=&#x27;font-size:12.5px;color:#4C1D95&#x27;&gt;Shard D · pg-d-j (AUTO-SCALE)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E293B&#x27;&gt;1.024 MiB · dibuat otomatis db-scaler&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;live-migration 4.096 bucket&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#8B5CF6;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="760" y="1146" width="302" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="54" value="&lt;b style=&#x27;font-size:12px;color:#6B21A8&#x27;&gt;REDIS · Sesi &amp; Cache (Site S)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#9333EA;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1324" y="466" width="330" height="264" as="geometry"/>
+        </mxCell>
+        <mxCell id="55" value="&lt;b style=&#x27;font-size:12.5px;color:#581C87&#x27;&gt;Redis Session REPLICA&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;redis-session-s · redis:7-alpine · 128 MiB · AOF&lt;/span&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.8px;color:#6B21A8&#x27;&gt;replicaof redis-session-j&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1338" y="498" width="302" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="56" value="&lt;b style=&#x27;font-size:12px;color:#6B21A8&#x27;&gt;Redis Sentinel-S (64 MiB RAM)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#475569&#x27;&gt;quorum 2/3 voter (bersama Sentinel-R)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A855F7;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1338" y="578" width="302" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="57" value="&lt;b style=&#x27;font-size:12px;color:#581C87&#x27;&gt;Redis Catalog Cache · redis-cache-s&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;128 MiB · tmpfs · maxmemory 96MB · LRU&lt;/span&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#6B21A8&#x27;&gt;TTL 500ms · --requirepass (terpisah dr sesi)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A855F7;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1338" y="646" width="302" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="58" value="&lt;b style=&#x27;font-size:12px;color:#4C1D95&#x27;&gt;DATABASE SHARD (scalable 2 → 4)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.2px;color:#5B21B6&#x27;&gt;postgres:16-alpine · 1.024 MiB/node · shared_buffers 256MB&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.6;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1324" y="748" width="330" height="526" as="geometry"/>
+        </mxCell>
+        <mxCell id="59" value="&lt;b style=&#x27;font-size:12.5px;color:#4C1D95&#x27;&gt;Shard A · pg-a-s SYNC STANDBY&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E293B&#x27;&gt;1.024 MiB · Remote Flush Target&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Read Catalog · siap promosi Primary&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1338" y="798" width="302" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="60" value="&lt;b style=&#x27;font-size:12.5px;color:#3B0764&#x27;&gt;Shard B · pg-b-s PRIMARY&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E293B&#x27;&gt;1.024 MiB · Escrowed SKU Rights B&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;SyncRep FIRST 1 · .fenced exit 78&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1338" y="914" width="302" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="61" value="&lt;b style=&#x27;font-size:12.5px;color:#4C1D95&#x27;&gt;Shard C · pg-c-s SYNC STANDBY&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E293B&#x27;&gt;1.024 MiB · Remote Flush Target&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Read Catalog · siap promosi Primary&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1338" y="1030" width="302" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="62" value="&lt;b style=&#x27;font-size:12.5px;color:#4C1D95&#x27;&gt;Shard D · pg-d-s (AUTO-SCALE)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E293B&#x27;&gt;1.024 MiB · dibuat otomatis db-scaler&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;live-migration 4.096 bucket&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#8B5CF6;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="1338" y="1146" width="302" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="63" value="&lt;b style=&#x27;font-size:13px;color:#991B1B&#x27;&gt;Site Ingress · ingress-s&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#7F1D1D&#x27;&gt;nginx:1.28-alpine · 192 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;Rate Limit real-IP 3 zona (429)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;HTML shell · /api/ → backend · /assets/ → edge&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="2024" y="466" width="310" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="64" value="&lt;b style=&#x27;font-size:13px;color:#92400E&#x27;&gt;CDN Edge &amp; MinIO (Site S)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#78350F&#x27;&gt;edge-s (128 MiB · 256m LRU · TTL 5m)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;minio-s (512 MiB · 28 aset SHA-256)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;failover peer edge/minio · fallback Express&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1670" y="466" width="310" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="65" value="/assets/" style="edgeStyle=none;rounded=0;html=1;strokeColor=#15803D;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10;fontColor=#15803D;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2024" y="508" as="sourcePoint"/>
+            <mxPoint x="1980" y="508" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="66" value="/api/*" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10;fontColor=#1E40AF;labelBackgroundColor=#EFF6FF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2179" y="550" as="sourcePoint"/>
+            <mxPoint x="2179" y="578" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="67" value="&lt;b style=&#x27;font-size:12px;color:#1E3A8A&#x27;&gt;BACKEND · backend-s (teduh-backend:multisite · stateless · auto-scale 2 → 6/situs)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.3px;color:#334155&#x27;&gt;Pools w=16/k=12/c=8 · Circuit Breaker per-shard (503) · Role DB teduh_app · Timeout bayar 5 mnt (PENDING → EXPIRED)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1670" y="578" width="664" height="208" as="geometry"/>
+        </mxCell>
+        <mxCell id="68" value="&lt;b style=&#x27;font-size:12.5px;color:#1E3A8A&#x27;&gt;Backend S-1&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#15803D&#x27;&gt;AKTIF (default)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#0F172A&#x27;&gt;512 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Node.js :3000&lt;br/&gt;health: /api/ready&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1684" y="628" width="150" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="69" value="&lt;b style=&#x27;font-size:12.5px;color:#1E3A8A&#x27;&gt;Backend S-2&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#15803D&#x27;&gt;AKTIF (default)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#0F172A&#x27;&gt;512 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Node.js :3000&lt;br/&gt;health: /api/ready&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1845" y="628" width="150" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="70" value="&lt;b style=&#x27;font-size:12.5px;color:#1E3A8A&#x27;&gt;Backend S-3&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#1D4ED8&#x27;&gt;AUTO-SCALE&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#0F172A&#x27;&gt;512 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Node.js :3000&lt;br/&gt;via db-scaler.cjs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="2006" y="628" width="150" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="71" value="&lt;b style=&#x27;font-size:12.5px;color:#1E3A8A&#x27;&gt;Backend S-4&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.5px;color:#1D4ED8&#x27;&gt;AUTO-SCALE&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#0F172A&#x27;&gt;512 MiB RAM&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Node.js :3000&lt;br/&gt;via db-scaler.cjs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.4;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="2167" y="628" width="150" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="72" value="routing O(1) tanpa registry: buyer_bucket = (user_id × 37) % 4096 · key_bucket = sha256(Idempotency-Key) % 4096" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Inter;fontSize=10.2;fontColor=#475569;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="1682" y="756" width="644" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="73" value="teduh-writer &amp; teduh-catalog" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10;fontColor=#334155;labelBackgroundColor=#F1F5F9;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2002" y="786" as="sourcePoint"/>
+            <mxPoint x="2002" y="814" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="74" value="&lt;b style=&#x27;font-size:12px;color:#0F172A&#x27;&gt;SHARD ROUTER · Pgpool-II 4.6 (Site S · R/W Split · 96 children · max_pool=2)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Memisahkan koneksi tulis (teduh-writer → Primary) dan baca katalog (teduh-catalog → Sync Standby terdekat)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1670" y="814" width="664" height="172" as="geometry"/>
+        </mxCell>
+        <mxCell id="75" value="&lt;b style=&#x27;font-size:12.5px;color:#0F172A&#x27;&gt;pool-a-s&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Shard A&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;256 MiB&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Pri: J · Stb: S&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1684" y="864" width="150" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="76" value="&lt;b style=&#x27;font-size:12.5px;color:#0F172A&#x27;&gt;pool-b-s&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Shard B&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;256 MiB&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Pri: S · Stb: J&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1845" y="864" width="150" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="77" value="&lt;b style=&#x27;font-size:12.5px;color:#0F172A&#x27;&gt;pool-c-s&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Shard C&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;256 MiB&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;Pri: J · Stb: S&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="2006" y="864" width="150" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="78" value="&lt;b style=&#x27;font-size:12.5px;color:#0F172A&#x27;&gt;pool-d-s&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:11px;color:#1E40AF&#x27;&gt;Shard D (auto)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:11px;color:#334155&#x27;&gt;256 MiB&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.5px;color:#475569&#x27;&gt;saat scale 4&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="2167" y="864" width="150" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="79" value="&lt;b style=&#x27;font-size:12px;color:#0F172A&#x27;&gt;Keamanan &amp; Isolasi (Site S)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;• Role DB teduh_app (NOSUPERUSER, CRUD minimal)&lt;br/&gt;• Redis Cache --requirepass terpisah dari Sesi&lt;br/&gt;• AUTH_SECRET &amp; X-Monitor-Token seragam&lt;br/&gt;• 3 jaringan terisolasi: s-app, s-data, s-assets&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.2;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1670" y="1008" width="324" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="80" value="&lt;b style=&#x27;font-size:12px;color:#0F172A&#x27;&gt;Integritas Transaksi &amp; Stok&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;• 8 SKU = 940 unit stok terpartisi (0 oversell)&lt;br/&gt;• ORDER BY id FOR UPDATE (anti-deadlock)&lt;br/&gt;• Idempotency-Key UUIDv4 (201 vs 200 DUPLICATE)&lt;br/&gt;• Time limit bayar 5 mnt (PENDING → EXPIRED)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.2;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="2010" y="1008" width="324" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="81" value="&lt;b style=&#x27;font-size:12px;color:#92400E&#x27;&gt;Ketahanan &amp; Failover Lokal (Site S)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;1. Backend mati → ingress-s langsung alihkan ke replika sehat (max_fails=1, tanpa putus sesi Redis)&lt;br/&gt;2. Edge/MinIO lokal mati → pindah ke peer situs pasangan → fallback terakhir Express (X-Asset-Fallback)&lt;br/&gt;3. Situs Site S padam → ha-coordinator tulis .fenced (exit 78) &amp; promosikan Sync Standby situs pasangan&lt;br/&gt;4. Saat pulih → wajib pg_rewind sebelum rejoin Sync Standby hingga kembali ke status PROTECTED&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.2;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1670" y="1148" width="664" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="82" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="620" as="sourcePoint"/>
+            <mxPoint x="746" y="620" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="83" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="682" as="sourcePoint"/>
+            <mxPoint x="746" y="682" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="84" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="900" as="sourcePoint"/>
+            <mxPoint x="746" y="900" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="85" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1670" y="620" as="sourcePoint"/>
+            <mxPoint x="1654" y="620" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="86" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=1.8;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1670" y="682" as="sourcePoint"/>
+            <mxPoint x="1654" y="682" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="87" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E3A8A;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#1E40AF;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1670" y="900" as="sourcePoint"/>
+            <mxPoint x="1654" y="900" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="88" value="replikasi Redis (J → S)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#6B21A8;labelBackgroundColor=#FAF5FF;fontStyle=1;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1062" y="533" as="sourcePoint"/>
+            <mxPoint x="1338" y="533" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="89" value="&lt;b style=&#x27;font-size:10.8px;color:#334155&#x27;&gt;Jaringan Lintas Situs&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10px;color:#64748B&#x27;&gt;xsite-db &amp; xsite-session&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1134" y="650" width="132" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="90" value="SyncRep Shard A (J → S)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#5B21B6;labelBackgroundColor=#F5F3FF;fontStyle=1;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1062" y="849" as="sourcePoint"/>
+            <mxPoint x="1338" y="849" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="91" value="SyncRep Shard B (S → J)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#5B21B6;labelBackgroundColor=#F5F3FF;fontStyle=1;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1338" y="965" as="sourcePoint"/>
+            <mxPoint x="1062" y="965" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="92" value="SyncRep Shard C (J → S)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2.0;endArrow=classic;endFill=1;startArrow=none;startFill=0;fontFamily=Inter;fontSize=10.5;fontColor=#5B21B6;labelBackgroundColor=#F5F3FF;fontStyle=1;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1062" y="1081" as="sourcePoint"/>
+            <mxPoint x="1338" y="1081" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="93" value="SyncRep Shard D (auto)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#8B5CF6;strokeWidth=1.7;endArrow=classic;endFill=1;startArrow=classic;startFill=1;fontFamily=Inter;fontSize=10.5;fontColor=#6D28D9;labelBackgroundColor=#FAF5FF;fontStyle=1;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1062" y="1197" as="sourcePoint"/>
+            <mxPoint x="1338" y="1197" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="94" value="&lt;b style=&#x27;font-size:12.5px;color:#92400E&#x27;&gt;ZONA RECOVERY &amp; EXTERNAL CONTROL PLANE (teduh.site=recovery · di luar jalur request HTTP · 3 kontainer + daemon host · batas maks 512 MiB)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=16;spacingTop=8;spacingRight=6;spacingBottom=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1322" width="2328" height="142" as="geometry"/>
+        </mxCell>
+        <mxCell id="95" value="&lt;b style=&#x27;font-size:12.5px;color:#78350F&#x27;&gt;Backup Terjadwal &amp; Arsip WAL&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.8px;color:#0F172A&#x27;&gt;recovery-backup · postgres:16-alpine · 256 MiB&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.6px;color:#334155&#x27;&gt;pg_dump -Fc tiap 30 detik (retensi 4) + pg_basebackup fisik&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.4px;color:#475569&#x27;&gt;Arsip WAL kontinu (/recovery-wal) · bukti RPO 0s saat dual-site wipe&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="56" y="1356" width="558" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="96" value="&lt;b style=&#x27;font-size:12.5px;color:#78350F&#x27;&gt;Autoscaler Daemon (AKTIF)&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.8px;color:#0F172A&#x27;&gt;db-scaler.cjs · berjalan otomatis via stack.cjs up (tick 5 dtk)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.6px;color:#334155&#x27;&gt;Otomatis DB 2–4 shard (SCALE_OUT/IN) &amp; Backend 2–4/situs&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.4px;color:#475569&#x27;&gt;Evaluasi multi-sinyal (tolak CPU_ONLY) · RAM guard + DR guard&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="633" y="1356" width="558" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="97" value="&lt;b style=&#x27;font-size:12.5px;color:#78350F&#x27;&gt;HA Coordinator &amp; Anti Split-Brain&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.8px;color:#0F172A&#x27;&gt;ha-coordinator.cjs · live-migration.cjs · topology.lock&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.6px;color:#334155&#x27;&gt;Pagar keras .fenced (exit code 78) menolak primary lama menyala&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.4px;color:#475569&#x27;&gt;Wajib pg_rewind + pcp_attach_node sebelum rejoin · flashsale-warmup.cjs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="1356" width="558" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="98" value="&lt;b style=&#x27;font-size:12.5px;color:#78350F&#x27;&gt;Sentinel Voter &amp; Asset Admin&lt;/b&gt;&lt;br/&gt;&lt;b style=&#x27;font-size:10.8px;color:#0F172A&#x27;&gt;redis-sentinel-r · redis:7-alpine · 64 MiB (quorum 2/3)&lt;/b&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.6px;color:#334155&#x27;&gt;asset-admin · teduh-mc:local (on-demand · upload &amp; SHA-256)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:10.4px;color:#475569&#x27;&gt;Menyimpan snapshot 28 aset statis MinIO ke Zona Recovery&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.3;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=6;spacingTop=4;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="1787" y="1356" width="558" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="99" value="&lt;b style=&#x27;font-size:14px;color:#0F172A&#x27;&gt;ALUR REQUEST&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;&lt;span style=&#x27;font-size:12px;color:#1E293B;line-height:1.55&#x27;&gt;1  Pengguna membuka http://127.0.0.1:8080 → masuk ke titik tunggal global-router (Nginx 1.28 · 192 MiB)&lt;br/&gt;2  WAF ringan &amp; 12 Honeypot menyaring serangan (UA scanner/SQLi/XSS → 403, log stderr) lalu meneruskan IP asli ($remote_addr)&lt;br/&gt;3  global-router membagi trafik secara dual-active ke Situs Site J (ingress-j) dan Situs Site S (ingress-s) via jaringan global-ingress&lt;br/&gt;4  Site Ingress menerapkan Rate Limit real-IP 3 zona (429), menyajikan HTML frontend, dan memisahkan jalur /api/ vs /assets/&lt;br/&gt;5  Permintaan aset statis (/assets/) langsung dilayani CDN Edge (256m LRU, TTL 5m) dengan origin Dual MinIO (28 aset SHA-256) + fallback Express&lt;br/&gt;6  Permintaan /api/ diteruskan ke Backend stateless (2–4/situs, 512 MiB); sesi divalidasi di Redis Sentinel &amp; katalog di Redis Cache (--requirepass)&lt;br/&gt;7  Checkout melewati Circuit Breaker per-shard (503), memakai role DB teduh_app, Idempotency-Key UUIDv4, &amp; timeout bayar 5 menit (PENDING → EXPIRED)&lt;br/&gt;8  Pgpool-II 4.6 memisahkan rute tulis ke Primary shard (A/C di Site J, B di Site S) dan baca ke Sync Standby dengan replikasi sinkron FIRST 1&lt;br/&gt;9  Saat beban naik, db-scaler.cjs otomatis scale-out DB/Backend; saat 1 situs padam, ha-coordinator menulis .fenced (exit 78) &amp; mempromosikan standby&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Inter;fontSize=12;fontColor=#0F172A;align=left;verticalAlign=top;spacingLeft=20;spacingTop=14;spacingRight=6;spacingBottom=4;" vertex="1" parent="1">
+          <mxGeometry x="310" y="1482" width="1780" height="262" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

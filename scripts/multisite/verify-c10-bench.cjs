@@ -24,7 +24,7 @@ async function runRaceTest(ctx, outDir) {
   }
   const baseSupply = { 1: 200, 2: 50, 3: 300, 4: 120, 5: 90, 6: 40, 7: 80, 8: 60 };
   manifest = await bootstrapShards(ctx, manifest, { openWindow: true, resetRights: true, syntheticBuyers: true, supplyBySku: baseSupply });
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     for (let i = 0; i < 4; i++) {
       await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
       await fetch(`${BASE_URL}/_site/${site}/api/admin/invalidate-catalog`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
@@ -102,7 +102,7 @@ async function main() {
   await bootstrapShards(ctx, manifest, { openWindow: true, resetRights: true, syntheticBuyers: true, supplyBySku: baseSupply });
 
   const cdnCheck = {};
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     const r = await fetch(`${BASE_URL}/_site/${site}/assets/product-images/phone-x-v1.webp`);
     cdnCheck[site] = { status: r.status, cache: r.headers.get('x-cache-status'), edgeSite: r.headers.get('x-edge-site') };
     assert.equal(r.status, 200);

@@ -25,7 +25,7 @@ printf '%s:%s\n' "$PCP_USER" "$PCP_MD5" > "$PGPOOL_DIR/pcp.conf"
 # Also keep pool_passwd empty or populated for safety.
 : > "$PGPOOL_DIR/pool_passwd"
 
-NUM_CHILDREN="${PGPOOL_NUM_INIT_CHILDREN:-64}"
+NUM_CHILDREN="${PGPOOL_NUM_INIT_CHILDREN:-96}"
 MIN_SPARE="${PGPOOL_MIN_SPARE_CHILDREN:-12}"
 MAX_SPARE="${PGPOOL_MAX_SPARE_CHILDREN:-24}"
 MAX_POOL="${PGPOOL_MAX_POOL:-2}"

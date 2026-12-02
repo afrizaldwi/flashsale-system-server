@@ -121,7 +121,7 @@ async function syncPgpoolAfterTopologyChange(ctx, poolService, primaryHost, stan
   return showPoolNodes(ctx, poolService);
 }
 
-async function reloadManifestInBackends(ctx, sites = ['jakarta', 'surabaya']) {
+async function reloadManifestInBackends(ctx, sites = ['site-j', 'site-s']) {
   for (const site of sites) {
     try {
       const port = ctx.env.TEDUH_GLOBAL_PORT || 8080;
@@ -441,7 +441,7 @@ async function recoverSite(ctx, recoverSiteName, { restoreHome = true } = {}) {
       await syncPgpoolAfterTopologyChange(ctx, `pool-${s.id}-j`, pHost, sHost, { allowStandbyDown: false });
       await syncPgpoolAfterTopologyChange(ctx, `pool-${s.id}-s`, pHost, sHost, { allowStandbyDown: false });
     }
-    await reloadManifestInBackends(ctx, ['jakarta', 'surabaya']);
+    await reloadManifestInBackends(ctx, ['site-j', 'site-s']);
 
     appendJournal(ctx, { opId, action: 'recover_site_done', site: recoverSiteName, generation: manifest.generation, rejoinSummary, switchovers });
     return { ok: true, opId, recoveredSite: recoverSiteName, generation: manifest.generation, rejoinSummary, switchovers };
@@ -453,10 +453,10 @@ if (require.main === module) {
   const ctx = getContext();
   (async () => {
     if (cmd === 'failover-site') {
-      if (!arg1 || !['jakarta', 'surabaya'].includes(arg1)) throw new Error('Usage: failover-site <jakarta|surabaya>');
+      if (!arg1 || !['site-j', 'site-s'].includes(arg1)) throw new Error('Usage: failover-site <site-j|site-s>');
       console.log(JSON.stringify(await failoverSite(ctx, arg1), null, 2));
     } else if (cmd === 'recover-site') {
-      if (!arg1 || !['jakarta', 'surabaya'].includes(arg1)) throw new Error('Usage: recover-site <jakarta|surabaya> [--no-home-restore]');
+      if (!arg1 || !['site-j', 'site-s'].includes(arg1)) throw new Error('Usage: recover-site <site-j|site-s> [--no-home-restore]');
       const restoreHome = !rest.includes('--no-home-restore');
       console.log(JSON.stringify(await recoverSite(ctx, arg1, { restoreHome }), null, 2));
     } else if (cmd === 'status') {

@@ -65,7 +65,7 @@ Master editable multi-halaman: [TEDUH_MULTI_SITE.drawio](../diagrams/TEDUH_MULTI
 ## 5. Tangkapan Layar UI & Live P4 Failover
 
 - **Storefront UI (Desktop, Mobile, Checkout Modal, Invoice Receipt, Monitor):** [ui_desktop_storefront.png](../evidence/ui_desktop_storefront.png), [ui_mobile_storefront.png](../evidence/ui_mobile_storefront.png), [ui_checkout_modal.png](../evidence/ui_checkout_modal.png), [ui_invoice_receipt.png](../evidence/ui_invoice_receipt.png), [ui_monitor_dashboard.png](../evidence/ui_monitor_dashboard.png).
-- **Live P4 Failover & Recovery:** [dr_01_protected_pre_outage.png](../evidence/dr_01_protected_pre_outage.png) (`PROTECTED` pra-padam), [dr_02_jakarta_outage_degraded.png](../evidence/dr_02_jakarta_outage_degraded.png) (padam Jakarta `DEGRADED` Surabaya melayani sesi & aset), [dr_03_post_recovery_protected.png](../evidence/dr_03_post_recovery_protected.png) (`pg_rewind` failback kembali `PROTECTED`).
+- **Live P4 Failover & Recovery:** [dr_01_protected_pre_outage.png](../evidence/dr_01_protected_pre_outage.png) (`PROTECTED` pra-padam), [dr_02_site-j_outage_degraded.png](../evidence/dr_02_site-j_outage_degraded.png) (padam Site J `DEGRADED` Site S melayani sesi & aset), [dr_03_post_recovery_protected.png](../evidence/dr_03_post_recovery_protected.png) (`pg_rewind` failback kembali `PROTECTED`).
 
 ---
 

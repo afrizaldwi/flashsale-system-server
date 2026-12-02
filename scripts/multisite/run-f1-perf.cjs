@@ -222,7 +222,7 @@ async function runInstrumentedBench(ctx, manifest, runName, benchOpts = {}) {
     syntheticBuyerCount: benchOpts.buyerCount ?? 15000, allowResetWithOrders: true,
     supplyBySku: Object.fromEntries(Object.entries(baseSupply).map(([k, v]) => [k, v * mult])),
   });
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     for (let i = 0; i < 6; i++) {
       await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
       await fetch(`${BASE_URL}/_site/${site}/api/admin/invalidate-catalog`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});

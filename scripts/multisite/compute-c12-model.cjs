@@ -17,7 +17,7 @@ function main() {
   // Calibrated per-unit empirical capacities (observed on 3 shards, 2+2 Express, 12 vCPU / 15.48 GiB Docker host)
   const measured = {
     baselineShards: 3,
-    baselineBackendsTotal: 4, // 2 Jakarta + 2 Surabaya
+    baselineBackendsTotal: 4, // 2 Site J + 2 Site S
     browse1000RpsTotal: rBrowse.rps, // 3158.17 req/s
     perBackendReadRps: Math.round((rBrowse.rps / 4) * 100) / 100, // ~789.5 req/s
     peak3ShardConfirmedPerSec: cand3a1000.throughput.confirmedPerSec, // 214.92 conf/s
@@ -110,7 +110,7 @@ function main() {
     admissionControlGuidance: {
       note: 'For limited inventory (e.g. 940 total units across 8 SKUs), edge waiting-room/token admission caps active checkout queue to N_shards * 60 conf/s, absorbing 1M browser VUs at Nginx/CDN + Redis cache without saturating PostgreSQL.',
       uncertaintyBands: [
-        'Measured single-host container saturation underestimates cross-datacenter WAN latency (Jakarta<->Surabaya real RTT ~12-18ms adds ~1 sync WAL RTT to commit latency unless batch-pipelined or async standby chosen).',
+        'Measured single-host container saturation underestimates cross-datacenter WAN latency (Site J<->Site S real RTT ~12-18ms adds ~1 sync WAL RTT to commit latency unless batch-pipelined or async standby chosen).',
         'Single-SKU extreme hot contention serializes per-shard row locks (~35-45/s/shard); buyer-affinity escrow splits hot SKUs linearly across N shards.',
       ],
     },

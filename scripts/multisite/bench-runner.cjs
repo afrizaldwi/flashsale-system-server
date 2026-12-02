@@ -146,7 +146,7 @@ function nginxLogTail(ctx, svc, sinceIso) {
 
 async function fetchCheckoutProfiles(baseUrl) {
   const out = {};
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     out[site] = [];
     const seen = new Set();
     for (let i = 0; i < 6; i++) {
@@ -195,7 +195,7 @@ async function main() {
       allowResetWithOrders: true,
       supplyBySku,
     });
-    for (const site of ['jakarta', 'surabaya']) {
+    for (const site of ['site-j', 'site-s']) {
       for (let i = 0; i < 6; i++) {
         await fetch(`${opts.baseUrl}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
         await fetch(`${opts.baseUrl}/_site/${site}/api/admin/invalidate-catalog`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});

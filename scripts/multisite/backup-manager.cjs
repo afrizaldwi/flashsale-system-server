@@ -257,7 +257,7 @@ async function restoreShardsFromCut(ctx, cutId, targetShardIds, { walReplay = fa
       await syncPgpoolAfterTopologyChange(ctx, `pool-${r.shard}-s`, r.primary, r.standby, { allowStandbyDown: false });
     }
     if (typeof reloadManifestInBackends === 'function') {
-      await reloadManifestInBackends(ctx, ['jakarta', 'surabaya']);
+      await reloadManifestInBackends(ctx, ['site-j', 'site-s']);
     }
     appendJournal(ctx, { opId: randomUUID(), action: 'restore_shards_done', cutId, restored });
     return { ok: true, cutId, restored };

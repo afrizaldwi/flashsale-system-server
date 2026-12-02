@@ -9,7 +9,7 @@ const {
   recoveryTimingVerdict,
 } = require('../scripts/dr-ack-audit.cjs');
 
-function makeOrder({ key, orderId, userId = 1001, paymentMethod = 'QRIS', paymentSimulation = 'SIMULATED_PAID', address = 'Jl. Raya Surabaya 1', items }) {
+function makeOrder({ key, orderId, userId = 1001, paymentMethod = 'QRIS', paymentSimulation = 'SIMULATED_PAID', address = 'Jl. Raya Site S 1', items }) {
   const lineItems = items || [
     { product_id: 1, quantity: 1, unit_price: '20.00' },
     { product_id: 2, quantity: 2, unit_price: '30.00' },

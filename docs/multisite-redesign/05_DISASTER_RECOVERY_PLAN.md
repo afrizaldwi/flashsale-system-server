@@ -19,8 +19,8 @@ Preserve original assigned primary removal under live checkout and restoration f
 | DR-S01 | kill active backend in one site under checkout | healthy backends route, Redis session retained, same-key retry correct |
 | DR-S02 | kill primary A, then B in separate runs | fence, promote opposite-site standby, protected→degraded→protected; no lost protected ACKs |
 | DR-S03 | network isolation of one site, old processes may be alive | no unsafe promotion; verify explicit fencing, then recover; probe old write rejection |
-| DR-S04 | stop ALL Jakarta site containers during load | Surabaya ingress/backend + both shard writers, Redis failover and assets; both buyer/key groups recover |
-| DR-S05 | mirrored full Surabaya loss | Jakarta serves all groups; same gates |
+| DR-S04 | stop ALL Site J site containers during load | Site S ingress/backend + both shard writers, Redis failover and assets; both buyer/key groups recover |
+| DR-S05 | mirrored full Site S loss | Site J serves all groups; same gates |
 | DR-S06 | return failed site with old volume/timeline | old writer denied; rebuild standby, verify catch-up, re-protect; no rollback of newer orders |
 | DR-S07 | forced removal of a site and its scoped volumes; separate mandatory forced loss of both DB copies for one shard during checkout | recover site from surviving peers; shard-pair loss must restore fresh volume from verified backup/WAL, reconcile before opening |
 | DR-S08 | surviving site under peak/burst load | bounded admission, no cascading crash; report completion and latency, not just accepted requests |

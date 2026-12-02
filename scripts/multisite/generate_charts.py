@@ -248,10 +248,10 @@ def make_chart4_elasticity_dr():
 
     # Right panel: C7 & C11 DR RTO vs 300s target
     dr_items = [
-        ('C7 Surabaya\nSite Failover', c7['surabayaOutage']['failoverMs'] / 1000.0, 'DEGRADED (0 lost)'),
-        ('C7 Jakarta\nSite Failover', c7['jakartaOutage']['failoverMs'] / 1000.0, 'DEGRADED (0 lost)'),
-        ('DR-S05\nSurabaya Down', c11['DR-S05']['rtoMs'] / 1000.0, "56/56 ACKs verified"),
-        ('DR-S04\nJakarta Down', c11['DR-S04']['rtoMs'] / 1000.0, "66/66 ACKs verified"),
+        ('C7 Site S\nSite Failover', c7['site-sOutage']['failoverMs'] / 1000.0, 'DEGRADED (0 lost)'),
+        ('C7 Site J\nSite Failover', c7['site-jOutage']['failoverMs'] / 1000.0, 'DEGRADED (0 lost)'),
+        ('DR-S05\nSite S Down', c11['DR-S05']['rtoMs'] / 1000.0, "56/56 ACKs verified"),
+        ('DR-S04\nSite J Down', c11['DR-S04']['rtoMs'] / 1000.0, "66/66 ACKs verified"),
         ('DR-S07 Shard A\nCut-Only Restore', float(c11['DR-S07']['rtoSeconds']), 'RPO=117s (no WAL)'),
         ('DR-S09 Both Sites\nCut + WAL Replay', float(c11['DR-S09']['rtoSeconds']), '9/9 post-cut ACK\n(0 missing!)'),
     ]
@@ -343,7 +343,7 @@ def make_chart6_r2():
         d = load(rel)
         labels.append(lbl)
         confs.append(d['throughput']['k6ConfirmedPerSec'])
-        jp = d.get('checkoutProfileSnap', {}).get('jakarta', [{}])[0]
+        jp = d.get('checkoutProfileSnap', {}).get('site-j', [{}])[0]
         ph = jp.get('byPath', {}).get('created:crossShard', {}).get('avgPhasesMs', {})
         cross_kb.append(ph.get('keyBinding', 0))
         cross_pool.append(ph.get('pool', 0))
@@ -447,7 +447,7 @@ def make_chart8_r4():
     c11 = load('c11-dr/c11-dr-verification.json')['results']
     items = [
         ('R4-V2 All Backend-J\nDown', r4['DR-R4-ALL-BE-DOWN']['rtoSeconds'], f"0 lost ({r4['DR-R4-ALL-BE-DOWN']['ackedVerified']} ACKs, 0 mis)"),
-        ('R4-V2 Full Jakarta\nNet Isolation', r4['DR-R4-NET-ISOLATE']['failoverRtoSec'], f"exit {r4['DR-R4-NET-ISOLATE']['fencedOldPrimaryExitCode']} | {r4['DR-R4-NET-ISOLATE']['ackedVerified']} ACKs"),
+        ('R4-V2 Full Site J\nNet Isolation', r4['DR-R4-NET-ISOLATE']['failoverRtoSec'], f"exit {r4['DR-R4-NET-ISOLATE']['fencedOldPrimaryExitCode']} | {r4['DR-R4-NET-ISOLATE']['ackedVerified']} ACKs"),
         ('R4-V2 Scheduled Dump\nShard A Restore', r4['DR-R4-SCHED-RESTORE']['rtoSeconds'], f"{r4['DR-R4-SCHED-RESTORE']['shardAAcksVerified']} full-snapshot ACKs"),
         ('R4-V2 Dual-Copy Shard A\nWAL Replay (PASS)', r4['DR-R4-SHARD-PAIR-WAL-PASS']['rtoSeconds'], f"0 lost (bound {r4['DR-R4-SHARD-PAIR-WAL-PASS']['temporalRpoBoundSeconds']}s)"),
         ('R4-V2 Dual-Site FULL\nWipe Cycle 1', r4['DR-R4-DUAL-SITE-FULL-1']['serviceRtoExactSeconds'], f"{r4['DR-R4-DUAL-SITE-FULL-1']['totalRecoveredBeforeReplay']:,} pre-replay | bound {r4['DR-R4-DUAL-SITE-FULL-1']['temporalRpoBoundSeconds']}s"),

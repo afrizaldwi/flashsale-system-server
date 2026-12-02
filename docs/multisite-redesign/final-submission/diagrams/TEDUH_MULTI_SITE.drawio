@@ -19,10 +19,10 @@
         <mxCell id="z4_p01_e_15" value="HTTP :8080" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p01_v_13" target="z4_p01_v_14">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p01_v_16" value="&lt;b&gt;JAKARTA SITE FAILURE DOMAIN&lt;/b&gt; (teduh.site=jakarta | Nets: j-app, j-data, j-assets)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;fontStyle=1;align=center;verticalAlign=top;dashed=1;spacingTop=6;" vertex="1" parent="1">
+        <mxCell id="z4_p01_v_16" value="&lt;b&gt;SITE J SITE FAILURE DOMAIN&lt;/b&gt; (teduh.site=site-j | Nets: j-app, j-data, j-assets)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;fontStyle=1;align=center;verticalAlign=top;dashed=1;spacingTop=6;" vertex="1" parent="1">
           <mxGeometry x="24" y="224" width="692" height="526" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p01_v_17" value="&lt;b&gt;SURABAYA SITE FAILURE DOMAIN&lt;/b&gt; (teduh.site=surabaya | Nets: s-app, s-data, s-assets)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;fontStyle=1;align=center;verticalAlign=top;dashed=1;spacingTop=6;" vertex="1" parent="1">
+        <mxCell id="z4_p01_v_17" value="&lt;b&gt;SITE S SITE FAILURE DOMAIN&lt;/b&gt; (teduh.site=site-s | Nets: s-app, s-data, s-assets)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;fontStyle=1;align=center;verticalAlign=top;dashed=1;spacingTop=6;" vertex="1" parent="1">
           <mxGeometry x="804" y="224" width="692" height="526" as="geometry" />
         </mxCell>
         <mxCell id="z4_p01_v_18" value="&lt;b&gt;ingress-j&lt;/b&gt; (nginx:1.28-alpine 96 MiB)&lt;br/&gt;RR API -&amp;gt; backend-j | /assets/ -&amp;gt; edge-j (backup edge-s)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
@@ -385,10 +385,10 @@
         <mxCell id="z4_p03_v_13" value="&lt;b&gt;global ingress + site ingress&lt;/b&gt;: 127.0.0.1:8080 → global-router nginx:1.28-alpine (96 MiB, HTTP :80) · WAF UA/SQLi/XSS/405 · 12 Honeypot · X-Forwarded-For $remote_addr&lt;br/&gt;ingress-j/s: nginx:1.28-alpine (2 × 96 MiB) · real-IP 3 rate zones checkout/login/API (10/5/50 r/s defaults, 429) · local HTML · /api and /assets routing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="40" y="96" width="1440" height="62" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p03_v_14" value="&lt;b&gt;JAKARTA SITE NETWORKS &amp;amp; CONTAINERS (14 Kontainer)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;fontStyle=1;align=center;verticalAlign=top;dashed=1;spacingTop=6;" vertex="1" parent="1">
+        <mxCell id="z4_p03_v_14" value="&lt;b&gt;SITE J SITE NETWORKS &amp;amp; CONTAINERS (14 Kontainer)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;fontStyle=1;align=center;verticalAlign=top;dashed=1;spacingTop=6;" vertex="1" parent="1">
           <mxGeometry x="40" y="178" width="700" height="520" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p03_v_15" value="&lt;b&gt;SURABAYA SITE NETWORKS &amp;amp; CONTAINERS (14 Kontainer)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;fontStyle=1;align=center;verticalAlign=top;dashed=1;spacingTop=6;" vertex="1" parent="1">
+        <mxCell id="z4_p03_v_15" value="&lt;b&gt;SITE S SITE NETWORKS &amp;amp; CONTAINERS (14 Kontainer)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;fontStyle=1;align=center;verticalAlign=top;dashed=1;spacingTop=6;" vertex="1" parent="1">
           <mxGeometry x="780" y="178" width="700" height="520" as="geometry" />
         </mxCell>
         <mxCell id="z4_p03_v_16" value="&lt;b&gt;j-app&lt;/b&gt;: backend-j ×2 default (384 MiB ea; 2–4/site)&lt;br/&gt;redis:7-alpine session 64 MiB AOF · redis:7-alpine Sentinel 32 MiB (quorum 2/3)&lt;br/&gt;redis:7-alpine Cache 64 MiB tmpfs · maxmemory 48MB · allkeys-lru · requirepass" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
@@ -459,13 +459,13 @@
         <mxCell id="z4_p04_e_19" value="Buckets 2731..4095" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p04_v_13" target="z4_p04_v_16">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p04_v_20" value="&lt;b&gt;SHARD A&lt;/b&gt; (Seq: 1e12 + 1..)&lt;br/&gt;&lt;b&gt;Primary: pg-a-j (Jakarta)&lt;/b&gt;&lt;br/&gt;Standby Sync: pg-a-s (Surabaya)&lt;br/&gt;Stok disjoin: SKU1=67, SKU2=17.." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p04_v_20" value="&lt;b&gt;SHARD A&lt;/b&gt; (Seq: 1e12 + 1..)&lt;br/&gt;&lt;b&gt;Primary: pg-a-j (Site J)&lt;/b&gt;&lt;br/&gt;Standby Sync: pg-a-s (Site S)&lt;br/&gt;Stok disjoin: SKU1=67, SKU2=17.." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="70" y="400" width="410" height="128" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p04_v_21" value="&lt;b&gt;SHARD B&lt;/b&gt; (Seq: 2e12 + 1..)&lt;br/&gt;&lt;b&gt;Primary: pg-b-s (Surabaya)&lt;/b&gt;&lt;br/&gt;Standby Sync: pg-b-j (Jakarta)&lt;br/&gt;Stok disjoin: SKU1=67, SKU2=17.." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p04_v_21" value="&lt;b&gt;SHARD B&lt;/b&gt; (Seq: 2e12 + 1..)&lt;br/&gt;&lt;b&gt;Primary: pg-b-s (Site S)&lt;/b&gt;&lt;br/&gt;Standby Sync: pg-b-j (Site J)&lt;br/&gt;Stok disjoin: SKU1=67, SKU2=17.." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="555" y="400" width="410" height="128" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p04_v_22" value="&lt;b&gt;SHARD C&lt;/b&gt; (Seq: 3e12 + 1..)&lt;br/&gt;&lt;b&gt;Primary: pg-c-j (Jakarta)&lt;/b&gt;&lt;br/&gt;Standby Sync: pg-c-s (Surabaya)&lt;br/&gt;Stok disjoin: SKU1=66, SKU2=16.." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p04_v_22" value="&lt;b&gt;SHARD C&lt;/b&gt; (Seq: 3e12 + 1..)&lt;br/&gt;&lt;b&gt;Primary: pg-c-j (Site J)&lt;/b&gt;&lt;br/&gt;Standby Sync: pg-c-s (Site S)&lt;br/&gt;Stok disjoin: SKU1=66, SKU2=16.." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="1040" y="400" width="410" height="128" as="geometry" />
         </mxCell>
         <mxCell id="z4_p04_e_23" value="teduh-writer-&gt;pg-a-j | teduh-catalog-&gt;pg-a-s" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p04_v_14" target="z4_p04_v_20">
@@ -827,16 +827,16 @@
         <mxCell id="z4_p10_v_11" value="&lt;b&gt;10 | Whole-Site Outage State Machine: Fencing (exit 78), Promotion, Failback &amp;amp; Reprotection&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#0f172a;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="28" y="18" width="1464" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p10_v_12" value="Tested symmetrically in Jakarta (43.6s/48.5s RTO) and Surabaya (37.4s/46.1s RTO) outages plus 37-endpoint network isolation (63s)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p10_v_12" value="Tested symmetrically in Site J (43.6s/48.5s RTO) and Site S (37.4s/46.1s RTO) outages plus 37-endpoint network isolation (63s)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="28" y="52" width="1464" height="24" as="geometry" />
         </mxCell>
         <mxCell id="z4_p10_v_13" value="&lt;b&gt;1. PROTECTED&lt;/b&gt;&lt;br/&gt;A, B, C: primary + sync standby (FIRST 1)&lt;br/&gt;0s RPO single-fault guarantee" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="60" y="120" width="320" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p10_v_14" value="&lt;b&gt;2. FENCING / UNKNOWN&lt;/b&gt;&lt;br/&gt;Jakarta outage / net-isolate (37 net edges)&lt;br/&gt;Acquire topology.lock; stop old nodes;&lt;br/&gt;Write &lt;b&gt;.fenced&lt;/b&gt; flag (refuse boot &lt;b&gt;exit 78&lt;/b&gt;)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontColor=#7f1d1d;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p10_v_14" value="&lt;b&gt;2. FENCING / UNKNOWN&lt;/b&gt;&lt;br/&gt;Site J outage / net-isolate (37 net edges)&lt;br/&gt;Acquire topology.lock; stop old nodes;&lt;br/&gt;Write &lt;b&gt;.fenced&lt;/b&gt; flag (refuse boot &lt;b&gt;exit 78&lt;/b&gt;)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontColor=#7f1d1d;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="440" y="120" width="420" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p10_v_15" value="&lt;b&gt;3. DEGRADED&lt;/b&gt;&lt;br/&gt;Promote surviving Surabayan standbys (pg-a-s, pg-c-s);&lt;br/&gt;Keep pg-b-s writable; clear sync requirement;&lt;br/&gt;Detach failed nodes in Pgpool; route global-&amp;gt;ingress-s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p10_v_15" value="&lt;b&gt;3. DEGRADED&lt;/b&gt;&lt;br/&gt;Promote surviving Site Sn standbys (pg-a-s, pg-c-s);&lt;br/&gt;Keep pg-b-s writable; clear sync requirement;&lt;br/&gt;Detach failed nodes in Pgpool; route global-&amp;gt;ingress-s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="920" y="120" width="540" height="96" as="geometry" />
         </mxCell>
         <mxCell id="z4_p10_e_16" value="Fault detected" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#dc2626;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p10_v_13" target="z4_p10_v_14">
@@ -848,7 +848,7 @@
         <mxCell id="z4_p10_v_18" value="&lt;b&gt;4. REPROTECTING (Failback pg_rewind)&lt;/b&gt;&lt;br/&gt;Old primary dilarang tulis (DR-S06 exit 78).&lt;br/&gt;Jalankan pg_rewind / basebackup dari primary baru,&lt;br/&gt;Clear .fenced, start ulang sebagai standby &amp;amp; catch-up WAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#1e3a8a;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="440" y="310" width="620" height="106" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p10_e_19" value="Situs Jakarta pulih &amp;amp; siap gabung" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p10_v_15" target="z4_p10_v_18">
+        <mxCell id="z4_p10_e_19" value="Situs Site J pulih &amp;amp; siap gabung" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p10_v_15" target="z4_p10_v_18">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="z4_p10_v_20" value="&lt;b&gt;5. PROTECTED Restored&lt;/b&gt;&lt;br/&gt;Re-enable synchronous_standby_names FIRST 1;&lt;br/&gt;pcp_attach_node pada Pgpool-{a,b,c}-{j,s};&lt;br/&gt;Opsional planned switchover kembalikan home primary" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontColor=#14532d;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
@@ -883,10 +883,10 @@
         <mxCell id="z4_p11_v_11" value="&lt;b&gt;11 | Full Dual-Site Destruction Reconstruction (V2 Strict Pre-Replay Audit) vs DR-S07 Negative Control&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#0f172a;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="28" y="18" width="1464" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p11_v_12" value="All Jakarta &amp;amp; Surabaya volumes destroyed inside teduh-ms-r4 -&amp;gt; reconstructed in 175.1s &amp;amp; 183.8s (&amp;lt;= 300s SLA), 0 lost ACKs." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p11_v_12" value="All Site J &amp;amp; Site S volumes destroyed inside teduh-ms-r4 -&amp;gt; reconstructed in 175.1s &amp;amp; 183.8s (&amp;lt;= 300s SLA), 0 lost ACKs." style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#475569;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="28" y="52" width="1464" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p11_v_13" value="&lt;b&gt;Bencana Total Kedua Situs (T0)&lt;/b&gt;&lt;br/&gt;Stop &amp;amp; rm -f SEMUA 27 kontainer + 14 volume di Jakarta &amp;amp; Surabaya&lt;br/&gt;(DB A/B/C, MinIO, Edge Cache, Redis Session/Sentinel/Cache, Ingress)&lt;br/&gt;Hanya Recovery Zone &amp;amp; Manifest yang dipertahankan!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontColor=#7f1d1d;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p11_v_13" value="&lt;b&gt;Bencana Total Kedua Situs (T0)&lt;/b&gt;&lt;br/&gt;Stop &amp;amp; rm -f SEMUA 27 kontainer + 14 volume di Site J &amp;amp; Site S&lt;br/&gt;(DB A/B/C, MinIO, Edge Cache, Redis Session/Sentinel/Cache, Ingress)&lt;br/&gt;Hanya Recovery Zone &amp;amp; Manifest yang dipertahankan!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontColor=#7f1d1d;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="140" y="100" width="1240" height="88" as="geometry" />
         </mxCell>
         <mxCell id="z4_p11_v_14" value="&lt;b&gt;Fase 1: Infrastruktur Sesi &amp;amp; CDN&lt;/b&gt;&lt;br/&gt;Up redis-session/sentinel/cache + minio-{j,s} + edge-{j,s}&lt;br/&gt;&lt;b&gt;asset-admin restore&lt;/b&gt; -&amp;gt; 28 aset SHA-256 terverifikasi (53.3s / 64.5s)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
@@ -947,10 +947,10 @@
         <mxCell id="z4_p12_v_13" value="&lt;b&gt;asset-admin (mc CLI + SHA-256 Check)&lt;/b&gt;&lt;br/&gt;Upload 28 aset &amp;amp; verifikasi frontend/asset-manifest.sha256&lt;br/&gt;Simpan snapshot pemulihan ke recovery zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="80" y="110" width="390" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p12_v_14" value="&lt;b&gt;minio-j&lt;/b&gt; (Origin Jakarta, 256m)&lt;br/&gt;Bucket: assets/ (28 SHA-256 files)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p12_v_14" value="&lt;b&gt;minio-j&lt;/b&gt; (Origin Site J, 256m)&lt;br/&gt;Bucket: assets/ (28 SHA-256 files)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="120" y="300" width="270" height="76" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p12_v_15" value="&lt;b&gt;minio-s&lt;/b&gt; (Origin Surabaya, 256m)&lt;br/&gt;Bucket: assets/ (28 SHA-256 files)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p12_v_15" value="&lt;b&gt;minio-s&lt;/b&gt; (Origin Site S, 256m)&lt;br/&gt;Bucket: assets/ (28 SHA-256 files)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="120" y="450" width="270" height="76" as="geometry" />
         </mxCell>
         <mxCell id="z4_p12_e_16" value="Dual verified upload J" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p12_v_13" target="z4_p12_v_14">
@@ -965,10 +965,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="z4_p12_v_18" value="&lt;b&gt;edge-j&lt;/b&gt; (Nginx Cache Jakarta, 64m)&lt;br/&gt;proxy_cache cdn_cache 100m LRU, TTL 5m&lt;br/&gt;MISS / HIT / EXPIRED / STALE + proxy_cache_lock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p12_v_18" value="&lt;b&gt;edge-j&lt;/b&gt; (Nginx Cache Site J, 64m)&lt;br/&gt;proxy_cache cdn_cache 100m LRU, TTL 5m&lt;br/&gt;MISS / HIT / EXPIRED / STALE + proxy_cache_lock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="535" y="290" width="355" height="88" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p12_v_19" value="&lt;b&gt;edge-s&lt;/b&gt; (Nginx Cache Surabaya, 64m)&lt;br/&gt;proxy_cache cdn_cache 100m LRU, TTL 5m&lt;br/&gt;X-Edge-Site: surabaya, X-Cache-Status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="z4_p12_v_19" value="&lt;b&gt;edge-s&lt;/b&gt; (Nginx Cache Site S, 64m)&lt;br/&gt;proxy_cache cdn_cache 100m LRU, TTL 5m&lt;br/&gt;X-Edge-Site: site-s, X-Cache-Status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontColor=#064e3b;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="535" y="444" width="355" height="88" as="geometry" />
         </mxCell>
         <mxCell id="z4_p12_e_20" value="primary (J)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p12_v_18" target="z4_p12_v_14">
@@ -1039,10 +1039,10 @@
         <mxCell id="z4_p12_v_31" value="&lt;b&gt;Emergency Fallback (@asset_backend_fallback):&lt;/b&gt; Jika ke-2 edge mati (502/503/504), ingress meneruskan ke Express /frontend." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#78350f;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="535" y="600" width="915" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p12_e_32" value="GET /assets/* via Jakarta" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p12_v_30" target="z4_p12_v_24">
+        <mxCell id="z4_p12_e_32" value="GET /assets/* via Site J" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p12_v_30" target="z4_p12_v_24">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="z4_p12_e_33" value="GET /assets/* via Surabaya" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p12_v_30" target="z4_p12_v_25">
+        <mxCell id="z4_p12_e_33" value="GET /assets/* via Site S" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.7;endArrow=block;endFill=1;" edge="1" parent="1" source="z4_p12_v_30" target="z4_p12_v_25">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1380" y="218" />

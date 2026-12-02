@@ -135,7 +135,7 @@ async function restorePristineThreeShards(ctx, savedN3Manifest) {
   }
   enableWalTiming(ctx, active);
   await bootstrapShards(ctx, m, { openWindow: true, resetRights: true, syntheticBuyers: true, allowResetWithOrders: true, supplyMult: 40, buyerCount: 12000 });
-  for (const site of ['jakarta', 'surabaya']) {
+  for (const site of ['site-j', 'site-s']) {
     for (let i = 0; i < 4; i++) {
       await fetch(`${BASE_URL}/_site/${site}/api/admin/reload-manifest`, { method: 'POST', headers: adminHeaders(ctx) }).catch(() => {});
     }
@@ -156,7 +156,7 @@ function summarizeRun(name, mode, shards, res) {
       avgWalSyncPerCommitMs: res.walDelta?.[sid]?.avgWalSyncPerCommitMs ?? null,
     };
   }
-  const jProf = res.checkoutProfileSnap?.jakarta?.[0] || {};
+  const jProf = res.checkoutProfileSnap?.site-j?.[0] || {};
   const b = res.businessRejections || {};
   return {
     run: name,
@@ -406,7 +406,7 @@ async function main() {
       buyerCount: 12000,
       seed: 20261125,
       durability: 'PROTECTED (sync_standby_names)',
-      backendReplicas: '2 Jakarta + 2 Surabaya',
+      backendReplicas: '2 Site J + 2 Site S',
     },
     matrix,
     autonomousLifecycle: {

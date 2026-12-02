@@ -62,13 +62,13 @@ exec docker-entrypoint.sh postgres \
     -c max_replication_slots=10 \
     -c wal_keep_size=256MB \
     -c max_slot_wal_keep_size=512MB \
-    -c max_connections=150 \
+    -c max_connections=200 \
     -c superuser_reserved_connections=5 \
     -c synchronous_commit=on \
     -c archive_mode=on \
     -c archive_timeout=30 \
     -c "archive_command=${ARCHIVE_CMD}" \
-    -c shared_buffers=128MB \
+    -c shared_buffers=256MB \
     -c checkpoint_timeout=10min \
     -c track_io_timing=on \
     -c track_wal_io_timing=on

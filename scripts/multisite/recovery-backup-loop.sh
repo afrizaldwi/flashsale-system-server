@@ -58,7 +58,7 @@ run_tick() {
     [ -n "$pair" ] || continue
     sid=${pair%%:*}
     psite=${pair#*:}
-    if [ "$psite" = "jakarta" ]; then
+    if [ "$psite" = "site-j" ]; then
       short="j"
     else
       short="s"

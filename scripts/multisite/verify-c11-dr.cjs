@@ -228,7 +228,7 @@ async function main() {
     // ==================== DR-S02: Sequential Primary A then B failure + failover + failback ====================
     {
       const allAcks = [];
-      for (const [shardId, killSvc, recoverySite] of [['a', 'pg-a-j', 'jakarta'], ['b', 'pg-b-s', 'surabaya']]) {
+      for (const [shardId, killSvc, recoverySite] of [['a', 'pg-a-j', 'site-j'], ['b', 'pg-b-s', 'site-s']]) {
         const drv = startAckDriver(2100);
         await new Promise((r) => setTimeout(r, 1500));
         const tFail0 = Date.now();
@@ -266,22 +266,22 @@ async function main() {
         const st = JSON.parse(execFileSync('docker', ['inspect', '-f', '{{.State.ExitCode}}', `${DR_PROJECT}-pg-a-j-1`], { encoding: 'utf8' }).trim());
         fencedExit = Number(st);
       } catch {}
-      const fo = await failoverSite(ctx, 'jakarta');
-      const rec = await recoverSite(ctx, 'jakarta', { restoreHome: true });
+      const fo = await failoverSite(ctx, 'site-j');
+      const rec = await recoverSite(ctx, 'site-j', { restoreHome: true });
       assert.equal(fo.ok && rec.ok, true);
       results['DR-S03'] = { ok: true, fencedOldWriterExitCode: fencedExit, recoveredProtected: true };
     }
 
-    // ==================== DR-S04, DR-S06, DR-S08: Whole Jakarta Loss + Stale Rejoin Denial + Burst Peak ====================
+    // ==================== DR-S04, DR-S06, DR-S08: Whole Site J Loss + Stale Rejoin Denial + Burst Peak ====================
     {
       const drv = startAckDriver(2300);
       await new Promise((r) => setTimeout(r, 1500));
       const t0 = Date.now();
-      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'jakarta')]);
-      const foJ = await failoverSite(ctx, 'jakarta');
+      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'site-j')]);
+      const foJ = await failoverSite(ctx, 'site-j');
       const rtoMs = Date.now() - t0;
 
-      // DR-S08: Run 100-VU burst while Jakarta is offline (Surabaya DEGRADED single-site)
+      // DR-S08: Run 100-VU burst while Site J is offline (Site S DEGRADED single-site)
       execFileSync('k6', ['run', 'tests/multisite/multisite-bench.js'], {
         env: { ...process.env, BASE_URL: DR_BASE, VUS: '80', DURATION: '10s', PROFILE: 'standard', THINK_MS: '200' },
         stdio: 'inherit',
@@ -297,7 +297,7 @@ async function main() {
       } catch {}
       assert.equal(staleDenied, true, 'DR-S06 stale old primary must refuse boot with exit 78');
 
-      const recJ = await recoverSite(ctx, 'jakarta', { restoreHome: true });
+      const recJ = await recoverSite(ctx, 'site-j', { restoreHome: true });
       const sum = await drv.stop();
       const cmp = compareAcknowledgements(drv.acked, fetchStoredOrders(ctx), { strict: true });
       assert.equal(cmp.missing.length + cmp.mismatches.length + cmp.incompleteSnapshots.length + cmp.duplicateAckKeys.length + cmp.duplicateRestoredKeys.length, 0);
@@ -307,16 +307,16 @@ async function main() {
       results['DR-S08'] = { ok: true, degradedSurvivingBurstVUs: 80, auditOk: (await api('GET', '/api/stats')).body.ok };
     }
 
-    // ==================== DR-S05: Mirrored Whole Surabaya Loss & Recovery ====================
+    // ==================== DR-S05: Mirrored Whole Site S Loss & Recovery ====================
     {
       const drv = startAckDriver(2500);
       await new Promise((r) => setTimeout(r, 1500));
       const t0 = Date.now();
-      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'surabaya')]);
-      const foS = await failoverSite(ctx, 'surabaya');
+      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'site-s')]);
+      const foS = await failoverSite(ctx, 'site-s');
       const rtoMs = Date.now() - t0;
       await new Promise((r) => setTimeout(r, 1500));
-      const recS = await recoverSite(ctx, 'surabaya', { restoreHome: true });
+      const recS = await recoverSite(ctx, 'site-s', { restoreHome: true });
       const sum = await drv.stop();
       const cmp = compareAcknowledgements(drv.acked, fetchStoredOrders(ctx), { strict: true });
       assert.equal(cmp.missing.length + cmp.mismatches.length + cmp.incompleteSnapshots.length + cmp.duplicateAckKeys.length + cmp.duplicateRestoredKeys.length, 0);
@@ -328,18 +328,18 @@ async function main() {
     {
       const p4 = await provisionShard(ctx);
       await rebalanceOnScaleOut(ctx, p4.shard.id);
-      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'jakarta')]);
-      const fo4 = await failoverSite(ctx, 'jakarta');
+      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'site-j')]);
+      const fo4 = await failoverSite(ctx, 'site-j');
       const ck = await loginBuyer(3510);
       const co4 = await api('POST', '/api/flashsale/checkout', { cookie: ck, headers: { 'idempotency-key': randomUUID() }, body: { user_id: 3510, payment_method: 'QRIS', items: [{ product_id: 3, quantity: 1 }] } });
       assert.equal(co4.status, 201, `DR-ELASTIC N=4 checkout failed: ${co4.status} ${JSON.stringify(co4.body)}`);
-      const rec4 = await recoverSite(ctx, 'jakarta', { restoreHome: true });
+      const rec4 = await recoverSite(ctx, 'site-j', { restoreHome: true });
 
       await scaleInRetireShard(ctx, 'd');
       await scaleInRetireShard(ctx, 'c');
-      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'surabaya')]);
-      const fo2 = await failoverSite(ctx, 'surabaya');
-      const rec2 = await recoverSite(ctx, 'surabaya', { restoreHome: true });
+      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'site-s')]);
+      const fo2 = await failoverSite(ctx, 'site-s');
+      const rec2 = await recoverSite(ctx, 'site-s', { restoreHome: true });
 
       const p5 = await provisionShard(ctx); // shard 'e' back to 3 active shards
       await rebalanceOnScaleOut(ctx, p5.shard.id);
@@ -351,9 +351,9 @@ async function main() {
       const recip = Object.values(curM.shards).filter((x) => x.state === 'active' && x.id !== donor)[0].id;
       try { await migrateBuckets(ctx, { kind: 'buyer', donor, recipient: recip, buckets: [b0], stopAfterPhase: 'fenced' }); } catch {}
       assert.ok(loadMigState(ctx));
-      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'jakarta')]);
-      const foMidMig = await failoverSite(ctx, 'jakarta');
-      const recMidMig = await recoverSite(ctx, 'jakarta', { restoreHome: true });
+      execDrCompose(ctx, ['stop', '-t', '3', ...getAllSiteServices(ensureTopology(ctx), 'site-j')]);
+      const foMidMig = await failoverSite(ctx, 'site-j');
+      const recMidMig = await recoverSite(ctx, 'site-j', { restoreHome: true });
       const resMig = await resumePendingMigration(ctx);
       assert.equal(foMidMig.ok && recMidMig.ok && resMig.resumed, true);
       const auditEl = (await api('GET', '/api/stats')).body;
@@ -400,7 +400,7 @@ async function main() {
       assert.equal(postCutAcks.length, 9);
       await switchWalOnActiveShards(ctx);
 
-      // DR-S09: Forced TOTAL DUAL-SITE DB LOSS across ALL active shards (both Jakarta & Surabaya DB volumes deleted; recovery zone kept) -> restore ALL shards with WAL replay!
+      // DR-S09: Forced TOTAL DUAL-SITE DB LOSS across ALL active shards (both Site J & Site S DB volumes deleted; recovery zone kept) -> restore ALL shards with WAL replay!
       const tS09 = Date.now();
       const activeIds = Object.values(ensureTopology(ctx).shards).filter((x) => x.state === 'active').map((x) => x.id);
       for (const sid of activeIds) {
@@ -495,7 +495,7 @@ async function main() {
 
       // DR-C03: Edge + Origin failure -> peer failover + recovery
       execDrCompose(ctx, ['stop', 'edge-j', 'minio-j']);
-      const assetPeer = await fetch(`${DR_BASE}/_site/jakarta/assets/product-images/phone-x-v1.webp`);
+      const assetPeer = await fetch(`${DR_BASE}/_site/site-j/assets/product-images/phone-x-v1.webp`);
       assert.equal(assetPeer.status, 200);
       execDrCompose(ctx, ['up', '-d', '--no-deps', '--wait', 'minio-j', 'edge-j']);
       results['DR-C03'] = { ok: true, edgeOriginFailoverStatus: assetPeer.status, servedByEdge: assetPeer.headers.get('x-edge-site') };

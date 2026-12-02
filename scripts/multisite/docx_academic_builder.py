@@ -85,7 +85,7 @@ def configure_headers_footers(doc: Document, header_title: str):
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pBdr_f = parse_xml(f'<w:pBdr {nsdecls("w")}><w:top w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/></w:pBdr>')
     fp._p.get_or_add_pPr().append(pBdr_f)
-    r1 = fp.add_run('Kelompok 1 — Prodi Sistem Informasi UIN Sunan Ampel Surabaya   |   Halaman ')
+    r1 = fp.add_run('Kelompok 1 — Prodi Sistem Informasi UIN Sunan Ampel Site S   |   Halaman ')
     r1.font.size = Pt(8.5)
     r1.font.color.rgb = INK_MUTED
     add_field(fp, 'PAGE')
@@ -131,7 +131,7 @@ def add_cover_page(doc: Document, meta: dict):
     p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_top.paragraph_format.space_before = Pt(18)
     p_top.paragraph_format.space_after = Pt(4)
-    r_inst = p_top.add_run('PROGRAM STUDI SISTEM INFORMASI\nFAKULTAS SAINS DAN TEKNOLOGI\nUIN SUNAN AMPEL SURABAYA')
+    r_inst = p_top.add_run('PROGRAM STUDI SISTEM INFORMASI\nFAKULTAS SAINS DAN TEKNOLOGI\nUIN SUNAN AMPEL SITE_S')
     r_inst.bold = True
     r_inst.font.size = Pt(13)
     r_inst.font.color.rgb = NAVY_DARK

@@ -31,8 +31,8 @@ CREATE INDEX IF NOT EXISTS order_items_product ON order_items(product_id, order_
 
 INSERT INTO users VALUES
     (1, 'Alya Demo', 'Jl. Taman Demo 1, Bandung 40111'),
-    (2, 'Bima Demo', 'Jl. Kebun Demo 2, Jakarta 10110'),
-    (3, 'Citra Demo', 'Jl. Daun Demo 3, Surabaya 60111')
+    (2, 'Bima Demo', 'Jl. Kebun Demo 2, Site J 10110'),
+    (3, 'Citra Demo', 'Jl. Daun Demo 3, Site S 60111')
 ON CONFLICT (id) DO NOTHING;
 
 -- Existing receipts predate explicit payment simulation and retain NULL.

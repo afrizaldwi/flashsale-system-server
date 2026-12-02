@@ -328,16 +328,16 @@ c11_md = f"""# Checkpoint C11 Evidence — Multi-Site Disaster Recovery Matrix, 
 | **`DR-S01`** | `SIGKILL` backend `backend-j-1` mid-traffic + idempotent retry | `ackedCount: {dr['DR-S01']['ackedCount']}`, `errorCount: 0`, `idempotentReplayPreserved: true` | **PASS** |
 | **`DR-S02`** | Sequential Primary `pg-a-j` then `pg-b-s` crash + failback | `ackedVerified: {dr['DR-S02']['ackedVerified']}`, `missing: 0`, `mismatches: 0` | **PASS** |
 | **`DR-S03`** | Network partition `xsite-db` & `j-data` on `pg-a-j` + hard fencing | `fencedOldWriterExitCode: 78`, `recoveredProtected: true` | **PASS** |
-| **`DR-S04`** | **Whole Jakarta site loss** during active checkout driver | **`rtoMs: {dr['DR-S04']['rtoMs']}` (`{dr['DR-S04']['rtoMs']/1000:.1f}s <= 300s`)**, `ackedDuringAndAfter: {dr['DR-S04']['ackedDuringAndAfter']}`, `missing: 0` | **PASS** |
-| **`DR-S05`** | **Whole Surabaya site loss** during active checkout driver | **`rtoMs: {dr['DR-S05']['rtoMs']}` (`{dr['DR-S05']['rtoMs']/1000:.1f}s <= 300s`)**, `ackedVerified: {dr['DR-S05']['ackedVerified']}`, `missing: 0` | **PASS** |
+| **`DR-S04`** | **Whole Site J site loss** during active checkout driver | **`rtoMs: {dr['DR-S04']['rtoMs']}` (`{dr['DR-S04']['rtoMs']/1000:.1f}s <= 300s`)**, `ackedDuringAndAfter: {dr['DR-S04']['ackedDuringAndAfter']}`, `missing: 0` | **PASS** |
+| **`DR-S05`** | **Whole Site S site loss** during active checkout driver | **`rtoMs: {dr['DR-S05']['rtoMs']}` (`{dr['DR-S05']['rtoMs']/1000:.1f}s <= 300s`)**, `ackedVerified: {dr['DR-S05']['ackedVerified']}`, `missing: 0` | **PASS** |
 | **`DR-S06`** | Attempted stale old primary (`pg-a-j`) boot post-DEGRADED | `stalePrimaryDeniedExit78: true`, `pg_rewind` on shards `a,b,c -> PROTECTED` | **PASS** |
-| **`DR-S08`** | **`80 VU` k6 burst during complete Jakarta site outage** | Surabaya surviving `DEGRADED` mode completed burst cleanly (`auditOk: true`) | **PASS** |
+| **`DR-S08`** | **`80 VU` k6 burst during complete Site J site outage** | Site S surviving `DEGRADED` mode completed burst cleanly (`auditOk: true`) | **PASS** |
 | **`DR-ELASTIC`** | Site loss at `N=4 (d)`, at `N=2 (c,d retired)`, and mid-migration (`fenced`) | `lossAt4Ok: true`, `lossAt2Ok: true`, `midMigSiteLossAndResumeOk: true`, `auditOk: true` | **PASS** |
 | **`DR-S09`** | **TOTAL Dual-Site DB Volume Wipe (`pg-{{a,b,e}}-{{j,s}}`), Recovery Intact** | Restored 3 shards via global cut + WAL replay: **`rtoSeconds: {dr['DR-S09']['rtoSeconds']}s` (`<= 300s`)**, **`{dr['DR-S09']['postCutWalRecovered']}/{dr['DR-S09']['postCutWalRecovered']}` post-cut WAL ACKs recovered (`postCutMissing: 0`)**, `postRestoreOrders: {dr['DR-S09']['postRestoreOrders']}`, `negativeStock: 0` | **PASS** |
 | **`DR-S07`** | Dual-copy shard `a` loss **WITHOUT WAL replay** (`walReplay: false`) | **`rtoSeconds: {dr['DR-S07']['rtoSeconds']}s` (`PASS`)**, **`rpoBoundaryAgeSeconds: {dr['DR-S07']['rpoBoundaryAgeSeconds']}s` (`timingVerdict.rpo = FAIL > 60s`)**, `uncapturedPostCutOrderExcluded: true`, `auditOk: true` | **PASS** |
 | **`DR-C01`** | Stop Pgpool `pool-a-j` | `pool-a-s` continued serving primary without spurious DB failover; `pool-a-j` recovered | **PASS** |
 | **`DR-C02`** | Stop BOTH `redis-cache-j` & `redis-cache-s` | `/api/products` returned `200 OK` with header `X-Catalog-Cache: BYPASS` | **PASS** |
-| **`DR-C03`** | Stop BOTH `edge-j` & `minio-j` | Assets returned `200 OK` via `X-Edge-Site: surabaya` -> `minio-s` | **PASS** |
+| **`DR-C03`** | Stop BOTH `edge-j` & `minio-j` | Assets returned `200 OK` via `X-Edge-Site: site-s` -> `minio-s` | **PASS** |
 | **`DR-C04`** | `global-router` restart + held `topology.lock` | Router back in **`{dr['DR-C04']['globalRouterRecoveryMs']} ms`**; controller fail-closed on held lock | **PASS** |
 | **`DR-C05`** | Commit doubt retry with identical `Idempotency-Key` | Order `1000000000340` returned `200 DUPLICATE` without double charge | **PASS** |
 
@@ -362,7 +362,7 @@ Aplikasi **TEDUH Flash Sale E-Commerce** melayani penjualan kilat (*flash sale*)
 
 ### 1.2 Keputusan Arsitektur Inti Revision 2 (`ADR-01` s.d. `ADR-14`)
 - **`ADR-01` Penolakan Global Single-Primary:** Menindaklanjuti evaluasi dosen dan temuan historis R4, beban tulis transaksi dipisah ke beberapa shard database independen — tidak dikembalikan ke satu primary tunggal.
-- **`ADR-02` Multi-Site Elastic Sharding (`N` Konfigurabel, Baku `3`):** Tiga shard aktif baku (`a, b, c`; minimum `2`, batas lokal `4`+, dapat ditingkatkan) ditempatkan simetris pada situs logis **Jakarta** (`a, c` primary; `b` sync standby) dan **Surabaya** (`b` primary; `a, c` sync standby). Mendukung siklus elastis `3→4→3→2→3`.
+- **`ADR-02` Multi-Site Elastic Sharding (`N` Konfigurabel, Baku `3`):** Tiga shard aktif baku (`a, b, c`; minimum `2`, batas lokal `4`+, dapat ditingkatkan) ditempatkan simetris pada situs logis **Site J** (`a, c` primary; `b` sync standby) dan **Site S** (`b` primary; `a, c` sync standby). Mendukung siklus elastis `3→4→3→2→3`.
 - **`ADR-03` & `ADR-06` Buyer-Affinity Sharding + Escrowed Stock + Key Partitioning:**
   - Bucket pembeli stabil di `4,096` virtual bucket: `(buyer_id * 37) mod 4096`.
   - Stok per SKU dibagi disjoin ke tiap shard aktif (*escrowed rights*); sequence order ID terisolasi per blok `10^12` (`shard_seq * 10^12 + 1`).
@@ -374,11 +374,11 @@ Aplikasi **TEDUH Flash Sale E-Commerce** melayani penjualan kilat (*flash sale*)
 chap2_md = f"""## Bab II (P2) — Kontainerisasi Multi-Site, Topologi Jaringan, Pgpool-II & Manajemen Sesi Terdistribusi
 
 ### 2.1 Topologi Layanan & Pemisahan Zona (`31` Kontainer Sehat di `N = 3`)
-Berdasarkan verifikasi live ([c2-verification.json](../../../results/multisite/c2-infra/c2-verification.json)), konfigurasi baku `docker-compose.yml` + `docker-compose.shards.generated.yml` menjalankan **`{c2['totalContainers']}` kontainer sehat**: **`{c2['countsBySite']['jakarta']}` di Jakarta**, **`{c2['countsBySite']['surabaya']}` di Surabaya**, dan **`{c2['countsBySite']['recovery']}` di zona kendali/recovery** di atas **`11` jaringan Docker terisolasi** (`global-ingress`, `j/s-app`, `j/s-data`, `j/s-assets`, `xsite-db`, `xsite-session`, `xsite-assets`, `recovery-net`) serta **`15` volume persisten**.
+Berdasarkan verifikasi live ([c2-verification.json](../../../results/multisite/c2-infra/c2-verification.json)), konfigurasi baku `docker-compose.yml` + `docker-compose.shards.generated.yml` menjalankan **`{c2['totalContainers']}` kontainer sehat**: **`{c2['countsBySite']['site-j']}` di Site J**, **`{c2['countsBySite']['site-s']}` di Site S**, dan **`{c2['countsBySite']['recovery']}` di zona kendali/recovery** di atas **`11` jaringan Docker terisolasi** (`global-ingress`, `j/s-app`, `j/s-data`, `j/s-assets`, `xsite-db`, `xsite-session`, `xsite-assets`, `recovery-net`) serta **`15` volume persisten**.
 
 > **Batasan Fisik Lokal (Single Physical Host):** Ketiga zona logis berbagi satu host Windows 11 / WSL2 (`12` vCPU, `15,48 GiB` RAM Docker). Pemisahan ini memvalidasi domain kegagalan jaringan, volume, dan *split-brain fencing* secara lokal, tetapi **bukan** redundansi geografis fisik multi-DC nyata.
 
-| Lapisan | Zona Jakarta | Zona Surabaya | Zona Kontrol / Recovery | Spesifikasi & Peran |
+| Lapisan | Zona Site J | Zona Site S | Zona Kontrol / Recovery | Spesifikasi & Peran |
 |---|---|---|---|---|
 | **Global Router** | — | — | `global-router` (`nginx:1.28-alpine`, `127.0.0.1:8080`, `96m`) | Gerbang publik, *backlog 4096*, *keepalive 256*, failover situs pasif |
 | **Site Ingress** | `ingress-j` (`96m`) | `ingress-s` (`96m`) | — | Proxy ke `backend-{{j,s}}` (`/api/`) & `edge-{{j,s}}` (`/assets/`) |
@@ -426,7 +426,7 @@ Seluruh uji dijalankan menembus `global-router` pada topologi baku `3` shard (`a
 Kontroler elastisitas eksternal (`db-scaler.cjs`, `live-migration.cjs`, `backend-scaler.cjs`) berjalan terpisah dari jalur request HTTP:
 1. **Gerbang Kebijakan Multi-Sinyal (`c8-2-verification.json`):** Menolak scale-out saat CPU DB naik sendirian tanpa tekanan transaksi/pool (`CPU_ONLY_NOT_DB_SCALE`), membedakan saturasi backend vs saturasi DB (`BACKEND_SATURATION`), serta mematuhi histeresis (`streak >= 2`), cooldown, blokir saat DR (`DR_ACTIVE_OR_UNPROTECTED`), batas RAM (`maxRamMb <= 5,200`), batas atas `maxShards=4`, dan lantai `minShards=2`.
 2. **Siklus Hidup Database Terbukti (`{ ' -> '.join(c84['lifecycle']) }`):**
-   - **Scale-Out `3 → 4` (`c8-3`, `scaleOutMs: {c83['scaleOutMs']} ms`):** Provisioning shard `d` (`surabaya/jakarta`), migrasi bucket & stok aman, transaksi nyata **`orderId: {c83['orderOnD']['id']}`** pada shard `d`, audit `0` pelanggaran.
+   - **Scale-Out `3 → 4` (`c8-3`, `scaleOutMs: {c83['scaleOutMs']} ms`):** Provisioning shard `d` (`site-s/site-j`), migrasi bucket & stok aman, transaksi nyata **`orderId: {c83['orderOnD']['id']}`** pada shard `d`, audit `0` pelanggaran.
    - **Scale-In `4 → 3 → 2` & Penahanan Volume (`c8-4`):** Kuras penuh bucket, *key bindings*, dan hak stok dari shard `d` lalu `c`; `minFloorBlocked` menahan `2 → 1` (`MIN_SHARDS_FLOOR_REACHED`); volume Docker `pg-{{c,d}}-{{j,s}}-data` tetap disimpan untuk audit forensik.
    - **Pemulihan Kembali `2 → 3` (Shard `e`) & Injeksi Kegagalan Migrasi (`c8-5`):** Injeksi henti di fase `fenced` mengembalikan `503 SHARD_MIGRATING` hanya bagi bucket terdampak lalu tuntas ke `finalized` lewat `resumePendingMigration()`; henti fase `debited` (`inFlight: {c85['stockTransferFault']['midCrashInFlight']}`) tetap mencatat `midCrashStockMismatches = 0`.
 3. **Skalabilitas Backend Dinamis pada Beban Non-Jenuh DB (`c8-6-verification.json`):** Saat aplikasi masih menjadi pengikat bottleneck (`40` request konkuren ringan), ekspansi backend `2+2 → 3+3` meningkatkan throughput **`+81.1%`** (**`{c86['matchedComparison']['baselineRun2x2']['rps']} → {c86['matchedComparison']['expandedRun3x3']['rps']} req/s`**) dan menekan `p95` **`-62.5%`** (**`{c86['matchedComparison']['baselineRun2x2']['p95Ms']} → {c86['matchedComparison']['expandedRun3x3']['p95Ms']} ms`**) — berlawanan tajam dengan anti-pola `Cand 3b` ketika DB yang jenuh!
@@ -450,8 +450,8 @@ chap4_md = f"""## Bab IV (P4) — Eksekusi Disaster Recovery, Fencing, Failback,
 ### 4.1 State Machine Durabilitas & Fencing Anti Split-Brain (`C7`)
 Siklus ketahanan beroperasi sebagai *state machine* resmi: `PROTECTED` (`synchronous_commit=on`) → `FENCING/UNKNOWN` → `DEGRADED` (`synchronous_standby_names=''` pasca-`.fenced` exit code `78` + `topology.lock` + bump `incarnation`) → `REPROTECTING` (`pg_rewind` / `pg_basebackup`) → `PROTECTED`:
 - **Uji Kegagalan Situs Simetris (`c7-verification.json`):**
-  - **Jakarta Offline Penuh (`failoverMs: {c7['jakartaOutage']['failoverMs']} ms` / `{c7['jakartaOutage']['failoverMs']/1000:.1f}s`):** `pg-a-j` difence (`exit 78`), `pg-a-s` dan `pg-c-s` dipromosikan, `pg-b-s` bertahan di mode `DEGRADED`, dan `{c7['jakartaOutage']['ordersPlacedDegraded']}` order baru berhasil. Pemulihan Jakarta memakai **`pg_rewind`** + switchover pulang (`recoverMs: {c7['jakartaRecovery']['recoverMs']} ms`, `zeroOrderLossVerifiedOnShardA: true`).
-  - **Surabaya Offline Penuh (`failoverMs: {c7['surabayaOutage']['failoverMs']} ms` / `{c7['surabayaOutage']['failoverMs']/1000:.1f}s`):** Simetris (`pg-b-j` dipromosikan, `{c7['surabayaOutage']['ordersPlacedDegraded']}` order sukses saat `DEGRADED`, `recoverMs: {c7['surabayaRecovery']['recoverMs']} ms`, seluruh `6/6` Pgpool PCP kembali `up`, `0` pelanggaran).
+  - **Site J Offline Penuh (`failoverMs: {c7['site-jOutage']['failoverMs']} ms` / `{c7['site-jOutage']['failoverMs']/1000:.1f}s`):** `pg-a-j` difence (`exit 78`), `pg-a-s` dan `pg-c-s` dipromosikan, `pg-b-s` bertahan di mode `DEGRADED`, dan `{c7['site-jOutage']['ordersPlacedDegraded']}` order baru berhasil. Pemulihan Site J memakai **`pg_rewind`** + switchover pulang (`recoverMs: {c7['site-jRecovery']['recoverMs']} ms`, `zeroOrderLossVerifiedOnShardA: true`).
+  - **Site S Offline Penuh (`failoverMs: {c7['site-sOutage']['failoverMs']} ms` / `{c7['site-sOutage']['failoverMs']/1000:.1f}s`):** Simetris (`pg-b-j` dipromosikan, `{c7['site-sOutage']['ordersPlacedDegraded']}` order sukses saat `DEGRADED`, `recoverMs: {c7['site-sRecovery']['recoverMs']} ms`, seluruh `6/6` Pgpool PCP kembali `up`, `0` pelanggaran).
 
 ### 4.2 Matriks 15 Skenario Disaster Recovery `C11` (`DR-S01–S09`, `DR-ELASTIC`, `DR-C01–C05`)
 Seluruh skenario dieksekusi pada proyek disposable `teduh-ms-dr` (port `18808`) dengan verifikasi `ACK ledger` eksternal ([c11-dr-verification.json](../../../results/multisite/c11-dr/c11-dr-verification.json)):
@@ -461,10 +461,10 @@ Seluruh skenario dieksekusi pada proyek disposable `teduh-ms-dr` (port `18808`) 
 | **`DR-S01`** | `SIGKILL` `backend-j-1` mid-traffic | `ackedCount: {dr['DR-S01']['ackedCount']}`, `0` error, replay `200 DUPLICATE` identik |
 | **`DR-S02`** | Kill beruntun Primary `pg-a-j` → `pg-b-s` | **`ackedVerified: {dr['DR-S02']['ackedVerified']}`**, `missing: 0`, `mismatches: 0` |
 | **`DR-S03`** | Isolasi jaringan `xsite-db & j-data` pada `pg-a-j` | Old writer difence (**`exit 78`**), recovery `PROTECTED` berhasil |
-| **`DR-S04`** | **Kegagalan total seluruh kontainer situs Jakarta** | **`RTO = {dr['DR-S04']['rtoMs']/1000:.1f}s <= 300s`**, `ackedDuringAndAfter: {dr['DR-S04']['ackedDuringAndAfter']}`, **`missing: 0`** |
-| **`DR-S05`** | **Kegagalan total seluruh kontainer situs Surabaya** | **`RTO = {dr['DR-S05']['rtoMs']/1000:.1f}s <= 300s`**, `ackedVerified: {dr['DR-S05']['ackedVerified']}`, **`missing: 0`** |
+| **`DR-S04`** | **Kegagalan total seluruh kontainer situs Site J** | **`RTO = {dr['DR-S04']['rtoMs']/1000:.1f}s <= 300s`**, `ackedDuringAndAfter: {dr['DR-S04']['ackedDuringAndAfter']}`, **`missing: 0`** |
+| **`DR-S05`** | **Kegagalan total seluruh kontainer situs Site S** | **`RTO = {dr['DR-S05']['rtoMs']/1000:.1f}s <= 300s`**, `ackedVerified: {dr['DR-S05']['ackedVerified']}`, **`missing: 0`** |
 | **`DR-S06`** | Boot ulang primary usang `pg-a-j` pasca-`DEGRADED` | Ditolak keras **`exit 78`**; normalisasi `pg_rewind` pada 3 shard ke `PROTECTED` |
-| **`DR-S08`** | Beban `80 VU k6` selama situs Jakarta mati total | Surabaya menyelesaikan burst `standard` (`auditOk: true`) |
+| **`DR-S08`** | Beban `80 VU k6` selama situs Site J mati total | Site S menyelesaikan burst `standard` (`auditOk: true`) |
 | **`DR-ELASTIC`** | Kegagalan situs saat `N=4`, `N=2`, dan tengah migrasi `fenced` | `lossAt4Ok`, `lossAt2Ok`, `midMigSiteLossAndResumeOk`, & audit `true` semua |
 | **`DR-S09`** | **Wipe TOTAL kedua situs DB (`pg-{{a,b,e}}-{{j,s}}`)** | Global physical cut + WAL replay: **`RTO = {dr['DR-S09']['rtoSeconds']}s <= 300s`**, **`{dr['DR-S09']['postCutWalRecovered']}/{dr['DR-S09']['postCutWalRecovered']}` ACK pasca-cut pulih (`postCutMissing: 0`)**, `720` total order, `0` negative stock |
 | **`DR-S07`** | Wipe kedua node shard `a` **TANPA WAL replay (`walReplay: false`)** | `RTO = {dr['DR-S07']['rtoSeconds']}s` (`PASS`), namun **`rpoBoundaryAge = {dr['DR-S07']['rpoBoundaryAgeSeconds']}s > 60s` (`FAIL RPO`)**; membuktikan mutlaknya arsip WAL berkelanjutan |
@@ -482,8 +482,8 @@ Pada Revisi 2, arsitektur P5 meniadakan SPOF origin MinIO tunggal melalui **dua 
 
 ### 5.2 Hasil Uji Empiris CDN Edge, Eviksi LRU & Failover (`c6-verification.json`)
 1. **Sinkronisasi Origin Dual-Site & Immutability:** Seluruh **`28/28` aset** lolos pencocokan SHA-256 pada `minio-j` dan `minio-s`; bucket produksi bersih (`0` berkas uji sisa — berkas uji `tamper-v1.webp` telah dibersihkan pada tahap C13). Bundle `/assets/bundle/*` mengirimkan `Cache-Control: public, max-age=31536000, immutable`.
-2. **Siklus Cache `MISS → HIT → EXPIRED` & Eviksi LRU (`FLASH_CACHE_SIZE=1m`):** Pengujian edge mencatat transisi `MISS → HIT` di Jakarta & Surabaya serta `MISS → HIT → EXPIRED` pada `TTL=2s`. Pada pengujian batas kuota `1m` (`76` berkas uji > `1 MiB`), Nginx cache manager menyusutkan penyimpanan ke **`{c6['evictionTest']['edgeDiskFiles'] if 'evictionTest' in c6 else c6['edgeCaching']['evictionTest']['edgeDiskFiles']}` berkas**, menggusur `cache-cap-1.webp` (`MISS`) sementara `cache-cap-75.webp` bertahan (`HIT`).
-3. **Failover 3-Tingkat:** Penghentian `edge-j` langsung mengalihkan aset Jakarta ke `edge-s` (`X-Edge-Site: surabaya`); penghentian `minio-j` dengan cache edge dikosongkan membuat `edge-j` mengambil dari backup upstream `minio-s` lalu menyajikan `HIT`; bila kedua edge berhenti, Nginx ingress menjatuhkan rute ke `@asset_backend_fallback` Express.
+2. **Siklus Cache `MISS → HIT → EXPIRED` & Eviksi LRU (`FLASH_CACHE_SIZE=1m`):** Pengujian edge mencatat transisi `MISS → HIT` di Site J & Site S serta `MISS → HIT → EXPIRED` pada `TTL=2s`. Pada pengujian batas kuota `1m` (`76` berkas uji > `1 MiB`), Nginx cache manager menyusutkan penyimpanan ke **`{c6['evictionTest']['edgeDiskFiles'] if 'evictionTest' in c6 else c6['edgeCaching']['evictionTest']['edgeDiskFiles']}` berkas**, menggusur `cache-cap-1.webp` (`MISS`) sementara `cache-cap-75.webp` bertahan (`HIT`).
+3. **Failover 3-Tingkat:** Penghentian `edge-j` langsung mengalihkan aset Site J ke `edge-s` (`X-Edge-Site: site-s`); penghentian `minio-j` dengan cache edge dikosongkan membuat `edge-j` mengambil dari backup upstream `minio-s` lalu menyajikan `HIT`; bila kedua edge berhenti, Nginx ingress menjatuhkan rute ke `@asset_backend_fallback` Express.
 4. **Kinerja Browse Nyata & Rendering UI:** Pada `1,000 VU browse` (`c10-1000vu-browse`), Edge CDN melayani **`3,158.17 req/s`** (`0.00%` error, `catalog p95 = 231.87 ms`), sementara headless Chrome memuat seluruh `8/8` foto `.webp` produk tanpa error.
 """
 
@@ -500,11 +500,11 @@ chap6_md = f"""## Bab VI (P6) — Evaluasi Komponen As-Built, Matriks Penerimaan
 | **C4** | `G4` | **PASS** | Buyer affinity `(id*37)%4096`, sha256 key partitioning, **`1` vs `10` race (`1` pemenang, `0` violations)** |
 | **C5** | `G5` | **PASS** | Kuorum Redis Sentinel `2/3` (`6,528 ms` failover, `3/3` sepakat), catalog `1 MISS + 19 HIT/Coalesced`, fallback `BYPASS` |
 | **C6** | `G6` | **PASS** | Dual MinIO + dual Nginx CDN (`28/28` SHA-256, `MISS→HIT→EXPIRED`, LRU `{c6['edgeCaching']['evictionTest']['edgeDiskFiles']}` file, edge/origin failover) |
-| **C7** | `G7` | **PASS** | Outage simetris Jakarta (`43.6s` failover / `101.6s` `pg_rewind`) & Surabaya (`37.4s` / `78.9s`), `0` loss |
+| **C7** | `G7` | **PASS** | Outage simetris Site J (`43.6s` failover / `101.6s` `pg_rewind`) & Site S (`37.4s` / `78.9s`), `0` loss |
 | **C8** | `G8` | **PASS** | Sub-checkpoint **`C8.1–C8.6` PASS**: siklus **`3→4(d)→3→2(a,b)→3(e)`**, resume crash migrasi, elastisitas app `+81.1%` RPS |
 | **C9** | `G8/C9` | **PASS** | Perbaikan Sentinel IPAM drift, `11→6` SQL RTT, `writerMax=6` (`5,900` orders / `209.3 conf/s`, `Cand 3b -9.2%`) |
 | **C10** | **`G9`** | **`PARTIAL`** | **23 runs**: error `0.00%–0.25%` (`<< 1%`), `browse 3,158 req/s`, `50 vs 500` race (`50/50`), `23/23` audit SQL `OK`; **namun `checkout p95` melampaui `1,000 ms` di `1,000-VU` write saturation lokal** (`Workload A 1,263–1,325 ms`, `C-std 5,333–6,166 ms`) |
-| **C11** | `G10` | **PASS** | **`15/15` skenario DR** di `teduh-ms-dr` (Jakarta `48.5s`, Surabaya `46.1s`, `DR-S09` `262s` dgn `9/9` WAL ACK pulih, `DR-S07` batas RPO `117s`) + **penjadwal backup `30s` & pruning** (`c11-scheduled-backup.json`) |
+| **C11** | `G10` | **PASS** | **`15/15` skenario DR** di `teduh-ms-dr` (Site J `48.5s`, Site S `46.1s`, `DR-S09` `262s` dgn `9/9` WAL ACK pulih, `DR-S07` batas RPO `117s`) + **penjadwal backup `30s` & pruning** (`c11-scheduled-backup.json`) |
 | **C12** | `G11` | **PASS** | Kalibrasi model `1.000.000` user: `11` shard (event), `417` shard (`1M` human 5s + `65,536` bucket), `3,579` linier, waiting room |
 | **C13** | `G12` | **PASS*** | `docker-compose.yml` multi-site baku, DB bersih `940` unit, MinIO bersih `28/28`, `SESSION_SYNTHETIC_BUYERS=no`, E2E Chromium `PASS`, screenshot & grafik lengkap (*status keseluruhan mewarisi catatan `C10 PARTIAL` untuk latensi `1000-VU` pada single laptop*) |
 
@@ -547,10 +547,10 @@ type .multisite-recovery\\teduh-multisite\\scheduled\\latest.json
 node scripts/multisite/db-scaler.cjs observe
 node scripts/multisite/db-scaler.cjs step --dry-run
 
-# 4. Demonstrasi outage situs Jakarta -> Surabaya (DEGRADED) & failback pg_rewind
+# 4. Demonstrasi outage situs Site J -> Site S (DEGRADED) & failback pg_rewind
 node scripts/multisite/ha-coordinator.cjs status
-node scripts/multisite/ha-coordinator.cjs failover-site jakarta
-node scripts/multisite/ha-coordinator.cjs recover-site jakarta
+node scripts/multisite/ha-coordinator.cjs failover-site site-j
+node scripts/multisite/ha-coordinator.cjs recover-site site-j
 ```
 
 ### 6.5 Daftar Tanya Jawab Sidang Lisan (Oral Defense Q&A)
@@ -564,7 +564,7 @@ node scripts/multisite/ha-coordinator.cjs recover-site jakarta
    - **J:** Kejujuran pengukuran di atas klaim: meskipun error rate di `1,000 VU × 60s` tetap `0.00%–0.25%` dan seluruh audit SQL (`0` negative stock / `0` mismatches) lulus 100%, `checkout p95` pada satu laptop (`3` shard + `k6` berbagi 12 vCPU host) melewati batas `1,000 ms` (`1,263–1,325 ms` pada `Workload A 95/5`, dan `4,558–6,166 ms` pada beban tulis intensif). Skala produksi sub-detik di `1,000+` req tulis/detik memerlukan shard tambahan pada host terpisah (`C12`) atau mekanisme *waiting room*.
 5. **T: Mengapa memilih `4,096` virtual bucket daripada langsung `user_id mod jumlah_shard`?**
    - **J:** Formula `id mod N` merusak hampir seluruh pemetaan pembeli begitu `N` berubah (`3→4→2`). Dengan bucket virtual berversi di `topology-manifest.json`, scale-out/scale-in hanya memindahkan subset bucket secara aman (`planned → draining → fenced → staged → verified → activated → finalized`).
-6. **T: Bagaimana menjamin tidak ada dua primary aktif (*split-brain*) bila jaringan Jakarta–Surabaya putus?**
+6. **T: Bagaimana menjamin tidak ada dua primary aktif (*split-brain*) bila jaringan Site J–Site S putus?**
    - **J:** Sebelum mempromosikan standby ke `DEGRADED`, koordinator mengunci `topology.lock`, menulis penanda `.fenced` (memaksa container lama keluar `exit 78`), memutus koneksi jaringan lama, dan mewajibkan `pg_rewind` saat node lama kembali sebelum kembali ke `PROTECTED`.
 7. **T: Bagaimana menjamin backup tidak kehilangan data seperti `DR-T02` (175/303 ACK hilang) pada versi terdahulu?**
    - **J:** Kombinasi replikasi sinkron `PROTECTED` untuk kegagalan tunggal, cut fisik+logis terverifikasi SHA-256/`pg_restore --list`, daemon snapshot terjadwal tiap `30` detik (`recovery-backup-loop.sh`), dan arsip WAL kontinu (`archive_mode=on`), teruji di `DR-S09` memulihkan `9/9` transaksi pasca-cut (`0` hilang) vs `DR-S07` tanpa WAL replay (`FAIL RPO 117s`).
@@ -576,7 +576,7 @@ node scripts/multisite/ha-coordinator.cjs recover-site jakarta
 p3_full = f"""# Laporan Praktikum Pertemuan 3 — Uji Beban 10–1000 VU, Optimasi Bottleneck `C9`, Autoscaling `3→4→3→2→3` & Kapasitas 1M (Revision 2)
 
 - **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 3 (As-Built Revision 2)
-- **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho · **Prodi:** Sistem Informasi, UIN Sunan Ampel Surabaya
+- **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho · **Prodi:** Sistem Informasi, UIN Sunan Ampel Site S
 - **Sumber Diagram Editable:** [P3_Elasticity_Backup_AsBuilt.drawio](../diagrams/P3_Elasticity_Backup_AsBuilt.drawio) · [P2_P3_Checkout_Ownership.drawio](../diagrams/P2_P3_Checkout_Ownership.drawio)
 - **Klasifikasi Gate C10:** **`PARTIAL`** (`0.00%–0.25%` tech err, `23/23` audit SQL `PASS`, `1000 VU browse 3,158 req/s`; `checkout p95 > 1,000 ms` pada write saturation 1 laptop)
 
@@ -588,7 +588,7 @@ p3_full = f"""# Laporan Praktikum Pertemuan 3 — Uji Beban 10–1000 VU, Optima
 p4_full = f"""# Laporan Praktikum Pertemuan 4 — Disaster Recovery Execution, Fencing, Failback, Backup Terjadwal & WAL Replay Lintas Situs (Revision 2)
 
 - **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 4 (As-Built Revision 2)
-- **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho · **Prodi:** Sistem Informasi, UIN Sunan Ampel Surabaya
+- **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho · **Prodi:** Sistem Informasi, UIN Sunan Ampel Site S
 - **Sumber Diagram Editable:** [P4_Disaster_Recovery_AsBuilt.drawio](../diagrams/P4_Disaster_Recovery_AsBuilt.drawio) · [P3_Elasticity_Backup_AsBuilt.drawio](../diagrams/P3_Elasticity_Backup_AsBuilt.drawio)
 
 ---
@@ -601,7 +601,7 @@ p4_full = f"""# Laporan Praktikum Pertemuan 4 — Disaster Recovery Execution, F
 p5_full = f"""# Laporan Praktikum Pertemuan 5 — Manajemen File Dual MinIO & Content Delivery Network Nginx Edge (Revision 2)
 
 - **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 5 (As-Built Revision 2)
-- **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho · **Prodi:** Sistem Informasi, UIN Sunan Ampel Surabaya
+- **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho · **Prodi:** Sistem Informasi, UIN Sunan Ampel Site S
 - **Sumber Diagram Editable:** [P5_CDN_MinIO_AsBuilt.drawio](../diagrams/P5_CDN_MinIO_AsBuilt.drawio) · [TEDUH_MULTI_SITE.drawio](../diagrams/TEDUH_MULTI_SITE.drawio)
 
 ---
@@ -616,7 +616,7 @@ p5_full = f"""# Laporan Praktikum Pertemuan 5 — Manajemen File Dual MinIO & Co
 p6_full = f"""# Laporan Praktikum Pertemuan 6 — Evaluasi Final As-Built, Penjelasan Komponen, Panduan Demo & Tanya Jawab Sidang (Revision 2)
 
 - **Mata Kuliah:** Cloud Computing — Praktikum Pertemuan 6 (Final Coherent As-Built Defense Package)
-- **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho · **Prodi:** Sistem Informasi, UIN Sunan Ampel Surabaya
+- **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho · **Prodi:** Sistem Informasi, UIN Sunan Ampel Site S
 - **Dokumen Matriks:** [FINAL_CHECKPOINT_MATRIX.md](../checkpoint-evidence/FINAL_CHECKPOINT_MATRIX.md) · [08_IMPLEMENTATION_CHECKPOINTS.md](../08_IMPLEMENTATION_CHECKPOINTS.md)
 
 ---
@@ -626,7 +626,7 @@ p6_full = f"""# Laporan Praktikum Pertemuan 6 — Evaluasi Final As-Built, Penje
 
 master_full = f"""# Laporan Akhir Komprehensif — TEDUH Elastic Multi-Site Flash Sale E-Commerce (Pertemuan 1 s.d. 6, Revision 2)
 
-- **Mata Kuliah:** Cloud Computing — Sistem Informasi, UIN Sunan Ampel Surabaya
+- **Mata Kuliah:** Cloud Computing — Sistem Informasi, UIN Sunan Ampel Site S
 - **Kelompok 1:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho
 - **Repositori & Basis Kode:** `master` @ `81109fa05755ca1690746e04592b43ed0bfff215` + implementasi lengkap Revision 2 pada `docker-compose.yml` (`teduh-multisite`)
 - **Status Checkpoint Keseluruhan:** `C0–C9, C11–C12` = **`PASS`** · `C10 / G9` = **`PARTIAL`** (seluruh kebenaran transaksi & error `< 0.25%` lulus penuh; `checkout p95 > 1,000 ms` pada beban tulis konstan `1,000 VU` di satu host laptop) · `C13` = **`PASS`** (stack default bersih & E2E Chromium terverifikasi)

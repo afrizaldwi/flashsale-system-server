@@ -16,7 +16,7 @@ Aplikasi **TEDUH Flash Sale E-Commerce** memproses penjualan kilat (*flash sale*
 
 ### 1.2 Keputusan Arsitektur Inti Revision 2 (`ADR-01` s.d. `ADR-14` + Audit R2)
 - **`ADR-01` Penolakan Global Single-Primary:** Menindaklanjuti kritik dosen dan temuan kegagalan R4 pada beban tinggi, transaksi write dipartisi antar shard independen dan tidak boleh kembali ke satu primary global.
-- **`ADR-02` Elastic Multi-Site Sharding (`N` Konfigurabel, Baku `3`):** Tiga shard aktif default (`a, b, c`; min `2`, batas lokal `4`) terdistribusi simetris lintas situs logis **Jakarta** (`a, c` primary; `b` sync standby) dan **Surabaya** (`b` primary; `a, c` sync standby).
+- **`ADR-02` Elastic Multi-Site Sharding (`N` Konfigurabel, Baku `3`):** Tiga shard aktif default (`a, b, c`; min `2`, batas lokal `4`) terdistribusi simetris lintas situs logis **Site J** (`a, c` primary; `b` sync standby) dan **Site S** (`b` primary; `a, c` sync standby).
 - **`ADR-03` & `ADR-06` Buyer-Affinity + Disjoint Escrow + Key Partitioning:**
   - Bucket pembeli stabil di `4,096` virtual bucket `(buyer_id * 37) mod 4096`.
   - Stok escrow SKU dibagi disjoin ke tiap shard; order ID memakai blok `shard_seq * 10^12 + 1` plus UUID `receipt_id`.

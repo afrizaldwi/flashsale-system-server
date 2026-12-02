@@ -29,15 +29,15 @@ Disusun khusus untuk Kelompok 1 (**Afrizal · Ardhiansyah · Luthfion · M. Diwa
 ## Topik 2 — Docker, Kontainerisasi, Envelope RAM & Jaringan (P2)
 
 **Q7. Berapa persisnya jumlah kontainer dan konsumsi batas RAM default `N=3` di laptop pengujian?**  
-**Jawaban:** Default `N=3` menjalankan **`31` kontainer panjang-umur** (`14` Jakarta + `14` Surabaya + `3` Recovery Zone: `global-router`, `redis-sentinel-r`, `recovery-backup`, ditambah `asset-admin` yang berjalan sesuai kebutuhan), dengan total `mem_limit` Compose **`5,632 MiB` (`5.50 GiB`)** dari `15.48 GiB` alokasi WSL2 Docker. *(Ref: `docker-compose.yml`, `03_MULTI_SITE_TOPOLOGY.md`)*
+**Jawaban:** Default `N=3` menjalankan **`31` kontainer panjang-umur** (`14` Site J + `14` Site S + `3` Recovery Zone: `global-router`, `redis-sentinel-r`, `recovery-backup`, ditambah `asset-admin` yang berjalan sesuai kebutuhan), dengan total `mem_limit` Compose **`5,632 MiB` (`5.50 GiB`)** dari `15.48 GiB` alokasi WSL2 Docker. *(Ref: `docker-compose.yml`, `03_MULTI_SITE_TOPOLOGY.md`)*
 
 **Q8. Mengapa jumlah Pgpool-II harus `6` (`pool-{a,b,c}-{j,s}`) dan bukan cuma `1` global Pgpool?**  
-**Jawaban:** Karena setiap situs (Jakarta dan Surabaya) memiliki segmen jaringan lokal (`j-app`/`j-data` dan `s-app`/`s-data`) dan situs harus bisa beroperasi independen ketika situs seberang padam total. Bila satu situs hanya bergantung pada Pgpool situs lain, kegagalan satu situs ikut memutus seluruh pembacaan dan penulisan ke shard yang primary-nya berada di situs hidup.
+**Jawaban:** Karena setiap situs (Site J dan Site S) memiliki segmen jaringan lokal (`j-app`/`j-data` dan `s-app`/`s-data`) dan situs harus bisa beroperasi independen ketika situs seberang padam total. Bila satu situs hanya bergantung pada Pgpool situs lain, kegagalan satu situs ikut memutus seluruh pembacaan dan penulisan ke shard yang primary-nya berada di situs hidup.
 
 **Q9. Sebutkan `11` jaringan Docker terisolasi di TEDUH Revision 2 dan tujuannya!**  
-**Jawaban:** Jaringan ingress global (`global-ingress`), jaringan lokal Jakarta (`j-app`, `j-data`, `j-assets`), jaringan lokal Surabaya (`s-app`, `s-data`, `s-assets`), tautan lintas situs terbatas (`xsite-db`, `xsite-session`, `xsite-assets`), dan jaringan kontrol pemulihan (`recovery-net`). Tujuannya membatasi radius dampak kegagalan sekaligus mengontrol pemutusan jaringan saat uji isolasi (`DR-R4-NET-ISOLATE`, `37` titik putus).
+**Jawaban:** Jaringan ingress global (`global-ingress`), jaringan lokal Site J (`j-app`, `j-data`, `j-assets`), jaringan lokal Site S (`s-app`, `s-data`, `s-assets`), tautan lintas situs terbatas (`xsite-db`, `xsite-session`, `xsite-assets`), dan jaringan kontrol pemulihan (`recovery-net`). Tujuannya membatasi radius dampak kegagalan sekaligus mengontrol pemutusan jaringan saat uji isolasi (`DR-R4-NET-ISOLATE`, `37` titik putus).
 
-**Q10. Apakah topologi dual-site Jakarta dan Surabaya di laptop ini benar-benar tahan bencana fisik gedung terbakar?**  
+**Q10. Apakah topologi dual-site Site J dan Site S di laptop ini benar-benar tahan bencana fisik gedung terbakar?**  
 **Jawaban:** **Tidak.** Secara jujur keduanya hanya **simulasi kegagalan logis** (*logical failure domains*) yang berbagi 1 CPU, RAM, dan SSD NVMe host Windows 11 (`Intel i5-12450HX`). Manfaatnya memvalidasi alur replikasi, fencing, routing, dan DRP secara deterministik sebelum diterapkan ke dua Region cloud terpisah secara fisik.
 
 **Q11. Bagaimana mengisolasi agar proyek lama `rapid-mind` dan `manajemen-kost` tidak pernah tersentuh?**  
@@ -82,7 +82,7 @@ Disusun khusus untuk Kelompok 1 (**Afrizal · Ardhiansyah · Luthfion · M. Diwa
 **Jawaban:** Pgpool-II v4.6.1 berjalan pada port `5432` dengan `process_management_mode = dynamic`, `num_init_children = 64`, `min_spare_children = 12`, `max_spare_children = 24`, `max_pool = 2`, sedangkan PostgreSQL menyetel `max_connections = 150`. *(Ref: `infra/pgpool/entrypoint.sh`)*
 
 **Q22. Bagaimana sesi pelanggan bertahan jika `backend-j-1` mati mendadak di tengah checkout atau setelah login?**  
-**Jawaban:** Express bersifat *stateless*: cookie `flash_demo` menyimpan ID sesi bertanda tangan yang datanya berada di **`redis-session-j` (primary)** / **`redis-session-s` (replika)** dalam pengawasan **3 Redis Sentinel (`j, s, r`, master name `teduh-sessions`, quorum `2`)**. Saat `backend-j-1` mati, Nginx mengarahkan ulang dalam `max_fails=1 fail_timeout=5s` ke `backend-j-2` atau situs Surabaya tanpa pernah meminta user login ulang.
+**Jawaban:** Express bersifat *stateless*: cookie `flash_demo` menyimpan ID sesi bertanda tangan yang datanya berada di **`redis-session-j` (primary)** / **`redis-session-s` (replika)** dalam pengawasan **3 Redis Sentinel (`j, s, r`, master name `teduh-sessions`, quorum `2`)**. Saat `backend-j-1` mati, Nginx mengarahkan ulang dalam `max_fails=1 fail_timeout=5s` ke `backend-j-2` atau situs Site S tanpa pernah meminta user login ulang.
 
 **Q23. Bug apa yang pernah ditemukan pada Redis Sentinel `redis@4.7.1` saat failover `redis-session-j`?**  
 **Jawaban:** Driver Node `redis@4.7.1` saat pertama kali diuji pada C5 mengalami gantung DNS (`+tilt` IP/hostname) serta pergeseran IPAM Docker pada C9. Solusinya memaksa resolusi IPv4 eksplisit (`resolve-hostnames no` di Sentinel conf, memakai IP kontainer aktual, dan penyelarasan IPAM pada startup) sehingga failover otomatis Sentinel turun menjadi **`6,528 ms` (`~6.5 detik`)**.
@@ -100,7 +100,7 @@ Disusun khusus untuk Kelompok 1 (**Afrizal · Ardhiansyah · Luthfion · M. Diwa
 **Q26. Bagaimana alur `MISS -> HIT -> EXPIRED` dan kebijakan pengosongan cache bekerja di `edge-j` / `edge-s`?**  
 **Jawaban:** Nginx mendefinisikan `proxy_cache cdn_cache 100m LRU`, `TTL 5m`, dan `proxy_cache_lock on` agar hanya satu fetch origin terjadi saat cache dingin. Permintaan pertama mengembalikan header **`X-Cache-Status: MISS`**, permintaan berulang menjadi **`HIT`**, lewat TTL menjadi **`EXPIRED`**, dan saat melebihi zona `1m`/`100m` uji LRU pada C6 terbukti menyingkirkan berkas lama (**`76 -> 36` file**).
 
-**Q27. Bagaimana sistem menjamin ke-28 aset produk di Jakarta & Surabaya identik dan tidak rusak?**  
+**Q27. Bagaimana sistem menjamin ke-28 aset produk di Site J & Site S identik dan tidak rusak?**  
 **Jawaban:** Layanan `asset-admin` memvalidasi setiap unggahan terhadap daftar checksum kriptografis **`frontend/asset-manifest.sha256`** (`28/28` file) sebelum mengonfirmasi sinkronisasi `minio-j` dan `minio-s`, serta menyimpan snapshot ke Recovery Zone yang diuji kembali (`200 OK`) pada saat pemulihan dual-site `R4-FULL-1/2`.
 
 **Q28. Apa yang terjadi jika kedua `edge-j` DAN `edge-s` mati bersamaan?**  
@@ -170,10 +170,10 @@ Disusun khusus untuk Kelompok 1 (**Afrizal · Ardhiansyah · Luthfion · M. Diwa
 ## Topik 8 — Disaster Recovery Plan, Fencing, Failback & R4 Destruction Tests (P1 & P4)
 
 **Q44. Apa target RTO, RPO, dan usulan SLA pada dokumen DRP P1, dan apakah uji P4 (`V1–V3`) berhasil memenuhinya?**  
-**Jawaban:** Target per kejadian DRP P1 adalah **`RTO <= 300 detik` (`5 menit`)** dan **`RPO <= 60 detik`** (dengan **`0` kehilangan transaksi terkonfirmasi** pada `SyncRep` dan replay WAL, serta batas atas temporal WAL tak terkonfirmasi yang diukur secara jujur), dilengkapi usulan SLA ketersediaan bulanan **`99.9%` (`<= 43,2 menit` / `2.592 detik` per 30 hari)**. Hasil audit pasca-perbaikan **`r4-dr-v2`** memenuhi target: failover situs tunggal **`43,6s` (Jakarta)** & **`37,4s` (Surabaya)**, isolasi jaringan **`79s`**, restore jadwal **`64s`**, pasangan shard + WAL **`48s` (`temporalRpoBoundSeconds = 14,78s`)**, hingga rekonstruksi total dual-site **`175,13s` (`rtoSeconds: 175`, DB `155,28s`, cut `37,17s`, temporal bound `17,02s`)** dan **`183,76s` (`rtoSeconds: 184`, DB `166,16s`, cut `30,35s`, temporal bound `11,79s`)** dengan `0` kehilangan terobservasi.
+**Jawaban:** Target per kejadian DRP P1 adalah **`RTO <= 300 detik` (`5 menit`)** dan **`RPO <= 60 detik`** (dengan **`0` kehilangan transaksi terkonfirmasi** pada `SyncRep` dan replay WAL, serta batas atas temporal WAL tak terkonfirmasi yang diukur secara jujur), dilengkapi usulan SLA ketersediaan bulanan **`99.9%` (`<= 43,2 menit` / `2.592 detik` per 30 hari)**. Hasil audit pasca-perbaikan **`r4-dr-v2`** memenuhi target: failover situs tunggal **`43,6s` (Site J)** & **`37,4s` (Site S)**, isolasi jaringan **`79s`**, restore jadwal **`64s`**, pasangan shard + WAL **`48s` (`temporalRpoBoundSeconds = 14,78s`)**, hingga rekonstruksi total dual-site **`175,13s` (`rtoSeconds: 175`, DB `155,28s`, cut `37,17s`, temporal bound `17,02s`)** dan **`183,76s` (`rtoSeconds: 184`, DB `166,16s`, cut `30,35s`, temporal bound `11,79s`)** dengan `0` kehilangan terobservasi.
 
-**Q45. Apa itu fenomena *split-brain* saat situs Jakarta kembali hidup, dan bagaimana kode TEDUH mematikannya? (Uji wajib Pak Yasin!)**  
-**Jawaban:** *Split-brain* terjadi bila primary lama Jakarta (`pg-a-j`) hidup kembali sesudah Surabaya (`pg-a-s`) dipromosikan menjadi primary baru, lalu menerima penulisan transaksi baru yang memecah cabang sejarah database. `ha-coordinator.cjs` + skrip entrypoint Postgres menulis penanda `.fenced` sebelum promosi; begitu primary lama mencoba menyala lagi tanpa dibersihkan melalui mekanisme rejoin resmi, container **menolak menyala dengan `exit code 78`** (teruji nyata di `DR-S06` dan `DR-R4-NET-ISOLATE`).
+**Q45. Apa itu fenomena *split-brain* saat situs Site J kembali hidup, dan bagaimana kode TEDUH mematikannya? (Uji wajib Pak Yasin!)**  
+**Jawaban:** *Split-brain* terjadi bila primary lama Site J (`pg-a-j`) hidup kembali sesudah Site S (`pg-a-s`) dipromosikan menjadi primary baru, lalu menerima penulisan transaksi baru yang memecah cabang sejarah database. `ha-coordinator.cjs` + skrip entrypoint Postgres menulis penanda `.fenced` sebelum promosi; begitu primary lama mencoba menyala lagi tanpa dibersihkan melalui mekanisme rejoin resmi, container **menolak menyala dengan `exit code 78`** (teruji nyata di `DR-S06` dan `DR-R4-NET-ISOLATE`).
 
 **Q46. Mengapa setelah `.fenced` terjadi, old primary harus menjalani `pg_rewind` alih-alih langsung di-*attach* lagi?**  
 **Jawaban:** Karena selama rentang detik terjadinya kegagalan atau divergensi timeline pasca-promosi standby, blok WAL primary lama mungkin sudah menyimpang (timeline 1 vs timeline 2 di primary baru). `pg_rewind` menyinkronkan kembali blok yang menyimpang terhadap timeline baru sebelum container dibersihkan penanda `.fenced`-nya dan direstart sebagai **Standby Sinkron**.
@@ -195,7 +195,7 @@ Disusun khusus untuk Kelompok 1 (**Afrizal · Ardhiansyah · Luthfion · M. Diwa
 ## Topik 9 — Kapasitas 1 Juta Pengguna, `16 ms` WAN RTT & Audit Z2/Q1–Q2 (P3)
 
 **Q51. Mengapa membagi beban `1.000.000` user begitu saja dari uji localhost `<1 ms` (`C10`) salah secara akademik?**  
-**Jawaban:** Di dunia nyata antar situs geografis (misal Jakarta–Surabaya), sinyal replikasi sinkron `SyncRep FIRST 1` harus menyeberangi kabel fiber optik dengan RTT nyata sekitar **`15–20 ms`** (teruji `16 ms` via `teduh-wan-proxy`). Saat `100 VU @ 16 ms` RTT dicoba sebelumnya (`R5`), `commitAvg` melonjak ke `119.5 ms` dan `coSucc p95` mencapai **`2,615.97 ms` (`> 1,000 ms`)**, sehingga tidak boleh menjadi jangkar model sub-1-detik.
+**Jawaban:** Di dunia nyata antar situs geografis (misal Site J–Site S), sinyal replikasi sinkron `SyncRep FIRST 1` harus menyeberangi kabel fiber optik dengan RTT nyata sekitar **`15–20 ms`** (teruji `16 ms` via `teduh-wan-proxy`). Saat `100 VU @ 16 ms` RTT dicoba sebelumnya (`R5`), `commitAvg` melonjak ke `119.5 ms` dan `coSucc p95` mencapai **`2,615.97 ms` (`> 1,000 ms`)**, sehingga tidak boleh menjadi jangkar model sub-1-detik.
 
 **Q52. Lalu angka mana yang menjadi jangkar valid model `1.000.000` user terbaru pada F2/Z2?**  
 **Jawaban:** Ladder `16 ms` WAN SyncRep langsung (`F2`) membuktikan titik lolos `<= 1,000 ms` jatuh pada **`20 VU`** dengan **`35.82 conf/s`**, **`coSucc p95 = 163.29 ms`**, `0.00%` error, yang pada `3` shard dengan target utilisasi aman `80%` & headroom `1.30×` memberikan kapasitas aman **`9.55 confirmed orders / detik / shard`**.
@@ -223,7 +223,7 @@ Disusun khusus untuk Kelompok 1 (**Afrizal · Ardhiansyah · Luthfion · M. Diwa
 **Q57. Sebutkan minimal `5` hal yang MASIH `PARTIAL` atau dibatasi di proyek TEDUH ini agar tidak dianggap melebih-lebihkan klaim!**  
 **Jawaban:**
 1. **`C10 / G9 / F1` (`PARTIAL`):** Di satu laptop Windows SSD, latency checkout `201 CREATED` pada `1,000 VU` unthrottled menembus `6,628.65 ms` (`> 1,000 ms` SLA gate) walau `0` oversell dan `1.06%` tech error; sub-1 detik terbukti hingga `200 VU` LAN / `20 VU @ 16ms` WAN.
-2. **Simulasi Jaringan & Disk Tunggal:** Jakarta, Surabaya, & Recovery masih memperebutkan SSD NVMe (`sdd`) dan CPU host yang sama.
+2. **Simulasi Jaringan & Disk Tunggal:** Site J, Site S, & Recovery masih memperebutkan SSD NVMe (`sdd`) dan CPU host yang sama.
 3. **SPOF Global Router & Recovery Host:** Pada profil lokal `docker-compose.yml`, hanya ada `1` kontainer `global-router` dan `1` `recovery-backup` (di produksi cloud disebar dengan multi-AZ NLB + S3 lintas region).
 4. **Waiting Room (`limit_req`):** Saat ini berupa rate-limiter `429`, belum *queued token room* berbasis Redis Stream/Sorted Set.
 5. **NIM & Identitas Pembayaran Nyata:** Pembayaran simulasi, alamat snapshot `read-only`, dan NIM anggota menunggu pengisian manual di sampul.
@@ -234,7 +234,7 @@ Disusun khusus untuk Kelompok 1 (**Afrizal · Ardhiansyah · Luthfion · M. Diwa
 **Q59. Bagaimana kalian menjamin konsistensi antara kode, diagram, dan 6 laporan `.docx`?**  
 **Jawaban:** Melalui arsitektur **Single Source of Truth**: satu file sumber `TEDUH_MULTI_SITE.drawio` menghasilkan ke-12 diagram kanonik `Z4` (`build_z4_diagrams.py`), satu skrip `generate_charts.py` merender ke-10 grafik langsung dari JSON eksperimen di `results/multisite/`, dan skrip pembuat laporan `build_final_reports.py` mengambil angka terverifikasi langsung serta telah diaudit halaman demi halaman PDF hasil konversi Word (`Z7`).
 
-**Q60. Jika ada satu kontainer di Surabaya (`minio-s`) dan Jakarta (`edge-j`) mati sekaligus, apakah gambar produk di browser tetap tampil?**  
+**Q60. Jika ada satu kontainer di Site S (`minio-s`) dan Site J (`edge-j`) mati sekaligus, apakah gambar produk di browser tetap tampil?**  
 **Jawaban:** **Ya!** Alurnya: browser -> `global-router` -> `ingress-j` mendeteksi `edge-j` mati, meneruskan request aset ke **`edge-s`** -> `edge-s` mendeteksi `minio-s` mati, mengambil origin cadangan ke **`minio-j`** (`backup_origin`) dan menyimpan ke LRU cache-nya sehingga pengguna akhir tetap menerima gambar `200 OK` dari cache atau `minio-j` yang selamat.
 
 **Q61. Bagaimana strategi pembuktian bahwa `db-scaler` tidak asal menaikkan shard saat `40` klien cuma membaca katalog?**  

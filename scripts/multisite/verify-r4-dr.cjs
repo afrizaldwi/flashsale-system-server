@@ -564,7 +564,7 @@ async function runFullDualSiteDestructionCycle(
   // Total Dual-Site Destruction: kill & remove BOTH sites' app, DB, pool, MinIO, edge, Redis, sentinel containers AND ALL runtime data volumes!
   const t0Ms = Date.now();
   const t0InjectionUtc = new Date(t0Ms).toISOString();
-  const siteServices = [...getAllSiteServices(manifest, 'jakarta'), ...getAllSiteServices(manifest, 'surabaya')];
+  const siteServices = [...getAllSiteServices(manifest, 'site-j'), ...getAllSiteServices(manifest, 'site-s')];
   const destroyedContainers = ['global-router', ...siteServices];
   try { execDrCompose(ctx, ['rm', '-sf', ...destroyedContainers]); } catch {}
 
@@ -804,7 +804,7 @@ async function main() {
     const initialBaselineCount = initialBaselineOrders.length;
     const initialBaselineKeys = new Set(initialBaselineOrders.map((o) => o.key));
 
-    // 1. DR-R4-ALL-BE-DOWN: Kill ALL backend-j replicas independently -> Surabaya handles 100% traffic with 0 lost ACKs -> restore backend-j
+    // 1. DR-R4-ALL-BE-DOWN: Kill ALL backend-j replicas independently -> Site S handles 100% traffic with 0 lost ACKs -> restore backend-j
     {
       const drv = startAckDriver(ledger, 2000, [1, 3, 4, 5, 7], 'dr-r4-all-be-down');
       await new Promise((r) => setTimeout(r, 1500));
@@ -833,12 +833,12 @@ async function main() {
       };
     }
 
-    // 2. DR-R4-NET-ISOLATE: Full Jakarta Docker network isolation (all nets disconnected) -> fencing -> failover -> network reconnect -> pg_rewind recovery
+    // 2. DR-R4-NET-ISOLATE: Full Site J Docker network isolation (all nets disconnected) -> fencing -> failover -> network reconnect -> pg_rewind recovery
     {
       const drv = startAckDriver(ledger, 2200, [1, 3, 4, 5, 7], 'dr-r4-net-isolate');
       await new Promise((r) => setTimeout(r, 1500));
       const disconnected = [];
-      const jContNames = getAllSiteServices(ensureTopology(ctx), 'jakarta').map((s) => `${DR_PROJECT}-${s}-1`).concat([`${DR_PROJECT}-backend-j-2`]);
+      const jContNames = getAllSiteServices(ensureTopology(ctx), 'site-j').map((s) => `${DR_PROJECT}-${s}-1`).concat([`${DR_PROJECT}-backend-j-2`]);
       for (const cName of jContNames) {
         const nets = listContainerNetworks(cName, ctx.env);
         for (const n of nets) {
@@ -849,7 +849,7 @@ async function main() {
         }
       }
       const t0 = Date.now();
-      const fo = await failoverSite(ctx, 'jakarta');
+      const fo = await failoverSite(ctx, 'site-j');
       const failoverRtoSec = Math.round((Date.now() - t0) / 1000);
       await new Promise((r) => setTimeout(r, 1500));
       for (const { cName, net } of disconnected) {
@@ -863,7 +863,7 @@ async function main() {
         execDrCompose(ctx, ['start', 'pg-a-j']);
         fencedExit = Number(execFileSync('docker', ['wait', `${DR_PROJECT}-pg-a-j-1`], { encoding: 'utf8', timeout: 15000 }).trim());
       } catch {}
-      const rec = await recoverSite(ctx, 'jakarta', { restoreHome: true });
+      const rec = await recoverSite(ctx, 'site-j', { restoreHome: true });
       await drv.stop();
       const storedAfter = fetchStoredOrders(ctx);
       assert.equal(fo.ok && rec.ok, true);

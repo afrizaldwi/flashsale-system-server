@@ -18,7 +18,7 @@ Laporan ini adalah dokumen **kedua yang berdiri sendiri pada Pertemuan 1** sebag
 
 ## 2. Arsitektur Zona Recovery, Cadangan Terjadwal, dan Arsip WAL Kontinu
 
-Agar skenario terburuk (hancurnya kedua situs aktif Jakarta dan Surabaya serentak) tidak memusnahkan seluruh salinan cadangan, Zona Recovery memisahkan tiga jalur artefak persisten di `.multisite-recovery/<project>/`:
+Agar skenario terburuk (hancurnya kedua situs aktif Site J dan Site S serentak) tidak memusnahkan seluruh salinan cadangan, Zona Recovery memisahkan tiga jalur artefak persisten di `.multisite-recovery/<project>/`:
 1. **Cut Fisik + Logis Konsisten Lintas Shard (`/recovery/cuts/`):** `backup-manager.cjs` mengeksekusi **`pg_basebackup`** fisik ditambah **`pg_dump -Fc`** per shard aktif beserta validasi digest SHA-256 dan snapshot kepemilikan topologi.
 2. **Backup Terjadwal Otomatis (`30 detik`, Retensi `4`):** Kontainer `recovery-backup` menjalankan loop cadangan setiap `30 detik` terhadap seluruh shard aktif, disertai pemeriksaan daftar isi `pg_restore --list` & pembersihan otomatis.
 3. **Arsip WAL Kontinu (`/recovery-wal`):** Setiap Primary & Standby PostgreSQL mengirim segmen WAL kontinu ke penyimpanan recovery terpisah (`archive_mode=on`), menjadi jembatan krusial antara titik *cut* terakhir hingga detik terjadinya bencana.
@@ -52,8 +52,8 @@ Untuk menjawab risiko **situs padam lalu menyala ulang (split-brain)**, desain D
 
 | Skenario Pengujian | Deskripsi Gangguan yang Disuntikkan | Kriteria Kelulusan |
 |---|---|---|
-| **Kegagalan Backend Satu Situs** | Matikan seluruh backend Express Jakarta saat trafik aktif | Pemindahan rute ke situs sehat tanpa putus sesi maupun duplikasi order (`200 DUPLICATE`). |
-| **Padam Total Situs Simetris (Jakarta & Surabaya)** | Matikan seluruh layanan 1 situs secara penuh bergantian | Promosi standby sukses `RTO <= 300s`, `0` pesanan terkonfirmasi hilang. |
+| **Kegagalan Backend Satu Situs** | Matikan seluruh backend Express Site J saat trafik aktif | Pemindahan rute ke situs sehat tanpa putus sesi maupun duplikasi order (`200 DUPLICATE`). |
+| **Padam Total Situs Simetris (Site J & Site S)** | Matikan seluruh layanan 1 situs secara penuh bergantian | Promosi standby sukses `RTO <= 300s`, `0` pesanan terkonfirmasi hilang. |
 | **Isolasi Jaringan & Uji Split-Brain** | Putus `37` titik jaringan lintas situs dan coba nyalakan primary lama | Primary lama ditolak menulis dan ditolak booting (**`exit code 78`**). |
 | **Kontrol Negatif Restore Tanpa WAL Replay** | Hancurkan 2 salinan shard & pulihkan dari cut **tanpa WAL replay** | **Wajib melanggar `RPO > 60s (FAIL)`** guna membuktikan snapshot berkala saja tidak cukup. |
 | **Crash Koordinator Saat Migrasi Shard** | Hentikan koordinator tepat di tengah fase drain/migrasi | Resume otomatis via `topology.lock` dan jurnal dengan `0` selisih stok. |
