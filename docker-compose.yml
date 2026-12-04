@@ -167,12 +167,14 @@ services:
       teduh.project: ${COMPOSE_PROJECT_NAME}
       teduh.site: site-j
       teduh.role: backend
-    networks: [j-app, xsite-session]
+    networks: [j-app, xsite-session, xsite-assets]
     environment:
       SHARDING_MODE: ${SHARDING_MODE:-multisite}
       TEDUH_SITE: site-j
       TEDUH_PROJECT: ${COMPOSE_PROJECT_NAME}
       TEDUH_MANIFEST_PATH: /runtime/topology-manifest.json
+      LOCAL_EDGE_HOST: edge-j
+      PEER_EDGE_HOST: edge-s
       POSTGRES_PASSWORD: ${FLASH_APP_DB_PASSWORD:-${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}}
       POSTGRES_DB: flashsale_db
       POSTGRES_USER: ${FLASH_APP_DB_USER:-teduh_app}
@@ -345,12 +347,14 @@ services:
       teduh.project: ${COMPOSE_PROJECT_NAME}
       teduh.site: site-s
       teduh.role: backend
-    networks: [s-app, xsite-session]
+    networks: [s-app, xsite-session, xsite-assets]
     environment:
       SHARDING_MODE: ${SHARDING_MODE:-multisite}
       TEDUH_SITE: site-s
       TEDUH_PROJECT: ${COMPOSE_PROJECT_NAME}
       TEDUH_MANIFEST_PATH: /runtime/topology-manifest.json
+      LOCAL_EDGE_HOST: edge-s
+      PEER_EDGE_HOST: edge-j
       POSTGRES_PASSWORD: ${FLASH_APP_DB_PASSWORD:-${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}}
       POSTGRES_DB: flashsale_db
       POSTGRES_USER: ${FLASH_APP_DB_USER:-teduh_app}

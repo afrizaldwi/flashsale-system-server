@@ -294,7 +294,7 @@ async function main() {
       existingSessionPreservedUserId: meAfterFailover.body.id,
       postFailoverLoginStatus: login3AfterFailover.status,
       oldMasterRejoinedRole: roleJRejoined,
-      failbackRestoredSite J: failbackOk,
+      failbackRestoredSiteJ: failbackOk,
     },
     catalogCache: {
       coldHeader: coldJ.headers['x-catalog-cache'],
@@ -304,7 +304,7 @@ async function main() {
       afterTtlHeader: afterTtlJ.headers['x-catalog-cache'],
       coalescingBurst: { total: 20, miss: missCnt, coalescedOrHit: coalescedOrHitCnt },
       outageFallbackHeadersJ: bypassJ,
-      site-sIndependentHitDuringJOutage: siteSStillHits.headers['x-catalog-cache'],
+      siteSIndependentHitDuringJOutage: siteSStillHits.headers['x-catalog-cache'],
       recoveredCacheHitsJ: cacheRecovered,
     },
   };

@@ -31,13 +31,6 @@ upstream local_backends {
     keepalive 128;
 }
 
-upstream local_edges {
-    zone local_edges 64k;
-    server ${LOCAL_EDGE_HOST}:80 resolve max_fails=2 fail_timeout=3s;
-    server ${PEER_EDGE_HOST}:80 resolve backup max_fails=2 fail_timeout=3s;
-    keepalive 64;
-}
-
 map $request_id $sample_timing { default 0; ~00$ 1; }
 log_format fixture_timing 'upstream_sample $msec ${SITE_NAME} $request_method $uri $status $request_time $upstream_status $upstream_response_time';
 
@@ -109,20 +102,12 @@ server {
 
     location /assets/ {
         limit_except GET { deny all; }
-        proxy_pass http://local_edges;
-        proxy_next_upstream error timeout http_502 http_503 http_504;
+        proxy_pass http://local_backends;
+        proxy_next_upstream error timeout http_502 http_504;
         proxy_next_upstream_tries 3;
         proxy_read_timeout 8s;
-        proxy_intercept_errors on;
-        error_page 502 503 504 = @asset_backend_fallback;
         add_header X-Site-Id "${SITE_NAME}" always;
         add_header X-Ingress-Id $hostname always;
-    }
-
-    location @asset_backend_fallback {
-        proxy_pass http://local_backends;
-        add_header X-Site-Id "${SITE_NAME}" always;
-        add_header X-Asset-Fallback "express" always;
     }
 
     location / { try_files $uri $uri/ =404; }

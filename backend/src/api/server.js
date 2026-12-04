@@ -17,6 +17,31 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '16kb' }));
 const assets = process.env.ASSET_DIR || join(__dirname, '../../../frontend');
+const cdnEdgeHosts = [process.env.LOCAL_EDGE_HOST, process.env.PEER_EDGE_HOST].filter(Boolean);
+if (cdnEdgeHosts.length > 0) {
+  app.get(/^\/assets\/.+/, async (req, res, next) => {
+    for (const host of cdnEdgeHosts) {
+      try {
+        const upstream = await fetch(`http://${host}${req.originalUrl}`, {
+          signal: AbortSignal.timeout(2500),
+        });
+        if (!upstream.ok) continue;
+        for (const [k, v] of upstream.headers.entries()) {
+          if (k.startsWith('x-') || ['content-type', 'cache-control', 'etag', 'last-modified'].includes(k)) {
+            res.set(k, v);
+          }
+        }
+        res.set('X-Asset-Via', 'backend->' + host);
+        const buf = Buffer.from(await upstream.arrayBuffer());
+        return res.status(200).send(buf);
+      } catch {
+        // try peer edge or fallback to Express
+      }
+    }
+    res.set('X-Asset-Fallback', 'express');
+    return next();
+  });
+}
 app.get(/^\/assets\/product-images\/([a-z0-9-]+)-v1\.webp$/, (req, res) => {
   res.sendFile(req.params[0] + '.webp', { root: join(assets, 'seed-images') });
 });

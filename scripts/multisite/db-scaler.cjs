@@ -32,7 +32,7 @@ function defaultPolicy(overrides = {}) {
     scaleOutSustainTicks: Number(process.env.SCALER_OUT_TICKS || 2),
     scaleInSustainTicks: Number(process.env.SCALER_IN_TICKS || 3),
     cooldownMs: Number(process.env.SCALER_COOLDOWN_MS || 6000),
-    ramBudgetMb: Number(process.env.SCALER_RAM_BUDGET_MB || 16384),
+    ramBudgetMb: Number(process.env.SCALER_RAM_BUDGET_MB || 14336),
     scaleInFloorShards: Number(process.env.SCALER_SCALE_IN_FLOOR || 0),
     ...overrides,
   };
