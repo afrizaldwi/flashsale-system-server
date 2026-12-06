@@ -44,14 +44,14 @@ services:
     command: ["TCP-LISTEN:6379,fork,reuseaddr", "TCP:${MESIN_1_IP}:16379"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.11
+        ipv4_address: 10.88.10.11
 
   redis-sentinel-j:
     <<: *socat-common
     command: ["TCP-LISTEN:26379,fork,reuseaddr", "TCP:${MESIN_1_IP}:26371"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.21
+        ipv4_address: 10.88.10.21
 
   # ==================== GLOBAL ROUTER & RECOVERY ====================
   global-router:
@@ -84,7 +84,7 @@ services:
     ports: ["26373:26379"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.23
+        ipv4_address: 10.88.10.23
     environment:
       REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
     volumes:
@@ -219,7 +219,7 @@ services:
     ports: ["26379:6379"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.12
+        ipv4_address: 10.88.10.12
     environment:
       FLASH_REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
     volumes:
@@ -242,7 +242,7 @@ services:
     ports: ["26372:26379"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.22
+        ipv4_address: 10.88.10.22
     environment:
       REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
     volumes:
@@ -519,7 +519,7 @@ networks:
   xsite-session:
     ipam:
       config:
-        - subnet: 172.28.10.0/24
+        - subnet: 10.88.10.0/24
 
 volumes:
   redis-session-s-data:

@@ -57,21 +57,21 @@ services:
     command: ["TCP-LISTEN:6379,fork,reuseaddr", "TCP:${MESIN_2_IP}:26379"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.12
+        ipv4_address: 10.88.10.12
 
   redis-sentinel-s:
     <<: *socat-common
     command: ["TCP-LISTEN:26379,fork,reuseaddr", "TCP:${MESIN_2_IP}:26372"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.22
+        ipv4_address: 10.88.10.22
 
   redis-sentinel-r:
     <<: *socat-common
     command: ["TCP-LISTEN:26379,fork,reuseaddr", "TCP:${MESIN_2_IP}:26373"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.23
+        ipv4_address: 10.88.10.23
 
   # ==================== NATIVE SITE J ====================
   ingress-j:
@@ -171,7 +171,7 @@ services:
     ports: ["16379:6379"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.11
+        ipv4_address: 10.88.10.11
     environment:
       FLASH_REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
     volumes:
@@ -191,7 +191,7 @@ services:
     ports: ["26371:26379"]
     networks:
       xsite-session:
-        ipv4_address: 172.28.10.21
+        ipv4_address: 10.88.10.21
     environment:
       REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
     volumes:
@@ -447,7 +447,7 @@ networks:
   xsite-session:
     ipam:
       config:
-        - subnet: 172.28.10.0/24
+        - subnet: 10.88.10.0/24
 
 volumes:
   redis-session-j-data:
