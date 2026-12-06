@@ -1,0 +1,459 @@
+# Mesin 1 — Site J (Laptop Lenovo LOQ: 192.168.18.14)
+# Kontainer asli Site J + Ambassador (alpine/socat) ke Mesin 2 (Site S & Recovery).
+
+x-socat-common: &socat-common
+  image: alpine/socat:latest
+  mem_limit: 16m
+  stop_grace_period: 3s
+  restart: "no"
+
+x-pg-common: &pg-common
+  image: postgres:16-alpine
+  entrypoint: ["/bin/sh", "/pg-node-entrypoint.sh"]
+  stop_grace_period: 20s
+  mem_limit: 1024m
+  restart: "no"
+  volumes_base: &pg-vols
+    - ../../../database/multisite/pg-node-entrypoint.sh:/pg-node-entrypoint.sh:ro
+    - ../../../database/init.sql:/docker-entrypoint-initdb.d/10-products.sql:ro
+    - ../../../database/schema.sql:/docker-entrypoint-initdb.d/20-schema.sql:ro
+    - ../../../database/replication-init.sh:/docker-entrypoint-initdb.d/30-replication.sh:ro
+    - ../../../database/multisite/shard-schema.sql:/docker-entrypoint-initdb.d/40-shard-schema.sql:ro
+
+services:
+  # ==================== AMBASSADOR BRIDGES -> MESIN 2 ====================
+  ingress-s:
+    <<: *socat-common
+    command: ["TCP-LISTEN:80,fork,reuseaddr", "TCP:${MESIN_2_IP}:28081"]
+    networks: [global-ingress]
+
+  edge-s:
+    <<: *socat-common
+    command: ["TCP-LISTEN:80,fork,reuseaddr", "TCP:${MESIN_2_IP}:28082"]
+    networks: [xsite-assets]
+
+  minio-s:
+    <<: *socat-common
+    command: ["TCP-LISTEN:9000,fork,reuseaddr", "TCP:${MESIN_2_IP}:29001"]
+    networks: [xsite-assets]
+
+  pg-a-s:
+    <<: *socat-common
+    command: ["TCP-LISTEN:5432,fork,reuseaddr", "TCP:${MESIN_2_IP}:25431"]
+    networks: [xsite-db]
+
+  pg-b-s:
+    <<: *socat-common
+    command: ["TCP-LISTEN:5432,fork,reuseaddr", "TCP:${MESIN_2_IP}:25432"]
+    networks: [xsite-db]
+
+  pg-c-s:
+    <<: *socat-common
+    command: ["TCP-LISTEN:5432,fork,reuseaddr", "TCP:${MESIN_2_IP}:25433"]
+    networks: [xsite-db]
+
+  redis-session-s:
+    <<: *socat-common
+    command: ["TCP-LISTEN:6379,fork,reuseaddr", "TCP:${MESIN_2_IP}:26379"]
+    networks:
+      xsite-session:
+        ipv4_address: 172.28.10.12
+
+  redis-sentinel-s:
+    <<: *socat-common
+    command: ["TCP-LISTEN:26379,fork,reuseaddr", "TCP:${MESIN_2_IP}:26372"]
+    networks:
+      xsite-session:
+        ipv4_address: 172.28.10.22
+
+  redis-sentinel-r:
+    <<: *socat-common
+    command: ["TCP-LISTEN:26379,fork,reuseaddr", "TCP:${MESIN_2_IP}:26373"]
+    networks:
+      xsite-session:
+        ipv4_address: 172.28.10.23
+
+  # ==================== NATIVE SITE J ====================
+  ingress-j:
+    image: nginx:1.28-alpine
+    mem_limit: 192m
+    stop_grace_period: 10s
+    restart: "no"
+    networks: [global-ingress, j-app, xsite-assets]
+    ports: ["18081:80"]
+    environment:
+      NGINX_ENVSUBST_FILTER: "^TEDUH_|^SITE_|^LOCAL_|^PEER_|^RATE_"
+      SITE_NAME: site-j
+      LOCAL_BACKEND_HOST: backend-j
+      LOCAL_EDGE_HOST: edge-j
+      PEER_EDGE_HOST: edge-s
+      RATE_LIMIT_CHECKOUT: ${RATE_LIMIT_CHECKOUT:-10r/s}
+      RATE_LIMIT_LOGIN: ${RATE_LIMIT_LOGIN:-5r/s}
+      RATE_LIMIT_API: ${RATE_LIMIT_API:-50r/s}
+      RATE_BURST_CHECKOUT: ${RATE_BURST_CHECKOUT:-20}
+      RATE_BURST_LOGIN: ${RATE_BURST_LOGIN:-10}
+      RATE_BURST_API: ${RATE_BURST_API:-100}
+    volumes:
+      - ../../../infra/multisite/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../../../infra/multisite/nginx/site-ingress.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ../../../frontend:/usr/share/nginx/html:ro
+      - ../../../frontend/release/index.html:/usr/share/nginx/html/index.html:ro
+      - ../../../frontend/release/monitor.html:/usr/share/nginx/html/monitor.html:ro
+    depends_on:
+      backend-j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_ingress/live | grep -q site-j"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  backend-j:
+    build: ../../../backend
+    image: teduh-backend:multisite
+    scale: ${TEDUH_BACKEND_COUNT_J:-2}
+    mem_limit: ${TEDUH_BACKEND_MEM_LIMIT:-512m}
+    stop_grace_period: 12s
+    restart: "no"
+    networks: [j-app, xsite-session, xsite-assets]
+    environment:
+      SHARDING_MODE: ${SHARDING_MODE:-multisite}
+      TEDUH_SITE: site-j
+      TEDUH_PROJECT: ${COMPOSE_PROJECT_NAME}
+      TEDUH_MANIFEST_PATH: /runtime/topology-manifest.json
+      LOCAL_EDGE_HOST: edge-j
+      PEER_EDGE_HOST: edge-s
+      POSTGRES_PASSWORD: ${FLASH_APP_DB_PASSWORD:-${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}}
+      POSTGRES_DB: flashsale_db
+      POSTGRES_USER: ${FLASH_APP_DB_USER:-teduh_app}
+      REDIS_SENTINELS: redis-sentinel-j:26379,redis-sentinel-s:26379,redis-sentinel-r:26379
+      REDIS_MASTER_NAME: teduh-sessions
+      REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+      CATALOG_CACHE_REDIS_URL: redis://:${FLASH_CACHE_REDIS_PASSWORD}@redis-cache-j:6379
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
+      SESSION_HTTPS: ${SESSION_HTTPS:-no}
+      SESSION_SYNTHETIC_BUYERS: ${SESSION_SYNTHETIC_BUYERS:-no}
+      SYNTHETIC_BUYER_MAX: ${SYNTHETIC_BUYER_MAX:-15999}
+      CHECKOUT_PROFILE: ${CHECKOUT_PROFILE:-no}
+      MULTISITE_WRITER_POOL_MAX: ${MULTISITE_WRITER_POOL_MAX:-16}
+      MULTISITE_KEY_POOL_MAX: ${MULTISITE_KEY_POOL_MAX:-12}
+      MULTISITE_CATALOG_POOL_MAX: ${MULTISITE_CATALOG_POOL_MAX:-8}
+      CATALOG_CACHE_TTL_MS: ${CATALOG_CACHE_TTL_MS:-500}
+      CIRCUIT_BREAKER_POOL_THRESHOLD: ${CIRCUIT_BREAKER_POOL_THRESHOLD:-5}
+      PAYMENT_TIMEOUT_SECONDS: ${PAYMENT_TIMEOUT_SECONDS:-300}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET}
+      MONITOR_OPERATOR_TOKEN: ${MONITOR_OPERATOR_TOKEN:?Set MONITOR_OPERATOR_TOKEN}
+      ASSET_DIR: /frontend
+      AUDIT_SQL: /audit.sql
+    volumes:
+      - ../../../frontend:/frontend:ro
+      - ../../../database/audit.sql:/audit.sql:ro
+      - ${TEDUH_RUNTIME_ROOT:-../../../.multisite-runtime/teduh-2host}:/runtime:ro
+    depends_on:
+      redis-session-j:
+        condition: service_healthy
+      redis-sentinel-j:
+        condition: service_healthy
+      redis-cache-j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  redis-session-j:
+    image: redis:7-alpine
+    mem_limit: 128m
+    stop_grace_period: 10s
+    restart: "no"
+    command: ["redis-server", "--requirepass", "${FLASH_REDIS_PASSWORD}", "--masterauth", "${FLASH_REDIS_PASSWORD}", "--appendonly", "yes", "--save", "60 1"]
+    ports: ["16379:6379"]
+    networks:
+      xsite-session:
+        ipv4_address: 172.28.10.11
+    environment:
+      FLASH_REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+    volumes:
+      - redis-session-j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$FLASH_REDIS_PASSWORD\" ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  redis-sentinel-j:
+    image: redis:7-alpine
+    entrypoint: ["/bin/sh", "/sentinel-entrypoint.sh"]
+    mem_limit: 64m
+    stop_grace_period: 5s
+    restart: "no"
+    ports: ["26371:26379"]
+    networks:
+      xsite-session:
+        ipv4_address: 172.28.10.21
+    environment:
+      REDIS_PASSWORD: ${FLASH_REDIS_PASSWORD:?Set FLASH_REDIS_PASSWORD}
+    volumes:
+      - sentinel-j-data:/data
+      - ../../../infra/multisite/redis/sentinel-entrypoint.sh:/sentinel-entrypoint.sh:ro
+    depends_on:
+      redis-session-j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -p 26379 ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  redis-cache-j:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${FLASH_CACHE_REDIS_PASSWORD}"]
+    mem_limit: 128m
+    stop_grace_period: 5s
+    restart: "no"
+    tmpfs: [/data]
+    environment:
+      FLASH_CACHE_REDIS_PASSWORD: ${FLASH_CACHE_REDIS_PASSWORD:?Set FLASH_CACHE_REDIS_PASSWORD}
+    networks: [j-app]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$FLASH_CACHE_REDIS_PASSWORD\" ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  minio-j:
+    build:
+      context: ../../../infra/minio
+      target: server
+    image: teduh-minio:local
+    command: ["server", "/data"]
+    mem_limit: 512m
+    stop_grace_period: 15s
+    restart: "no"
+    ports: ["19001:9000"]
+    networks: [j-assets, xsite-assets]
+    environment:
+      MINIO_ROOT_USER: ${FLASH_MINIO_USER:?Set FLASH_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${FLASH_MINIO_PASSWORD:?Set FLASH_MINIO_PASSWORD}
+    volumes:
+      - minio-j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9000/minio/health/ready || exit 1"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  edge-j:
+    image: nginx:1.28-alpine
+    mem_limit: 128m
+    stop_grace_period: 10s
+    restart: "no"
+    ports: ["18082:80"]
+    networks: [j-app, j-assets, xsite-assets]
+    environment:
+      NGINX_ENVSUBST_FILTER: "^FLASH_|^SITE_|^LOCAL_|^PEER_"
+      SITE_NAME: site-j
+      LOCAL_MINIO_HOST: minio-j
+      PEER_MINIO_HOST: minio-s
+      FLASH_CACHE_TTL: ${FLASH_CACHE_TTL:-5m}
+      FLASH_CACHE_SIZE: ${FLASH_CACHE_SIZE:-256m}
+    volumes:
+      - ../../../infra/multisite/nginx/cdn-edge.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - edge-j-cache:/var/cache/nginx/cdn
+    depends_on:
+      minio-j:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_edge/live | grep -q ok"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  # ==================== PG SHARDS & POOLERS SITE J ====================
+  pg-a-j:
+    image: postgres:16-alpine
+    entrypoint: ["/bin/sh", "/pg-node-entrypoint.sh"]
+    stop_grace_period: 20s
+    mem_limit: 1024m
+    restart: "no"
+    ports: ["15431:5432"]
+    networks: [j-data, xsite-db]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: flashsale_db
+      POSTGRES_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      SHARD_ID: "a"
+      SITE_NAME: "site-j"
+      NODE_NAME: "pg-a-j"
+      NODE_ROLE: "primary"
+      SYNC_STANDBY_NAME: "pg-a-s"
+    volumes:
+      - pg-a-j-data:/var/lib/postgresql/data
+      - ${TEDUH_RECOVERY_ROOT:-../../../.multisite-recovery/teduh-2host}/wal:/recovery-wal
+      - ../../../database/multisite/pg-node-entrypoint.sh:/pg-node-entrypoint.sh:ro
+      - ../../../database/init.sql:/docker-entrypoint-initdb.d/10-products.sql:ro
+      - ../../../database/schema.sql:/docker-entrypoint-initdb.d/20-schema.sql:ro
+      - ../../../database/replication-init.sh:/docker-entrypoint-initdb.d/30-replication.sh:ro
+      - ../../../database/multisite/shard-schema.sql:/docker-entrypoint-initdb.d/40-shard-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -XAt -U postgres -d flashsale_db -c 'SELECT NOT pg_is_in_recovery()' | grep -qx t"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+
+  pool-a-j:
+    build: ../../../infra/pgpool
+    image: teduh-pgpool:4.6-alpine
+    stop_grace_period: 10s
+    mem_limit: 256m
+    restart: "no"
+    networks: [j-app, j-data, xsite-db]
+    environment:
+      SHARD_ID: "a"
+      SITE_NAME: "site-j"
+      PG_NODE_0_HOST: "pg-a-j"
+      PG_NODE_1_HOST: "pg-a-s"
+      PG_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+    depends_on:
+      pg-a-j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$PG_PASSWORD psql -h 127.0.0.1 -p 5432 -XAt -U postgres -d flashsale_db -c 'SELECT 1' | grep -qx 1"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  pg-b-j:
+    image: postgres:16-alpine
+    entrypoint: ["/bin/sh", "/pg-node-entrypoint.sh"]
+    stop_grace_period: 20s
+    mem_limit: 1024m
+    restart: "no"
+    ports: ["15432:5432"]
+    networks: [j-data, xsite-db]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: flashsale_db
+      POSTGRES_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      SHARD_ID: "b"
+      SITE_NAME: "site-j"
+      NODE_NAME: "pg-b-j"
+      NODE_ROLE: "standby"
+      PRIMARY_HOST: "pg-b-s"
+    volumes:
+      - pg-b-j-data:/var/lib/postgresql/data
+      - ${TEDUH_RECOVERY_ROOT:-../../../.multisite-recovery/teduh-2host}/wal:/recovery-wal
+      - ../../../database/multisite/pg-node-entrypoint.sh:/pg-node-entrypoint.sh:ro
+      - ../../../database/init.sql:/docker-entrypoint-initdb.d/10-products.sql:ro
+      - ../../../database/schema.sql:/docker-entrypoint-initdb.d/20-schema.sql:ro
+      - ../../../database/replication-init.sh:/docker-entrypoint-initdb.d/30-replication.sh:ro
+      - ../../../database/multisite/shard-schema.sql:/docker-entrypoint-initdb.d/40-shard-schema.sql:ro
+    depends_on:
+      pg-b-s:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -XAt -U postgres -d flashsale_db -c 'SELECT pg_is_in_recovery()' | grep -qx t"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+
+  pool-b-j:
+    image: teduh-pgpool:4.6-alpine
+    stop_grace_period: 10s
+    mem_limit: 256m
+    restart: "no"
+    networks: [j-app, j-data, xsite-db]
+    environment:
+      SHARD_ID: "b"
+      SITE_NAME: "site-j"
+      PG_NODE_0_HOST: "pg-b-s"
+      PG_NODE_1_HOST: "pg-b-j"
+      PG_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+    depends_on:
+      pg-b-j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$PG_PASSWORD psql -h 127.0.0.1 -p 5432 -XAt -U postgres -d flashsale_db -c 'SELECT 1' | grep -qx 1"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  pg-c-j:
+    image: postgres:16-alpine
+    entrypoint: ["/bin/sh", "/pg-node-entrypoint.sh"]
+    stop_grace_period: 20s
+    mem_limit: 1024m
+    restart: "no"
+    ports: ["15433:5432"]
+    networks: [j-data, xsite-db]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: flashsale_db
+      POSTGRES_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      SHARD_ID: "c"
+      SITE_NAME: "site-j"
+      NODE_NAME: "pg-c-j"
+      NODE_ROLE: "primary"
+      SYNC_STANDBY_NAME: "pg-c-s"
+    volumes:
+      - pg-c-j-data:/var/lib/postgresql/data
+      - ${TEDUH_RECOVERY_ROOT:-../../../.multisite-recovery/teduh-2host}/wal:/recovery-wal
+      - ../../../database/multisite/pg-node-entrypoint.sh:/pg-node-entrypoint.sh:ro
+      - ../../../database/init.sql:/docker-entrypoint-initdb.d/10-products.sql:ro
+      - ../../../database/schema.sql:/docker-entrypoint-initdb.d/20-schema.sql:ro
+      - ../../../database/replication-init.sh:/docker-entrypoint-initdb.d/30-replication.sh:ro
+      - ../../../database/multisite/shard-schema.sql:/docker-entrypoint-initdb.d/40-shard-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -XAt -U postgres -d flashsale_db -c 'SELECT NOT pg_is_in_recovery()' | grep -qx t"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+
+  pool-c-j:
+    image: teduh-pgpool:4.6-alpine
+    stop_grace_period: 10s
+    mem_limit: 256m
+    restart: "no"
+    networks: [j-app, j-data, xsite-db]
+    environment:
+      SHARD_ID: "c"
+      SITE_NAME: "site-j"
+      PG_NODE_0_HOST: "pg-c-j"
+      PG_NODE_1_HOST: "pg-c-s"
+      PG_PASSWORD: ${FLASH_PG_PASSWORD:?Set FLASH_PG_PASSWORD}
+    depends_on:
+      pg-c-j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$PG_PASSWORD psql -h 127.0.0.1 -p 5432 -XAt -U postgres -d flashsale_db -c 'SELECT 1' | grep -qx 1"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+networks:
+  global-ingress:
+  j-app:
+    internal: true
+  j-data:
+    internal: true
+  j-assets:
+    internal: true
+  xsite-db:
+  xsite-assets:
+  xsite-session:
+    ipam:
+      config:
+        - subnet: 172.28.10.0/24
+
+volumes:
+  redis-session-j-data:
+  sentinel-j-data:
+  minio-j-data:
+  edge-j-cache:
+  pg-a-j-data:
+  pg-b-j-data:
+  pg-c-j-data:
