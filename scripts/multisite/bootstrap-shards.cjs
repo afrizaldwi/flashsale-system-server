@@ -7,19 +7,17 @@ const { getContext, ensureTopology, composeArgs, runDocker } = require('./stack.
 const { siteShort, oppositeSite, buyerBucketOf, writeTopologyFiles } = require('./topology.cjs');
 
 function sqlExec(ctx, service, query) {
-  return execFileSync(
-    'docker',
-    composeArgs(ctx, ['exec', '-T', service, 'psql', '-XAt', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'flashsale_db']),
-    { env: ctx.env, input: query + '\n', encoding: 'utf8', timeout: 30000 },
-  ).trim();
+  const args = ctx.viaPgContainer
+    ? ['exec', '-i', '-e', `PGPASSWORD=${ctx.env.FLASH_PG_PASSWORD}`, ctx.viaPgContainer, 'psql', '-h', service, '-XAt', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'flashsale_db']
+    : composeArgs(ctx, ['exec', '-T', service, 'psql', '-XAt', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'flashsale_db']);
+  return execFileSync('docker', args, { env: ctx.env, input: query + '\n', encoding: 'utf8', timeout: 30000 }).trim();
 }
 
 function sqlSingle(ctx, service, query) {
-  return execFileSync(
-    'docker',
-    composeArgs(ctx, ['exec', '-T', service, 'psql', '-XAt', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'flashsale_db', '-c', query]),
-    { env: ctx.env, encoding: 'utf8', timeout: 30000 },
-  ).trim();
+  const args = ctx.viaPgContainer
+    ? ['exec', '-i', '-e', `PGPASSWORD=${ctx.env.FLASH_PG_PASSWORD}`, ctx.viaPgContainer, 'psql', '-h', service, '-XAt', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'flashsale_db', '-c', query]
+    : composeArgs(ctx, ['exec', '-T', service, 'psql', '-XAt', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'flashsale_db', '-c', query]);
+  return execFileSync('docker', args, { env: ctx.env, encoding: 'utf8', timeout: 30000 }).trim();
 }
 
 function allocateDisjointRights(totalSupply, shardCount, shardIndexZeroBased) {
