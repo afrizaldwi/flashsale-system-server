@@ -436,14 +436,32 @@ services:
 
 networks:
   global-ingress:
+    ipam:
+      config:
+        - subnet: 10.88.1.0/24
   j-app:
     internal: true
+    ipam:
+      config:
+        - subnet: 10.88.2.0/24
   j-data:
     internal: true
+    ipam:
+      config:
+        - subnet: 10.88.4.0/24
   j-assets:
     internal: true
+    ipam:
+      config:
+        - subnet: 10.88.6.0/24
   xsite-db:
+    ipam:
+      config:
+        - subnet: 10.88.8.0/24
   xsite-assets:
+    ipam:
+      config:
+        - subnet: 10.88.9.0/24
   xsite-session:
     ipam:
       config:
