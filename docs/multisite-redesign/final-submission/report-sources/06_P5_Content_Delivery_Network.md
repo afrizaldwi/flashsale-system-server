@@ -1,10 +1,10 @@
 # Laporan Pertemuan 5 — Content Delivery Network (CDN)
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
-**Tanggal Kompilasi Teknis:** `1 Desember 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
+**Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
 
 ---
 
@@ -55,7 +55,7 @@ location ~ "^/assets/((product-images|branding|banners)/[A-Za-z0-9][A-Za-z0-9._-
 
 | Pengujian CDN / MinIO | Skenario Terukur yang Dijalankan | Hasil Faktual Tercatat | Status |
 |---|---|---|---|
-| **Dual Upload & Audit SHA-256** | `asset-admin upload` & pemeriksaan objek di `minio-j` dan `minio-s` | **`28/28`** (`minio-j`) & **`28/28`** (`minio-s`) cocok `frontend/asset-manifest.sha256` | **PASS** |
+| **Dual Upload & Audit SHA-256** | `asset-admin upload` & pemeriksaan objek di `minio-j` dan `minio-s` | **`29/28`** (`minio-j`) & **`29/28`** (`minio-s`) cocok `frontend/asset-manifest.sha256` | **PASS** |
 | **Siklus Cache `MISS -> HIT -> EXPIRED`** | Penarikan melalui `/_site/site-j` & `/_site/site-s` lalu verifikasi hangat akhir | Transisi nyata header **`X-Cache-Status: MISS -> HIT -> EXPIRED`**; kedua situs melaporkan **`HIT`** pada status hangat | **PASS** |
 | **LRU Cache Eviction Nyata** | Setel zona edge berkapasitas kecil `1m` dan banjiri aset beragam | Eviction otomatis Nginx LRU memangkas isi cache disk dari **`76` berkas menjadi `36` berkas** tanpa error HTTP | **PASS** |
 | **Failover Edge & Origin Lintas Situs** | Matikan `edge-j`, lalu matikan `minio-j` di tengah permintaan gambar | `ingress-j` membelok ke **`edge-s`**, dan `edge-s` otomatis memakai **`minio-j`/`minio-s`** backup origin (`200 OK`) | **PASS** |

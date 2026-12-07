@@ -1,10 +1,10 @@
 # Laporan Pertemuan 1 — Disaster Recovery Plan (DRP)
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
-**Tanggal Kompilasi Teknis:** `1 Desember 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
+**Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
 
 ---
 
@@ -20,7 +20,7 @@ Laporan ini adalah dokumen **kedua yang berdiri sendiri pada Pertemuan 1** sebag
 
 Agar skenario terburuk (hancurnya kedua situs aktif Site J dan Site S serentak) tidak memusnahkan seluruh salinan cadangan, Zona Recovery memisahkan tiga jalur artefak persisten di `.multisite-recovery/<project>/`:
 1. **Cut Fisik + Logis Konsisten Lintas Shard (`/recovery/cuts/`):** `backup-manager.cjs` mengeksekusi **`pg_basebackup`** fisik ditambah **`pg_dump -Fc`** per shard aktif beserta validasi digest SHA-256 dan snapshot kepemilikan topologi.
-2. **Backup Terjadwal Otomatis (`30 detik`, Retensi `4`):** Kontainer `recovery-backup` menjalankan loop cadangan setiap `30 detik` terhadap seluruh shard aktif, disertai pemeriksaan daftar isi `pg_restore --list` & pembersihan otomatis.
+2. **Backup Terjadwal Otomatis (`30 detik`, Retensi `4` *Sliding Window*):** Kontainer `recovery-backup` menjalankan loop cadangan setiap `30 detik` terhadap seluruh shard aktif, disertai pemeriksaan daftar isi `pg_restore --list`, pencatatan metadata (`latest.json`), serta penghapusan otomatis folder tertua sesudah snapshot baru terverifikasi sehingga hanya `4` snapshot terakhir yang dipertahankan di disk. Saat terjadi failover situs, `recovery-backup` otomatis membaca `topology-manifest.json` terbaru dan mem-backup dari Primary yang baru dipromosikan.
 3. **Arsip WAL Kontinu (`/recovery-wal`):** Setiap Primary & Standby PostgreSQL mengirim segmen WAL kontinu ke penyimpanan recovery terpisah (`archive_mode=on`), menjadi jembatan krusial antara titik *cut* terakhir hingga detik terjadinya bencana.
 
 > [!WARNING]

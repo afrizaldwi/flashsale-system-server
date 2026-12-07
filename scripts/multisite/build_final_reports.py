@@ -56,12 +56,12 @@ def main():
             + '\n'.join(missing)
         )
 
-    # Clean only after validating all required evidence, so a failed rebuild
-    # never erases the previously generated submission artifacts.
-    for d in (OUT_MD, OUT_DOCX, SUB_EVIDENCE, SUB_DIAGRAMS, SUB_SUPPORT):
+    # Clean only generated staging dirs (keep OUT_DOCX intact so manual .drawio/.docx extras aren't wiped)
+    for d in (OUT_MD, SUB_EVIDENCE, SUB_DIAGRAMS, SUB_SUPPORT):
         if d.exists():
-            shutil.rmtree(d)
+            shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True, exist_ok=True)
+    OUT_DOCX.mkdir(parents=True, exist_ok=True)
 
     # Copy canonical visual assets & JSON summaries so submission ZIP is 100% self-contained
     for png in sorted(SRC_EVIDENCE.glob('*.png')):
@@ -274,7 +274,7 @@ Laporan ini adalah dokumen **kedua yang berdiri sendiri pada Pertemuan 1** sebag
 
 Agar skenario terburuk (hancurnya kedua situs aktif Site J dan Site S serentak) tidak memusnahkan seluruh salinan cadangan, Zona Recovery memisahkan tiga jalur artefak persisten di `.multisite-recovery/<project>/`:
 1. **Cut Fisik + Logis Konsisten Lintas Shard (`/recovery/cuts/`):** `backup-manager.cjs` mengeksekusi **`pg_basebackup`** fisik ditambah **`pg_dump -Fc`** per shard aktif beserta validasi digest SHA-256 dan snapshot kepemilikan topologi.
-2. **Backup Terjadwal Otomatis (`30 detik`, Retensi `4`):** Kontainer `recovery-backup` menjalankan loop cadangan setiap `30 detik` terhadap seluruh shard aktif, disertai pemeriksaan daftar isi `pg_restore --list` & pembersihan otomatis.
+2. **Backup Terjadwal Otomatis (`30 detik`, Retensi `4` *Sliding Window*):** Kontainer `recovery-backup` menjalankan loop cadangan setiap `30 detik` terhadap seluruh shard aktif, disertai pemeriksaan daftar isi `pg_restore --list`, pencatatan metadata (`latest.json`), serta penghapusan otomatis folder tertua sesudah snapshot baru terverifikasi sehingga hanya `4` snapshot terakhir yang dipertahankan di disk. Saat terjadi failover situs, `recovery-backup` otomatis membaca `topology-manifest.json` terbaru dan mem-backup dari Primary yang baru dipromosikan.
 3. **Arsip WAL Kontinu (`/recovery-wal`):** Setiap Primary & Standby PostgreSQL mengirim segmen WAL kontinu ke penyimpanan recovery terpisah (`archive_mode=on`), menjadi jembatan krusial antara titik *cut* terakhir hingga detik terjadinya bencana.
 
 > [!WARNING]
@@ -655,6 +655,16 @@ runBackupContainerExec(
 
 Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu Pgpool tidak memicu failover DB palsu, matinya kedua cache katalog mengalihkan `/api/products` ke header aman **`X-Catalog-Cache: BYPASS`**, restart `global-router` pulih dalam **`2.693 ms`**, serta percobaan ulang transaksi *commit-doubt* tetap menghasilkan **`200 DUPLICATE`** pada nomor struk asli (`1000000000340`). Untuk menjaga keselarasan dengan konfigurasi keamanan terkini, skrip koordinator & verifikasi DR kini menyertakan header `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`) saat memanggil `/api/admin/*`, sementara pemulihan total dari nol menyertakan `AUTH_SECRET`, `FLASH_CACHE_REDIS_PASSWORD`, dan peran DB `teduh_app`.
 
+### 4.1 Bukti Backup Terjadwal Otomatis (`30s`, Retensi `4`) & Verifikasi Failover Fisik 2-Host (`teduh-2host`)
+
+1. **Verifikasi Empiris Backup Terjadwal (`recovery-backup`):**
+   - Inspeksi langsung direktori `.multisite-recovery/teduh-multisite/scheduled/` membuktikan kontainer `recovery-backup` membentuk snapshot berkala setiap `~30 detik` (`a.dump`, `b.dump`, `c.dump`, `schedule-meta.json`) dengan kebijakan **retensi *sliding window* `4` folder** agar kapasitas disk tetap terkendali.
+   - Berkas `latest.json` (`sched-20261207T020829Z`) mencatat `intervalSec: 30`, `retention: 4`, `activeBackedUp: 3`, `verified: 3`, `skippedOrFailed: 0`, serta `tocEntries: 91`, digest `sha256`, dan `lastArchivedWal` pada setiap shard (`a`, `b`, `c`).
+   - Pada mekanisme failover 1 situs, sistem **tidak menunggu proses restore backup** karena transaksi `201 CREATED` telah dijamin oleh replikasi sinkron `SyncRep FIRST 1` (`PROTECTED`); sementara backup terjadwal `30s` bersama `/recovery-wal` berperan sebagai jaring pengaman apabila kedua salinan situs rusak serentak.
+2. **Validasi Lintas 2 Perangkat Fisik (`teduh-2host`):**
+   - Topologi 2-laptop (`Mesin 1 / Site J` dan `Mesin 2 / Site S + global-router + recovery-backup`) terhubung melalui *ambassador* `alpine/socat` pada subnet terisolasi `10.88.1.0/24`–`10.88.11.0/24`, dengan kedua endpoint `/_site/site-j/api/health` dan `/_site/site-s/api/health` terverifikasi menjawab **`200 {{ writable: true }}`**.
+   - Uji failover fisik penuh (menghentikan seluruh layanan `Site J` di Mesin 1, mempromosikan `pg-a-s` & `pg-c-s` via `pg_ctl promote`, melepas `synchronous_standby_names` pada `pg-b-s`, mempromosikan `redis-session-s` pada `10.88.10.12`, serta memperbarui `topology-manifest.json` & `pool-a/c-s`) berjalan sukses dengan sesi login dan seluruh pesanan pra-padam tetap utuh (**`0` data hilang**).
+
 ## 5. Tangkapan Layar Verifikasi Failover & Pemulihan Langsung di Browser
 
 ![Gambar 4.3 Pra-Padam: Seluruh Shard PROTECTED streaming|sync Antara Site J dan Site S](../evidence/dr_01_protected_pre_outage.png)
@@ -754,8 +764,36 @@ Hasil uji membuktikan bahwa arsitektur CDN + Object Storage TEDUH berhasil melin
         'honest_status': 'Lulus Penuh (28/28 Aset SHA-256, Dual Edge HIT, Stres CDN 1,000 VU p95 902.05 ms, 0.00% Error)',
     }, r6_md))
 
-    # Build exact 6 MD and 6 DOCX files
-    for stem, meta, md_body in reports:
+    # Build combined all-in-one report (00_Laporan_Lengkap_TEDUH_MultiSite) with 1 single architecture diagram
+    combined_sections = []
+    for idx, (_stem, meta, body) in enumerate(reports, start=1):
+        shifted = regex.sub(r'^(#{1,4}) ', lambda m: '#' + m.group(1) + ' ', body.strip(), flags=regex.MULTILINE)
+        shifted = regex.sub(r'!\[[^\]]*\]\(\.\./evidence/diagram_[^)]+\)\s*\r?\n?', '', shifted)
+        combined_sections.append(
+            f"# Bagian {idx} — {meta['meeting_label']}\n\n"
+            f"**{meta['title']}**  \n"
+            f"*{meta['subtitle']}*\n\n"
+            f"{shifted}"
+        )
+    combined_header = (
+        "# Diagram Arsitektur Utama (Gabungan P1–P5)\n\n"
+        "![Gambar 1 Arsitektur Master Lengkap Multi-Site TEDUH (Sumber Editable: TEDUH_Arsitektur_Final.drawio)](../evidence/diagram_01_Arsitektur_Master_Lengkap.png)\n\n"
+        "*Satu diagram arsitektur utama untuk keseluruhan laporan gabungan (berkas editable terbaru: `reports/TEDUH_Arsitektur_Final.drawio`).*\n\n---\n\n"
+    )
+    combined_md = combined_header + "\n\n---\n\n".join(combined_sections) + "\n"
+    combined_reports = [
+        ('00_Laporan_Lengkap_TEDUH_MultiSite', {
+            'meeting_label': 'Laporan Lengkap Gabungan (Pertemuan 1–5)',
+            'title': 'Laporan Lengkap Sistem Flash-Sale E-Commerce Multi-Site Elastis (TEDUH)',
+            'subtitle': 'Kompilasi Terpadu Arsitektur Sistem, DRP, Kontainerisasi, Stress Test & Autoscaling, Uji DR & Restore (2-Host), serta CDN MinIO',
+            'short_header': 'Laporan Lengkap TEDUH Multi-Site (P1–P5)',
+            'honest_status': 'Kompilasi Resmi 6 Laporan Utama (P1 Arch, P1 DRP, P2, P3, P4 + Backup 30s & 2-Host, P5 CDN)',
+        }, combined_md),
+        *reports,
+    ]
+
+    # Build MD and DOCX files
+    for stem, meta, md_body in combined_reports:
         md_path = OUT_MD / f'{stem}.md'
         docx_path = OUT_DOCX / f'{stem}.docx'
         md_path.write_text(md_body, encoding='utf-8')

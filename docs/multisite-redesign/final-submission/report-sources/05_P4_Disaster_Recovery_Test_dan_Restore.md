@@ -1,10 +1,10 @@
 # Laporan Pertemuan 4 — Disaster Recovery Test dan Restore
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
-**Tanggal Kompilasi Teknis:** `1 Desember 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
+**Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
 
 ---
 
@@ -66,6 +66,16 @@ runBackupContainerExec(
 > 3. **Pelaporan Jujur RPO & Fase RTO:** Pengisian statis `RPO = 0` dihilangkan dan diganti batas atas terukur antara ACK terakhir pra-`T0` dengan detik injeksi `T0` (**`17,02 s` pada Siklus 1** dan **`11,79 s` pada Siklus 2**; `0` kehilangan terobservasi), plus pemecahan RTO per fase (`Infra`, `DB+WAL`, `Service Up`, `First Biz Op`).
 
 Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu Pgpool tidak memicu failover DB palsu, matinya kedua cache katalog mengalihkan `/api/products` ke header aman **`X-Catalog-Cache: BYPASS`**, restart `global-router` pulih dalam **`2.693 ms`**, serta percobaan ulang transaksi *commit-doubt* tetap menghasilkan **`200 DUPLICATE`** pada nomor struk asli (`1000000000340`). Untuk menjaga keselarasan dengan konfigurasi keamanan terkini, skrip koordinator & verifikasi DR kini menyertakan header `X-Monitor-Token` (`MONITOR_OPERATOR_TOKEN`) saat memanggil `/api/admin/*`, sementara pemulihan total dari nol menyertakan `AUTH_SECRET`, `FLASH_CACHE_REDIS_PASSWORD`, dan peran DB `teduh_app`.
+
+### 4.1 Bukti Backup Terjadwal Otomatis (`30s`, Retensi `4`) & Verifikasi Failover Fisik 2-Host (`teduh-2host`)
+
+1. **Verifikasi Empiris Backup Terjadwal (`recovery-backup`):**
+   - Inspeksi langsung direktori `.multisite-recovery/teduh-multisite/scheduled/` membuktikan kontainer `recovery-backup` membentuk snapshot berkala setiap `~30 detik` (`a.dump`, `b.dump`, `c.dump`, `schedule-meta.json`) dengan kebijakan **retensi *sliding window* `4` folder** agar kapasitas disk tetap terkendali.
+   - Berkas `latest.json` (`sched-20261207T020829Z`) mencatat `intervalSec: 30`, `retention: 4`, `activeBackedUp: 3`, `verified: 3`, `skippedOrFailed: 0`, serta `tocEntries: 91`, digest `sha256`, dan `lastArchivedWal` pada setiap shard (`a`, `b`, `c`).
+   - Pada mekanisme failover 1 situs, sistem **tidak menunggu proses restore backup** karena transaksi `201 CREATED` telah dijamin oleh replikasi sinkron `SyncRep FIRST 1` (`PROTECTED`); sementara backup terjadwal `30s` bersama `/recovery-wal` berperan sebagai jaring pengaman apabila kedua salinan situs rusak serentak.
+2. **Validasi Lintas 2 Perangkat Fisik (`teduh-2host`):**
+   - Topologi 2-laptop (`Mesin 1 / Site J` dan `Mesin 2 / Site S + global-router + recovery-backup`) terhubung melalui *ambassador* `alpine/socat` pada subnet terisolasi `10.88.1.0/24`–`10.88.11.0/24`, dengan kedua endpoint `/_site/site-j/api/health` dan `/_site/site-s/api/health` terverifikasi menjawab **`200 { writable: true }`**.
+   - Uji failover fisik penuh (menghentikan seluruh layanan `Site J` di Mesin 1, mempromosikan `pg-a-s` & `pg-c-s` via `pg_ctl promote`, melepas `synchronous_standby_names` pada `pg-b-s`, mempromosikan `redis-session-s` pada `10.88.10.12`, serta memperbarui `topology-manifest.json` & `pool-a/c-s`) berjalan sukses dengan sesi login dan seluruh pesanan pra-padam tetap utuh (**`0` data hilang**).
 
 ## 5. Tangkapan Layar Verifikasi Failover & Pemulihan Langsung di Browser
 

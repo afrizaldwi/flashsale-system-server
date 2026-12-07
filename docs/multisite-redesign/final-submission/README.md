@@ -1,6 +1,6 @@
 # TEDUH Elastic Multi-Site Flash Sale E-Commerce — Final Academic Submission Package
 
-**Kelompok 1 · Program Studi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5**  
+**Kelompok 1 · Program Studi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5**  
 **Mata Kuliah:** Cloud Computing · **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
 **Tim Penyusun:** Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho *(isi NIM masing-masing pada halaman sampul sebelum penyerahan)*  
 **Arsitektur Kanonik:** Revision 2 — Elastic Multi-Site Sharding (`Cand 4a`, Default `N=3` Shards, `31` Kontainer)  

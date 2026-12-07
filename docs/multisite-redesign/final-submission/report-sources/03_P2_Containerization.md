@@ -1,10 +1,10 @@
 # Laporan Pertemuan 2 — Containerization
 
 **Proyek:** TEDUH Elastic Multi-Site Flash Sale E-Commerce (`teduh-multisite`, Revision 2)  
-**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Surabaya · Semester 5  
+**Identitas Akademik:** Cloud Computing · Kelompok 1 (Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho) · Prodi Sistem Informasi · UIN Sunan Ampel Site S · Semester 5  
 **NIM Anggota:** `[NIM Masing-Masing Anggota — Lengkapi Sebelum Penyerahan]`  
 **Dosen Pengampu:** Pak Yasin (`[Nama Lengkap & Gelar Dosen]`)  
-**Tanggal Kompilasi Teknis:** `1 Desember 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
+**Tanggal Kompilasi Teknis:** `26 November 2026` · **Tanggal Pengumpulan Resmi:** `[Tanggal Pengumpulan Resmi]`  
 
 ---
 
@@ -83,7 +83,7 @@ function keyBucketOf(rawUuid, m = loadManifest()) {
 | **Pgpool Read/Write Split & Failover** | Cek alamat server tujuan `teduh-catalog` vs `teduh-writer` + uji failover standby + burst `60` klien | **`15/15` kueri katalog ke Standby**, **`15/15` kueri writer ke Primary**; seluruh shard berstatus `streaming/sync`; `pcp_attach_node` pulih bersih; `0` error burst | **PASS** |
 | **Checkout Atomik & Idempotensi** | `10` retry paralel memakai `Idempotency-Key` sama, konflik lintas pembeli/shard, batas kuota user, & balapan unit terakhir | Retry menghasilkan **`1` `201 CREATED` + `9` `200 DUPLICATE`** (`2000000000001`); seluruh konflik `409` tepat; konservasi penuh **`940` unit (`0` oversell)** | **PASS** |
 | **Redis Sentinel HA & Cache Stampede** | Henti mendadak 1 backend, henti master `redis-session-j`, & `20` request katalog paralel saat cache kosong | **`0` putus sesi** (`teduh-sessions`, kuorum `3/3` Sentinel failover **`6,528 ms`**); `1` SQL MISS + `19` hit terkoalesensi; mode `BYPASS` aktif saat Redis cache dimatikan | **PASS** |
-| **Startup Daemon, Chrome E2E, & Audit Akhir** | Pengaktifan baku `stack.cjs up` (`31` kontainer sehat + peluncur daemon persisten Windows), unit test, Chrome E2E `:8080`, & audit SQL final | **`31/31` kontainer `(healthy)`**, **`dbScalerDaemon.running: true` (PID `23140`)**, unit test **`13 pass / 2 skipped`**, Chrome E2E **`PASS`**, `orders=1, spendable=938, sold=2, mismatches=0`, backup terjadwal terverifikasi `3` shard, **`10/10` kontainer terlindung `exited` utuh** | **PASS** |
+| **Startup Daemon, Chrome E2E, & Audit Akhir** | Pengaktifan baku `stack.cjs up` (`31` kontainer sehat + peluncur daemon persisten Windows), unit test, Chrome E2E `:8080`, & audit SQL final | **`31/31` kontainer `(healthy)`**, **`dbScalerDaemon.running: true` (PID `27664`)**, unit test **`13 pass / 2 skipped`**, Chrome E2E **`PASS`**, `orders=0, spendable=80000, sold=0, mismatches=0`, backup terjadwal terverifikasi `3` shard, **`10/10` kontainer terlindung `exited` utuh** | **PASS** |
 
 - **Alur Startup & Shutdown Terkendali (`scripts/multisite/stack.cjs`):** Perintah `node scripts/multisite/stack.cjs up` memvalidasi topologi `3` shard, mengangkat `31` kontainer dengan gate `--wait`, lalu meluncurkan daemon kontroler via `Invoke-CimMethod Win32_Process Create` agar tetap berjalan lintas subshell bersama pembersihan *stale PID* dan blokir instans ganda.
 

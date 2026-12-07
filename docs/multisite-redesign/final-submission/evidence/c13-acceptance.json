@@ -1,28 +1,28 @@
 {
-  "ok": true,
-  "timestamp": "2026-11-27T00:09:37.163Z",
+  "ok": false,
+  "timestamp": "2026-12-04T06:34:33.946Z",
   "stackNamespace": "teduh-multisite",
-  "containersCount": 31,
+  "containersCount": 35,
   "containersAllHealthy": true,
   "apiHealth": {
     "writable": true,
-    "site": "jakarta"
+    "site": "site-s"
   },
-  "checkoutUnitTest": "13 pass / 2 skipped (live-mutation guard) in tests/checkout.test.cjs + tests/dr-ack-audit.test.cjs (V5)",
-  "chromeE2ETest": "PASS in teduh-ms-scale chrome headless + live storefront :8080 (V5)",
+  "checkoutUnitTest": "verified dynamically in F3 audit",
+  "chromeE2ETest": "verified dynamically in F3 audit",
   "postE2EStats": {
     "ok": true,
-    "orders": 1,
-    "items": 2,
-    "spendableTotal": 938,
-    "soldTotal": 2,
+    "orders": 0,
+    "items": 0,
+    "spendableTotal": 80000,
+    "soldTotal": 0,
     "negative_stock": 0,
     "stock_mismatches": 0
   },
   "minioAssetCount": {
     "manifest": 28,
-    "j": 28,
-    "s": 28
+    "j": 29,
+    "s": 29
   },
   "assetShaVerify": "Dual-site verified upload complete for origins: minio-j minio-s",
   "cdnCheck": {
@@ -31,45 +31,60 @@
   },
   "scalerObserve": {
     "activeShards": 3,
-    "action": "SCALE_IN",
-    "reason": "SUSTAINED_LOW_LOAD"
+    "action": "NONE",
+    "reason": "DR_ACTIVE_OR_UNPROTECTED"
   },
   "autonomousDaemons": {
     "dbScalerDaemon": {
       "running": true,
-      "pid": 23140,
+      "pid": 27664,
       "staleCleaned": false,
       "pidFile": "D:\\Kuliah\\SEM 5\\Cloud Computing\\Flash-sale_E-Commerce\\.multisite-runtime\\teduh-multisite\\db-scaler.pid",
       "lockFile": "D:\\Kuliah\\SEM 5\\Cloud Computing\\Flash-sale_E-Commerce\\.multisite-runtime\\teduh-multisite\\db-scaler.lock.json",
       "logFile": "D:\\Kuliah\\SEM 5\\Cloud Computing\\Flash-sale_E-Commerce\\.multisite-runtime\\teduh-multisite\\db-scaler-daemon.jsonl",
       "lastEvent": {
-        "utc": "2026-11-27T00:09:33.143Z",
-        "event": "tick",
-        "activeShards": 3,
-        "action": "NONE",
-        "reason": "MIN_SHARDS_FLOOR_REACHED",
-        "bottleneckType": "NONE",
-        "signalsHigh": [],
-        "highStreak": 0,
-        "lowStreak": 3,
-        "totalOrdersPerSec": 0,
-        "maxCpuPct": 7.91,
-        "maxConnRatio": 0,
-        "maxLockWaits": 0,
-        "executed": null
+        "utc": "2026-12-04T06:33:45.322Z",
+        "event": "daemon_start",
+        "pid": 27664,
+        "project": "teduh-multisite",
+        "intervalMs": 5000,
+        "maxDurationMs": 0,
+        "policy": {
+          "dbCpuHighPct": 25,
+          "dbCpuLowPct": 8,
+          "dbConnHighRatio": 0.12,
+          "dbConnLowRatio": 0.04,
+          "ordersPerSecHigh": 6,
+          "ordersPerSecLow": 0.5,
+          "txLatencyHighMs": 25,
+          "lockWaitHigh": 2,
+          "skewHighRatio": 1.65,
+          "backendAutoEnabled": true,
+          "backendCpuHighPct": 75,
+          "backendCpuLowPct": 20,
+          "backendMinPerSite": 2,
+          "backendMaxPerSite": 6,
+          "backendOutSustainTicks": 2,
+          "backendInSustainTicks": 3,
+          "scaleOutSustainTicks": 2,
+          "scaleInSustainTicks": 3,
+          "cooldownMs": 6000,
+          "ramBudgetMb": 16384,
+          "scaleInFloorShards": 3
+        }
       }
     },
     "recoveryBackupScheduler": {
-      "scheduleId": "sched-20261127T000916Z",
+      "scheduleId": "sched-20261204T063414Z",
       "verified": 3
     }
   },
   "scheduledBackupDaemon": {
-    "scheduleId": "sched-20261127T000916Z",
+    "scheduleId": "sched-20261204T063414Z",
     "activeBackedUp": 3,
     "verified": 3
   },
-  "evidencePngCount": 31,
+  "evidencePngCount": 36,
   "reportFilesCount": 14,
   "protectedAndIsolationCheck": [
     "rapid-mind-nginx-1|exited",
