@@ -602,6 +602,234 @@ async function runDaemon(ctx, {
   return { ok: true, state: loadState(ctx), logPath: resolvedLog };
 }
 
+function formatWatchBar(pct, width = 20) {
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  const filled = Math.round((clamped / 100) * width);
+  const empty = Math.max(0, width - filled);
+  const color = clamped >= 75 ? '\x1b[31m' : clamped >= 40 ? '\x1b[33m' : '\x1b[32m';
+  return `${color}${'█'.repeat(filled)}\x1b[90m${'░'.repeat(empty)}\x1b[0m`;
+}
+
+function formatLocalDateTime(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const d = pad(date.getDate());
+  const m = pad(date.getMonth() + 1);
+  const y = date.getFullYear();
+  const hh = pad(date.getHours());
+  const mm = pad(date.getMinutes());
+  const ss = pad(date.getSeconds());
+  return `${d}/${m}/${y}, ${hh}.${mm}.${ss}`;
+}
+
+function formatLocalTime(isoOrDate) {
+  const date = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+  if (Number.isNaN(date.getTime())) return '--.--.--';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(date.getHours())}.${pad(date.getMinutes())}.${pad(date.getSeconds())}`;
+}
+
+function listProjectContainers(ctx) {
+  try {
+    const out = execFileSync(
+      'docker',
+      ['ps', '-a', '--filter', `label=com.docker.compose.project=${ctx.project}`, '--format', '{{.Names}}\t{{.Status}}\t{{.State}}'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    return out
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [name = '', status = '', state = ''] = line.split('\t');
+        const shortName = name.startsWith(`${ctx.project}-`) ? name.slice(ctx.project.length + 1) : name;
+        return { name, shortName, status, state };
+      });
+  } catch {
+    return [];
+  }
+}
+
+function readTailDaemonLog(logPath, limit = 8) {
+  if (!fs.existsSync(logPath)) return [];
+  try {
+    const lines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
+    const tail = lines.slice(-limit);
+    return tail
+      .map((line) => {
+        try {
+          return JSON.parse(line);
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function renderWatchScreen(ctx, { intervalMs = 3000, logPath } = {}) {
+  const C = {
+    reset: '\x1b[0m',
+    bold: '\x1b[1m',
+    dim: '\x1b[2m',
+    cyan: '\x1b[36m',
+    green: '\x1b[32m',
+    yellow: '\x1b[33m',
+    red: '\x1b[31m',
+    white: '\x1b[97m',
+    gray: '\x1b[90m',
+  };
+  const divider = `${C.gray}${'─'.repeat(65)}${C.reset}`;
+  const resolvedLog = logPath || path.join(ctx.runtimeRoot, 'db-scaler-daemon.jsonl');
+  const intervalSec = Math.round(intervalMs / 100) / 10;
+
+  const containers = listProjectContainers(ctx);
+  const backendJ = containers
+    .filter((c) => c.shortName.startsWith('backend-j-'))
+    .sort((a, b) => b.shortName.localeCompare(a.shortName, undefined, { numeric: true }));
+  const backendS = containers
+    .filter((c) => c.shortName.startsWith('backend-s-'))
+    .sort((a, b) => b.shortName.localeCompare(a.shortName, undefined, { numeric: true }));
+
+  const manifest = ensureTopology(ctx);
+  const activeShards = Object.values(manifest.shards || {})
+    .filter((s) => s.state === 'active')
+    .sort((a, b) => (a.seq || 0) - (b.seq || 0));
+
+  let metrics = null;
+  let metricsErr = null;
+  const anyPgRunning = containers.some((c) => c.shortName.startsWith('pg-') && c.state === 'running');
+  if (anyPgRunning) {
+    try {
+      metrics = collectClusterMetrics(ctx);
+    } catch (err) {
+      metricsErr = err.message.split(/\r?\n/)[0];
+    }
+  } else {
+    metricsErr = `container ${ctx.project} belum berjalan`;
+  }
+  const state = loadState(ctx);
+  const logEntries = readTailDaemonLog(resolvedLog, 8);
+
+  const lines = [];
+  lines.push(`${C.cyan}┌───────────────────────────────────────────────────────────────┐${C.reset}`);
+  lines.push(`${C.cyan}│${C.reset}  🚀 ${C.bold}${C.white}TEDUH Autoscaling Monitor${C.reset}  ${C.dim}(Ctrl+C untuk keluar)${C.reset}          ${C.cyan}│${C.reset}`);
+  lines.push(`${C.cyan}└───────────────────────────────────────────────────────────────┘${C.reset}`);
+  lines.push(`${C.dim}Waktu: ${formatLocalDateTime()}   Interval: ${intervalSec}s   Log: ${resolvedLog}${C.reset}`);
+  lines.push('');
+
+  lines.push(`${C.bold}${C.white}BACKEND REPLICAS${C.reset}`);
+  lines.push(divider);
+  const renderSiteGroup = (label, serviceName, list) => {
+    lines.push(`${C.white}${label.padEnd(8)} (${serviceName})   replicas: ${C.bold}${list.length}${C.reset}`);
+    if (list.length === 0) {
+      lines.push(`  ${C.yellow}●${C.reset} ${C.dim}(tidak ada container aktif)${C.reset}`);
+    } else {
+      for (const c of list) {
+        const dot = c.state === 'running' ? `${C.green}●${C.reset}` : `${C.red}●${C.reset}`;
+        lines.push(`  ${dot} ${c.shortName.padEnd(28)} ${C.dim}${c.status}${C.reset}`);
+      }
+    }
+  };
+  renderSiteGroup('Site J', 'backend-j', backendJ);
+  lines.push('');
+  renderSiteGroup('Site S', 'backend-s', backendS);
+  lines.push('');
+
+  lines.push(`${C.bold}${C.white}DATABASE SHARDS${C.reset}`);
+  lines.push(divider);
+  if (activeShards.length === 0) {
+    lines.push(`  ${C.yellow}●${C.reset} ${C.dim}(belum ada shard aktif)${C.reset}`);
+  } else {
+    for (const s of activeShards) {
+      const idLower = String(s.id).toLowerCase();
+      const pgNodes = containers.filter((c) => c.shortName.startsWith(`pg-${idLower}-`));
+      const runningCount = pgNodes.filter((c) => c.state === 'running').length;
+      const dot = runningCount === 2 ? `${C.green}●${C.reset}` : runningCount > 0 ? `${C.yellow}●${C.reset}` : `${C.red}●${C.reset}`;
+      lines.push(`${dot} Shard ${String(s.id).toUpperCase().padEnd(4)} (${runningCount}/2 running)`);
+    }
+  }
+  lines.push('');
+
+  lines.push(`${C.bold}${C.white}DAEMON LOG  (8 tick terakhir)${C.reset}`);
+  lines.push(divider);
+  lines.push(`${C.dim}${'Waktu'.padEnd(10)}${'Shards'.padEnd(8)}${'Bkd J'.padEnd(7)}${'Bkd S'.padEnd(7)}${'CPU-BE'.padEnd(8)}${'CPU-DB'.padEnd(8)}Aksi${C.reset}`);
+  if (logEntries.length === 0) {
+    lines.push(`${C.dim}(belum ada log daemon — jalankan 'node scripts/multisite/db-scaler.cjs daemon')${C.reset}`);
+  } else {
+    for (const entry of logEntries) {
+      const t = formatLocalTime(entry.utc).padEnd(10);
+      if (entry.event === 'daemon_start') {
+        lines.push(`${C.dim}${t}${C.reset}${C.cyan}── Daemon dimulai ──${C.reset}`);
+      } else if (entry.event === 'daemon_stop') {
+        lines.push(`${C.dim}${t}${C.reset}${C.yellow}── Daemon berhenti ──${C.reset}`);
+      } else if (entry.event === 'tick_error') {
+        lines.push(`${C.dim}${t}${C.reset}${C.red}ERROR: ${entry.error || 'unknown'}${C.reset}`);
+      } else if (entry.event === 'tick') {
+        const shards = String(entry.activeShards ?? '-').padEnd(8);
+        const bkdJ = String(entry.backendCountJ ?? '-').padEnd(7);
+        const bkdS = String(entry.backendCountS ?? '-').padEnd(7);
+        const cpuBe = `${Math.round(entry.backendCpuMax ?? 0)}%`.padEnd(8);
+        const cpuDb = `${Math.round(entry.maxCpuPct ?? 0)}%`.padEnd(8);
+        const actColor = entry.action && entry.action !== 'NONE' ? C.yellow : C.dim;
+        const aksi = `${entry.action || 'NONE'} (${entry.reason || '-'})`;
+        lines.push(`${C.dim}${t}${C.reset}${shards}${bkdJ}${bkdS}${cpuBe}${cpuDb}${actColor}${aksi}${C.reset}`);
+      } else {
+        lines.push(`${C.dim}${t}${entry.event || 'event'}${C.reset}`);
+      }
+    }
+  }
+  lines.push('');
+
+  lines.push(`${C.bold}${C.white}METRIK TERKINI${C.reset}`);
+  lines.push(divider);
+  if (metrics && metrics.aggregates) {
+    const ag = metrics.aggregates;
+    const cpuBe = Math.round(ag.backendCpuMax || 0);
+    const cpuDb = Math.round(ag.maxCpuPct || 0);
+    lines.push(`CPU Backend : ${formatWatchBar(cpuBe)}  ${cpuBe}%`);
+    lines.push(`CPU DB      : ${formatWatchBar(cpuDb)}  ${cpuDb}%`);
+    lines.push(`Orders/s    : ${C.cyan}${Number(ag.totalOrdersPerSec || 0).toFixed(2)}${C.reset}`);
+    lines.push(`Conn ratio  : ${C.cyan}${Number(ag.maxConnRatio || 0).toFixed(3)}${C.reset}`);
+    lines.push(`Lock waits  : ${C.cyan}${Number(ag.maxLockWaits || 0)}${C.reset}`);
+    lines.push(`DB streak ↑ : ${state.highStreak || 0}  / ↓ ${state.lowStreak || 0}`);
+    lines.push(`BE streak ↑ : ${state.backendHighStreak || 0}  / ↓ ${state.backendLowStreak || 0}`);
+  } else {
+    lines.push(`${C.yellow}Metrik belum tersedia: ${metricsErr || 'stack tidak aktif'}${C.reset}`);
+  }
+  lines.push('');
+  lines.push(`${C.dim}Refresh otomatis setiap ${intervalSec}s · Ctrl+C untuk keluar${C.reset}`);
+  return lines.join('\n');
+}
+
+async function runWatch(ctx, { intervalMs = 3000, logPath = null, once = false } = {}) {
+  if (once) {
+    process.stdout.write(renderWatchScreen(ctx, { intervalMs, logPath }) + '\n');
+    return { ok: true, once: true };
+  }
+  let stopRequested = false;
+  const onSig = () => { stopRequested = true; };
+  process.once('SIGINT', onSig);
+  process.once('SIGTERM', onSig);
+  try {
+    while (!stopRequested) {
+      const frameStart = Date.now();
+      const output = renderWatchScreen(ctx, { intervalMs, logPath });
+      process.stdout.write('\x1b[2J\x1b[H' + output + '\n');
+      const remaining = Math.max(250, intervalMs - (Date.now() - frameStart));
+      const sliceEnd = Date.now() + remaining;
+      while (Date.now() < sliceEnd && !stopRequested) {
+        await new Promise((r) => setTimeout(r, Math.min(200, Math.max(25, sliceEnd - Date.now()))));
+      }
+    }
+  } finally {
+    process.removeListener('SIGINT', onSig);
+    process.removeListener('SIGTERM', onSig);
+  }
+  return { ok: true };
+}
+
 if (require.main === module) {
   const [cmd = 'observe', ...rest] = process.argv.slice(2);
   const argVal = (prefix, fallback) => {
@@ -632,6 +860,11 @@ if (require.main === module) {
       const exitAfterScaleIn = rest.includes('--exit-after-scale-in');
       const logPath = argVal('--log', null);
       console.log(JSON.stringify(await runDaemon(ctx, { intervalMs, maxDurationMs, exitAfterScaleIn, logPath }), null, 2));
+    } else if (cmd === 'watch') {
+      const intervalMs = Number(argVal('--interval-ms', 3000));
+      const logPath = argVal('--log', null);
+      const once = rest.includes('--once');
+      await runWatch(ctx, { intervalMs, logPath, once });
     } else if (cmd === 'reset-state') {
       saveState(ctx, {
         highStreak: 0,
@@ -662,5 +895,6 @@ module.exports = {
   evaluateDecision,
   runSingleControllerStep,
   runDaemon,
+  runWatch,
 };
 

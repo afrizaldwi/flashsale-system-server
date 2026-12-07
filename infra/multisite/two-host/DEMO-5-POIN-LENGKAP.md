@@ -2,7 +2,7 @@
 
 Agar seluruh 5 poin berjalan mulus saat demo:
 - **Poin 1, 2, 3, dan 4** didemokan pada **Mode 1-Laptop (`teduh-multisite` · `http://127.0.0.1:8080`)**, karena mode ini menjalankan multi-server kontainer penuh (`backend-j-1..6`, `backend-s-1..6`) dan mendukung **Auto-Scale Backend + Auto-Sharding Database (`Shard D`) otomatis** lewat `db-scaler.cjs`.
-- **Poin 5 (Failover Fisik 2 Laptop)** didemokan pada **Mode 2-Laptop (`teduh-2host` · `http://<MESIN_2_IP>:8080`)** dengan mematikan Laptop 1 (`Site J`) secara fisik dan membuktikan **0 kehilangan data** di Laptop 2 (`Site S`).
+- **Poin 5 (Failover Fisik 2 Laptop)** didemokan pada **Mode 2-Laptop (`teduh-2host` · `http://20.5.24.126:8080`)** dengan mematikan Laptop 1 (`Site J`) secara fisik dan membuktikan **0 kehilangan data** di Laptop 2 (`Site S`). *(IP `20.5.24.126` adalah `MESIN_2_IP` saat ini di `.env.2host`; sesuaikan jika IP Wi-Fi berubah).*
 
 > **Kenapa Poin 1 (Login Multi-Server) bisa di 1 laptop?**
 > Karena pada `teduh-multisite` sudah berjalan **banyak server backend terpisah** (`backend-j-1`, `backend-j-2`, `backend-s-1`, `backend-s-2` dst.) dalam kontainer masing-masing yang berbagi **Redis Session (`teduh-sessions`) + Redis Sentinel**. Request `/_site/site-j/api/session/me` dan `/_site/site-s/api/session/me` langsung membuktikan sesi terbaca lintas server/situs. *(Saat demo Poin 5 di 2 laptop, kita juga tetap bisa menunjukkan sesi login bertahan lintas 2 laptop fisik).*
@@ -53,7 +53,11 @@ Daemon otonom `db-scaler.cjs` (bersama `backend-scaler.cjs`) memantau metrik mul
    ```powershell
    k6 run -e BASE_URL=http://127.0.0.1:8080 -e DURATION=60s -e VUS=300 tests/multisite/multisite-bench.js
    ```
-3. Sambil `k6` berjalan, pantau log scaler dan daftar kontainer secara *real-time* di terminal lain:
+3. Sambil `k6` berjalan, pantau TUI autoscaling monitor secara *real-time* di terminal lain:
+   ```powershell
+   node scripts/multisite/db-scaler.cjs watch
+   ```
+   *(Atau jika ingin melihat daftar container / log mentah secara langsung:)*
    ```powershell
    Get-Content ".multisite-runtime\teduh-multisite\db-scaler-daemon.jsonl" -Wait -Tail 5
    ```
@@ -136,7 +140,7 @@ Backend berperan sebagai **Shard Router O(1)** berbasis `topology-manifest.json`
 ## BAGIAN II — Demo Poin 5 di 2 Laptop (`teduh-2host`)
 
 ### Persiapan Transisi ke Mode 2 Laptop
-Hentikan `teduh-multisite` di Laptop 1 (`docker compose -p teduh-multisite stop`) dan nyalakan **Mesin 2 (Laptop Teman)** + **Mesin 1 (Laptop Utama)** sesuai [SETUP-2-LAPTOP-DETAIL.md](file:///d:/Kuliah/SEM%205/Cloud%20Computing/Flash-sale_E-Commerce/infra/multisite/two-host/SETUP-2-LAPTOP-DETAIL.md), lalu akses melalui `http://<MESIN_2_IP>:8080`.
+Hentikan `teduh-multisite` di Laptop 1 (`docker compose -p teduh-multisite stop`) dan nyalakan **Mesin 2 (Laptop Teman)** + **Mesin 1 (Laptop Utama)** sesuai [SETUP-2-LAPTOP-DETAIL.md](file:///d:/Kuliah/SEM%205/Cloud%20Computing/Flash-sale_E-Commerce/infra/multisite/two-host/SETUP-2-LAPTOP-DETAIL.md), lalu akses melalui `http://20.5.24.126:8080`.
 
 ### Penjelasan Konsep
 - **Mesin 1 (`Site J`)** menjalankan seluruh layanan `Site J` (Primary Shard A & C, Standby Shard B, Redis Session Primary).
@@ -145,7 +149,7 @@ Hentikan `teduh-multisite` di Laptop 1 (`docker compose -p teduh-multisite stop`
 
 ### Langkah Demo
 1. **Kondisi Awal (Kedua Laptop Hidup):**
-   - Buka `http://<MESIN_2_IP>:8080`, login sebagai **`Alya Demo`**, dan buat beberapa order di ke-3 shard (atau jalankan skrip checkout `UID 1, 2, 3` ke `http://<MESIN_2_IP>:8080`).
+   - Buka `http://20.5.24.126:8080`, login sebagai **`Alya Demo`**, dan buat beberapa order di ke-3 shard (atau jalankan skrip checkout `UID 1, 2, 3` ke `http://20.5.24.126:8080`).
 2. **Matikan Mesin 1 (`Site J` Mati Total):**
    - Matikan Wi-Fi di Mesin 1, atau jalankan di **Mesin 1**:
      ```powershell

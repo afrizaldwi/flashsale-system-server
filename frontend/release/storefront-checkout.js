@@ -56,7 +56,7 @@
     if (pending && pending.signature !== signature) {
       throw new Error('Selesaikan percobaan pesanan sebelumnya dengan akun, isi keranjang dan metode yang sama.');
     }
-    if (!pending) updatePending({ signature, key: crypto.randomUUID(), affectsCart });
+    if (!pending) updatePending({ signature, key: u.generateUuidV4(), affectsCart });
     let response = await fetch('/api/flashsale/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': pending.key },

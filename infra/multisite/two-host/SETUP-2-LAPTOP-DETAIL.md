@@ -28,8 +28,8 @@ Agar line ending LF pada berkas `frontend/` dan `*.sh` tidak berubah menjadi CRL
 Jalankan `ipconfig` di kedua perangkat, lalu samakan `MESIN_1_IP` dan `MESIN_2_IP` pada **kedua perangkat**:
 ```env
 COMPOSE_PROJECT_NAME=teduh-2host
-MESIN_1_IP=192.168.18.14
-MESIN_2_IP=192.168.18.23
+MESIN_1_IP=20.5.24.128
+MESIN_2_IP=20.5.24.126
 TEDUH_RUNTIME_ROOT=../../../.multisite-runtime/teduh-2host
 TEDUH_RECOVERY_ROOT=../../../.multisite-recovery/teduh-2host
 TEDUH_BACKEND_COUNT_J=2
@@ -96,7 +96,7 @@ docker compose --env-file .env.multisite.local --env-file infra/multisite/two-ho
 ### Langkah 6 — Verifikasi Kesiapan Demo
 Dari browser atau PowerShell di Mesin 1 maupun Mesin 2:
 ```powershell
-node -e "(async()=>{ for (const s of ['site-j','site-s']) { const r = await fetch('http://192.168.18.23:8080/_site/'+s+'/api/health'); console.log(s, r.status, await r.json()); } })()"
+node -e "(async()=>{ for (const s of ['site-j','site-s']) { const r = await fetch('http://20.5.24.126:8080/_site/'+s+'/api/health'); console.log(s, r.status, await r.json()); } })()"
 ```
 Pastikan kedua situs menjawab `200 { writable: true }`.
 
