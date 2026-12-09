@@ -35,6 +35,15 @@ Setiap domain kegagalan dipisahkan melalui subnet bridge Docker (`11` segmen jar
 | **Scheduled Recovery** | — | — | `recovery-backup` (`30s` dump) | **`1` Kontainer** |
 | **TOTAL (`31` Kontainer)** | **`14` Kontainer** | **`14` Kontainer** | **`3` Kontainer** | **`31` Kontainer Aktif** |
 
+### 2.1 Pembagian Data Shard & Alokasi CPU/RAM Shard di Docker, serta Histori Login Redis
+
+1. **Pembagian Data & Resource CPU/RAM per Shard di Docker (`scripts/multisite/topology.cjs`):**
+   - Seluruh data pembeli & transaksi dipartisi ke **`4.096` virtual bucket** (`buyer_bucket = (user_id * 37) % 4096`) pada tabel `users`, `orders`, `order_items`, `buyer_quota`, `buyer_buckets`, `key_buckets`, `key_bindings`, serta kuota stok produk `catalogSupply`. Pada konfigurasi default `3` shard: **Shard A** memegang `1.366` bucket (`Primary: Site J`, `Standby: Site S`), **Shard B** `1.365` bucket (`Primary: Site S`, `Standby: Site J`), dan **Shard C** `1.365` bucket (`Primary: Site J`, `Standby: Site S`).
+   - **Alokasi CPU & RAM Kontainer Shard di Docker:** Setiap node PostgreSQL (`pg-{a,b,c,d}-{j,s}`) dibatasi **`mem_limit: 1024m`** (`TEDUH_PG_MEM_LIMIT`) dan secara default memakai **CPU host bersama (*shared host CPU* tanpa cap keras)** atau dapat dikunci eksplisit via `TEDUH_PG_CPUS` / `manifest.pgCpus` (`cpus: <N>` di `topology.cjs` baris 118–120). Setiap kontainer router `Pgpool-II` (`pool-{a,b,c,d}-{j,s}`) dialokasikan **`mem_limit: 256m`** dengan *shared host CPU*.
+2. **Redis Sesi & Histori Login Pengguna (`backend/src/config/session-store.js`):**
+   - Sesi login aktif disimpan sebagai `demo:session:<sha256(token)>` dengan `TTL = 3600s` (`SESSION_TTL_SECONDS`) di **Redis Session (`teduh-sessions`)** yang direplikasi `redis-session-j -> redis-session-s` dengan **Redis Sentinel (quorum 2/3)**.
+   - Selain sesi aktif, setiap login pada `POST /api/session/demo-login` juga mencatat **histori login pengguna** (`user_id`, `name`, `site`, `at`) ke struktur list Redis **`demo:login_history`** (`LPUSH` + `LTRIM 0 199`) yang dapat diperiksa kapan saja melalui endpoint **`GET /api/session/history`**.
+
 Cuplikan aktual **`docker-compose.yml`** memperlihatkan kebijakan *healthcheck* `/api/ready`, *graceful stop*, serta pengamanan Redis cache dengan kata sandi (`--requirepass`):
 
 ```yaml

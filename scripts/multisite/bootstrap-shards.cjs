@@ -167,7 +167,9 @@ async function bootstrapShards(ctx, manifest, options = {}) {
         WHERE p.id = v.id;
 
         ALTER SEQUENCE orders_id_seq START WITH ${shard.orderIdMin} MINVALUE ${shard.orderIdMin} MAXVALUE ${shard.orderIdMax} RESTART WITH ${shard.orderIdMin};
+        SELECT setval('orders_id_seq', GREATEST(${shard.orderIdMin}, COALESCE((SELECT MAX(id) FROM orders) + 1, ${shard.orderIdMin})), false);
         ALTER SEQUENCE order_items_id_seq START WITH ${shard.orderIdMin} MINVALUE ${shard.orderIdMin} MAXVALUE ${shard.orderIdMax} RESTART WITH ${shard.orderIdMin};
+        SELECT setval('order_items_id_seq', GREATEST(${shard.orderIdMin}, COALESCE((SELECT MAX(id) FROM order_items) + 1, ${shard.orderIdMin})), false);
 
         INSERT INTO shard_tx.durability_barrier (shard, seq) VALUES ('${shard.id}', 1)
         ON CONFLICT (shard) DO NOTHING;

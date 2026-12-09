@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 
+// Total virtual bucket untuk membagi data pembeli & order secara merata ke seluruh shard
 const BUCKET_COUNT = 4096;
 
 function shardLetterForSeq(seq) {
@@ -13,6 +14,7 @@ function shardLetterForSeq(seq) {
 }
 
 function defaultPrimarySiteForSeq(seq) {
+  // Shard ganjil (A, C, ...) primary di Site J; shard genap (B, D, ...) primary di Site S
   return seq % 2 === 1 ? 'site-j' : 'site-s';
 }
 
@@ -27,6 +29,7 @@ function siteShort(site) {
 function buyerBucketOf(buyerId) {
   const n = Number(buyerId);
   if (!Number.isSafeInteger(n) || n <= 0) throw new Error('Invalid buyer_id for bucket calculation');
+  // Rumus partisi O(1): menentukan bucket milik user_id agar data tersebar merata ke 4.096 bucket
   return (n * 37) % BUCKET_COUNT;
 }
 
@@ -111,11 +114,14 @@ function renderShardsCompose(manifest) {
       const volName = `pg-${id}-${short}-data`;
       volumeNames.push(volName);
 
+      // Definisi kontainer PostgreSQL per shard (Primary & Standby lintas situs)
       lines.push(`  ${pgName}:`);
       lines.push(`    image: postgres:16-alpine`);
       lines.push(`    entrypoint: ["/bin/sh", "/pg-node-entrypoint.sh"]`);
       lines.push(`    stop_grace_period: 20s`);
+      // Batas RAM tiap node PostgreSQL shard: default 1024m (1 GiB) atau sesuai TEDUH_PG_MEM_LIMIT
       lines.push(`    mem_limit: ${manifest.pgMemLimit || process.env.TEDUH_PG_MEM_LIMIT || '1024m'}`);
+      // Batas CPU tiap node shard: default memakai shared CPU host; jika TEDUH_PG_CPUS diisi, CPU dikunci sesuai nilai tersebut
       if (manifest.pgCpus || process.env.TEDUH_PG_CPUS) {
         lines.push(`    cpus: ${Number(manifest.pgCpus || process.env.TEDUH_PG_CPUS)}`);
       }
@@ -172,6 +178,7 @@ function renderShardsCompose(manifest) {
       lines.push(`  ${poolName}:`);
       lines.push(`    image: teduh-pgpool:4.6-alpine`);
       lines.push(`    stop_grace_period: 10s`);
+      // Batas RAM tiap kontainer router Pgpool-II per shard: 256m (dengan shared CPU host)
       lines.push(`    mem_limit: 256m`);
       lines.push(`    restart: "no"`);
       lines.push(`    labels:`);

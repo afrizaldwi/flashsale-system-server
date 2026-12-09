@@ -77,6 +77,10 @@ Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu
    - Topologi 2-laptop (`Mesin 1 / Site J` dan `Mesin 2 / Site S + global-router + recovery-backup`) terhubung melalui *ambassador* `alpine/socat` pada subnet terisolasi `10.88.1.0/24`–`10.88.11.0/24`, dengan kedua endpoint `/_site/site-j/api/health` dan `/_site/site-s/api/health` terverifikasi menjawab **`200 { writable: true }`**.
    - Uji failover fisik penuh (menghentikan seluruh layanan `Site J` di Mesin 1, mempromosikan `pg-a-s` & `pg-c-s` via `pg_ctl promote`, melepas `synchronous_standby_names` pada `pg-b-s`, mempromosikan `redis-session-s` pada `10.88.10.12`, serta memperbarui `topology-manifest.json` & `pool-a/c-s`) berjalan sukses dengan sesi login dan seluruh pesanan pra-padam tetap utuh (**`0` data hilang**).
 
+### 4.2 Dokumentasi Video Demonstrasi Failover (YouTube)
+
+- **Link Video Demo Failover Fisik 2-Host (Poin 5):** `https://youtu.be/<ISI_LINK_VIDEO_FAILOVER_ANDA>` *(unggah rekaman demo failover Poin 5 ke YouTube lalu tempelkan URL-nya di sini sebelum penyerahan final).*
+
 ## 5. Tangkapan Layar Verifikasi Failover & Pemulihan Langsung di Browser
 
 ![Gambar 4.3 Pra-Padam: Seluruh Shard PROTECTED streaming|sync Antara Site J dan Site S](../evidence/dr_01_protected_pre_outage.png)

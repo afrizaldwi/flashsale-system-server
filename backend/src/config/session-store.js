@@ -87,10 +87,18 @@ function install(app, wrap, pool, buyerStore) {
     const user = await findUser(id, false);
     if (!user) throw new CheckoutError(400, 'INVALID_USER');
     const token = randomBytes(32).toString('hex');
+    const loginRecord = JSON.stringify({
+      user_id: id,
+      name: user.name,
+      site: process.env.SITE_NAME || 'unknown',
+      at: new Date().toISOString(),
+    });
     await command(async (c) => {
       const tx = c.multi();
       if (previous(req)) tx.del(key(previous(req)));
       tx.set(key(token), String(id), { EX: ttl });
+      tx.lPush('demo:login_history', loginRecord);
+      tx.lTrim('demo:login_history', 0, 199);
       await tx.exec();
     });
     res.cookie('flash_demo', token, { ...cookie(req), maxAge: ttl * 1000 }).json(user);
@@ -118,6 +126,15 @@ function install(app, wrap, pool, buyerStore) {
     const user = await findUser(req.buyer, true);
     if (!user) throw new CheckoutError(401, 'LOGIN_REQUIRED');
     res.json(user);
+  }));
+
+  app.get('/api/session/history', wrap(async (req, res) => {
+    const limit = Math.max(1, Math.min(200, Number(req.query.limit || 20)));
+    const raw = await command((c) => c.lRange('demo:login_history', 0, limit - 1));
+    const history = (raw || []).map((item) => {
+      try { return JSON.parse(item); } catch { return { raw: item }; }
+    });
+    res.json({ count: history.length, key: 'demo:login_history', history });
   }));
 }
 

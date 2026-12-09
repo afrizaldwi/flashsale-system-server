@@ -17,27 +17,34 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '16kb' }));
 const assets = process.env.ASSET_DIR || join(__dirname, '../../../frontend');
+// Daftar host CDN Edge yang dikendalikan backend: coba Edge lokal dulu, lalu failover ke Edge situs seberang
 const cdnEdgeHosts = [process.env.LOCAL_EDGE_HOST, process.env.PEER_EDGE_HOST].filter(Boolean);
 if (cdnEdgeHosts.length > 0) {
+  // Backend mencegat seluruh request aset statis (/assets/*) untuk mengatur routing & failover CDN
   app.get(/^\/assets\/.+/, async (req, res, next) => {
     for (const host of cdnEdgeHosts) {
       try {
+        // Ambil aset dari container Nginx CDN Edge (edge-j atau edge-s) dengan batas waktu 2,5 detik
         const upstream = await fetch(`http://${host}${req.originalUrl}`, {
           signal: AbortSignal.timeout(2500),
         });
+        // Jika Edge gagal/bukan 2xx, lanjut coba Edge berikutnya (PEER_EDGE_HOST)
         if (!upstream.ok) continue;
+        // Teruskan header cache & status dari Nginx Edge (X-Cache-Status, X-Edge-Site, Cache-Control, ETag) ke client
         for (const [k, v] of upstream.headers.entries()) {
           if (k.startsWith('x-') || ['content-type', 'cache-control', 'etag', 'last-modified'].includes(k)) {
             res.set(k, v);
           }
         }
+        // Tandai lewat header jalur CDN mana yang dipakai backend (contoh: backend->edge-j atau backend->edge-s)
         res.set('X-Asset-Via', 'backend->' + host);
         const buf = Buffer.from(await upstream.arrayBuffer());
         return res.status(200).send(buf);
       } catch {
-        // try peer edge or fallback to Express
+        // Jika timeout/error jaringan ke Edge ini, coba peer edge atau jatuh ke fallback Express di bawah
       }
     }
+    // Jaring pengaman terakhir: jika semua Edge mati, backend langsung melayani aset lokal dengan header fallback
     res.set('X-Asset-Fallback', 'express');
     return next();
   });

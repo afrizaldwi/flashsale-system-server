@@ -59,6 +59,11 @@ if (metrics.drActive) {
 }
 ```
 
+### 4.1 Penanganan Data Saat Scale-Out & Pengembalian Data Saat Scale-In (`live-migration.cjs`)
+
+- **Apakah data dihapus saat Scale-Out?** **Tidak hilang.** Ketika `rebalanceOnScaleOut` membuat **`Shard D`**, sistem terlebih dahulu **menyalin (*copy/upsert*)** seluruh data milik bucket yang dipindahkan (`users`, `orders`, `order_items`, `buyer_quota`, `buyer_buckets`, `key_buckets`, `key_bindings`, beserta alokasi stok produk) dari shard sumber (`A/B/C`) ke `Shard D`. Setelah data di `Shard D` terverifikasi dan `topology-manifest.json` memindahkan kepemilikan bucket ke `Shard D`, barulah baris lama bucket tersebut di shard sumber dibersihkan (`DELETE FROM ...`) agar tidak terjadi duplikasi data antar-shard.
+- **Bagaimana mengembalikan datanya saat Scale-In?** Ketika beban turun dan `scaleInRetireShard` menonaktifkan `Shard D`, data di `Shard D` **tidak langsung dihapus**. Seluruh bucket, pesanan, kuota pembeli, dan sisa stok produk di `Shard D` **dimigrasikan kembali secara *live*** ke shard A/B/C terlebih dahulu, diverifikasi konservasi stok & jumlah order (`auditOk`), baru kemudian `Shard D` masuk status `retired` dan kontainernya dihentikan.
+
 - **Operasional Daemon Persisten & Siklus Otomatis:** Peluncuran terpisah Windows (`win32_wmi_detached`) dilengkapi validasi command line PID, kunci eksekusi, dan penghentian bersih. Dalam verifikasi terpisah pada fixture skala, daemon eksternal PID `32984` lulus pemeriksaan *stale-PID cleanup* & blokir ganda, otomatis mengeksekusi **`SCALE_OUT 3 -> 4`** saat beban live mencapai **`97,97%` DB CPU & `233,09` orders/detik** (`4.920` total order, `0` selisih stok), lalu otomatis **`SCALE_IN 4 -> 3`** saat jeda (`auditOk: true`). *(Saat runtime default aktif sekarang, `stack.cjs ps` menjaga PID **`27664`** terus berdetak `running: true`.)*
 
 ## 5. Tangga Konkurensi `10–1,000 VU`, Telemetri Komponen, & Penetapan Jujur `PARTIAL`

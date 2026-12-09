@@ -46,6 +46,7 @@ location ~ "^/assets/((product-images|branding|banners)/[A-Za-z0-9][A-Za-z0-9._-
 ```
 
 3. **Jaring Pengaman Lapisan Terakhir (`@asset_backend_fallback`):** Pada `site-ingress.conf.template` (`baris 57–73`), apabila baik `edge-j` maupun `edge-s` tidak dapat dijangkau bersamaan (`502/503/504`), blok `error_page 502 503 504 = @asset_backend_fallback` secara otomatis melayani statis dari `/frontend` Express dengan header penanda **`X-Asset-Fallback: express`**.
+4. **Kontrol CDN di Backend (`backend/src/api/server.js`, baris 19–43):** Backend mengendalikan pemilihan CDN Edge secara langsung melalui daftar `[process.env.LOCAL_EDGE_HOST, process.env.PEER_EDGE_HOST]` dengan batas waktu `AbortSignal.timeout(2500)` ms. Setiap permintaan `/assets/*` dicoba ke `LOCAL_EDGE_HOST` terlebih dahulu, otomatis *failover* ke `PEER_EDGE_HOST` jika lokal gagal, meneruskan header cache (`X-Cache-Status`, `X-Edge-Site`, `Cache-Control`, `ETag`), menambahkan header jejak **`X-Asset-Via: backend-><host>`**, serta mengaktifkan fallback lokal Express (`X-Asset-Fallback: express`) bila seluruh edge tidak terjangkau.
 
 ## 3. Verifikasi Siklus Cache, Eviction LRU, Failover Origin, & Beban `1,000 VU`
 

@@ -204,6 +204,15 @@ Setiap domain kegagalan dipisahkan melalui subnet bridge Docker (`11` segmen jar
 | **Scheduled Recovery** | — | — | `recovery-backup` (`30s` dump) | **`1` Kontainer** |
 | **TOTAL (`31` Kontainer)** | **`14` Kontainer** | **`14` Kontainer** | **`3` Kontainer** | **`31` Kontainer Aktif** |
 
+#### 2.1 Pembagian Data Shard & Alokasi CPU/RAM Shard di Docker, serta Histori Login Redis
+
+1. **Pembagian Data & Resource CPU/RAM per Shard di Docker (`scripts/multisite/topology.cjs`):**
+   - Seluruh data pembeli & transaksi dipartisi ke **`4.096` virtual bucket** (`buyer_bucket = (user_id * 37) % 4096`) pada tabel `users`, `orders`, `order_items`, `buyer_quota`, `buyer_buckets`, `key_buckets`, `key_bindings`, serta kuota stok produk `catalogSupply`. Pada konfigurasi default `3` shard: **Shard A** memegang `1.366` bucket (`Primary: Site J`, `Standby: Site S`), **Shard B** `1.365` bucket (`Primary: Site S`, `Standby: Site J`), dan **Shard C** `1.365` bucket (`Primary: Site J`, `Standby: Site S`).
+   - **Alokasi CPU & RAM Kontainer Shard di Docker:** Setiap node PostgreSQL (`pg-{a,b,c,d}-{j,s}`) dibatasi **`mem_limit: 1024m`** (`TEDUH_PG_MEM_LIMIT`) dan secara default memakai **CPU host bersama (*shared host CPU* tanpa cap keras)** atau dapat dikunci eksplisit via `TEDUH_PG_CPUS` / `manifest.pgCpus` (`cpus: <N>` di `topology.cjs` baris 118–120). Setiap kontainer router `Pgpool-II` (`pool-{a,b,c,d}-{j,s}`) dialokasikan **`mem_limit: 256m`** dengan *shared host CPU*.
+2. **Redis Sesi & Histori Login Pengguna (`backend/src/config/session-store.js`):**
+   - Sesi login aktif disimpan sebagai `demo:session:<sha256(token)>` dengan `TTL = 3600s` (`SESSION_TTL_SECONDS`) di **Redis Session (`teduh-sessions`)** yang direplikasi `redis-session-j -> redis-session-s` dengan **Redis Sentinel (quorum 2/3)**.
+   - Selain sesi aktif, setiap login pada `POST /api/session/demo-login` juga mencatat **histori login pengguna** (`user_id`, `name`, `site`, `at`) ke struktur list Redis **`demo:login_history`** (`LPUSH` + `LTRIM 0 199`) yang dapat diperiksa kapan saja melalui endpoint **`GET /api/session/history`**.
+
 Cuplikan aktual **`docker-compose.yml`** memperlihatkan kebijakan *healthcheck* `/api/ready`, *graceful stop*, serta pengamanan Redis cache dengan kata sandi (`--requirepass`):
 
 ```yaml
@@ -333,6 +342,11 @@ if (metrics.drActive) {
   return { action: 'NONE', reason: 'DR_ACTIVE_OR_UNPROTECTED', bottleneckType, signalsHigh, nextHighStreak: 0, nextLowStreak: 0 };
 }
 ```
+
+#### 4.1 Penanganan Data Saat Scale-Out & Pengembalian Data Saat Scale-In (`live-migration.cjs`)
+
+- **Apakah data dihapus saat Scale-Out?** **Tidak hilang.** Ketika `rebalanceOnScaleOut` membuat **`Shard D`**, sistem terlebih dahulu **menyalin (*copy/upsert*)** seluruh data milik bucket yang dipindahkan (`users`, `orders`, `order_items`, `buyer_quota`, `buyer_buckets`, `key_buckets`, `key_bindings`, beserta alokasi stok produk) dari shard sumber (`A/B/C`) ke `Shard D`. Setelah data di `Shard D` terverifikasi dan `topology-manifest.json` memindahkan kepemilikan bucket ke `Shard D`, barulah baris lama bucket tersebut di shard sumber dibersihkan (`DELETE FROM ...`) agar tidak terjadi duplikasi data antar-shard.
+- **Bagaimana mengembalikan datanya saat Scale-In?** Ketika beban turun dan `scaleInRetireShard` menonaktifkan `Shard D`, data di `Shard D` **tidak langsung dihapus**. Seluruh bucket, pesanan, kuota pembeli, dan sisa stok produk di `Shard D` **dimigrasikan kembali secara *live*** ke shard A/B/C terlebih dahulu, diverifikasi konservasi stok & jumlah order (`auditOk`), baru kemudian `Shard D` masuk status `retired` dan kontainernya dihentikan.
 
 - **Operasional Daemon Persisten & Siklus Otomatis:** Peluncuran terpisah Windows (`win32_wmi_detached`) dilengkapi validasi command line PID, kunci eksekusi, dan penghentian bersih. Dalam verifikasi terpisah pada fixture skala, daemon eksternal PID `32984` lulus pemeriksaan *stale-PID cleanup* & blokir ganda, otomatis mengeksekusi **`SCALE_OUT 3 -> 4`** saat beban live mencapai **`97,97%` DB CPU & `233,09` orders/detik** (`4.920` total order, `0` selisih stok), lalu otomatis **`SCALE_IN 4 -> 3`** saat jeda (`auditOk: true`). *(Saat runtime default aktif sekarang, `stack.cjs ps` menjaga PID **`27664`** terus berdetak `running: true`.)*
 
@@ -487,6 +501,10 @@ Selain matriks inti di atas, pengujian komponen mengonfirmasi bahwa matinya satu
    - Topologi 2-laptop (`Mesin 1 / Site J` dan `Mesin 2 / Site S + global-router + recovery-backup`) terhubung melalui *ambassador* `alpine/socat` pada subnet terisolasi `10.88.1.0/24`–`10.88.11.0/24`, dengan kedua endpoint `/_site/site-j/api/health` dan `/_site/site-s/api/health` terverifikasi menjawab **`200 { writable: true }`**.
    - Uji failover fisik penuh (menghentikan seluruh layanan `Site J` di Mesin 1, mempromosikan `pg-a-s` & `pg-c-s` via `pg_ctl promote`, melepas `synchronous_standby_names` pada `pg-b-s`, mempromosikan `redis-session-s` pada `10.88.10.12`, serta memperbarui `topology-manifest.json` & `pool-a/c-s`) berjalan sukses dengan sesi login dan seluruh pesanan pra-padam tetap utuh (**`0` data hilang**).
 
+#### 4.2 Dokumentasi Video Demonstrasi Failover (YouTube)
+
+- **Link Video Demo Failover Fisik 2-Host (Poin 5):** `https://youtu.be/<ISI_LINK_VIDEO_FAILOVER_ANDA>` *(unggah rekaman demo failover Poin 5 ke YouTube lalu tempelkan URL-nya di sini sebelum penyerahan final).*
+
 ### 5. Tangkapan Layar Verifikasi Failover & Pemulihan Langsung di Browser
 
 ![Gambar 4.3 Pra-Padam: Seluruh Shard PROTECTED streaming|sync Antara Site J dan Site S](../evidence/dr_01_protected_pre_outage.png)
@@ -548,6 +566,7 @@ location ~ "^/assets/((product-images|branding|banners)/[A-Za-z0-9][A-Za-z0-9._-
 ```
 
 3. **Jaring Pengaman Lapisan Terakhir (`@asset_backend_fallback`):** Pada `site-ingress.conf.template` (`baris 57–73`), apabila baik `edge-j` maupun `edge-s` tidak dapat dijangkau bersamaan (`502/503/504`), blok `error_page 502 503 504 = @asset_backend_fallback` secara otomatis melayani statis dari `/frontend` Express dengan header penanda **`X-Asset-Fallback: express`**.
+4. **Kontrol CDN di Backend (`backend/src/api/server.js`, baris 19–43):** Backend mengendalikan pemilihan CDN Edge secara langsung melalui daftar `[process.env.LOCAL_EDGE_HOST, process.env.PEER_EDGE_HOST]` dengan batas waktu `AbortSignal.timeout(2500)` ms. Setiap permintaan `/assets/*` dicoba ke `LOCAL_EDGE_HOST` terlebih dahulu, otomatis *failover* ke `PEER_EDGE_HOST` jika lokal gagal, meneruskan header cache (`X-Cache-Status`, `X-Edge-Site`, `Cache-Control`, `ETag`), menambahkan header jejak **`X-Asset-Via: backend-><host>`**, serta mengaktifkan fallback lokal Express (`X-Asset-Fallback: express`) bila seluruh edge tidak terjangkau.
 
 ### 3. Verifikasi Siklus Cache, Eviction LRU, Failover Origin, & Beban `1,000 VU`
 

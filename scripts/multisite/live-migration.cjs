@@ -366,18 +366,23 @@ async function runBuyerBucketMigrationStep(ctx, job, opts = {}) {
     await publishManifestAndSync(ctx, freshManifest);
   });
 
+  // Tahap finalisasi: dijalankan SETELAH data bucket sukses disalin ke shard tujuan & manifest diperbarui
   await advance('finalized', async () => {
     runOnShardWriterPool(ctx, donor, async (c, { buckets: bList, digests, epochs }) => {
       await c.query('BEGIN');
+      // Ambil daftar ID order milik bucket yang baru dipindah dari shard asal
       const oIds = (await c.query('SELECT id::bigint FROM orders WHERE ((user_id::bigint * 37) % 4096) = ANY($1::int[])', [bList])).rows.map((r) => r.id);
       if (oIds.length) {
+        // Hapus baris lama di shard asal agar tidak ada data ganda antar-shard (data sudah aman di shard tujuan)
         await c.query('DELETE FROM order_items WHERE order_id = ANY($1::bigint[])', [oIds]);
         await c.query('DELETE FROM orders WHERE id = ANY($1::bigint[])', [oIds]);
       }
+      // Bersihkan sisa kuota pembeli, user, dan kepemilikan bucket lama di shard asal
       await c.query('DELETE FROM shard_tx.buyer_quota WHERE ((user_id::bigint * 37) % 4096) = ANY($1::int[])', [bList]);
       await c.query('DELETE FROM users WHERE ((id::bigint * 37) % 4096) = ANY($1::int[])', [bList]);
       await c.query('DELETE FROM shard_tx.buyer_buckets WHERE bucket = ANY($1::int[])', [bList]);
       for (const b of bList) {
+        // Catat jejak bucket yang dipensiunkan di shard asal untuk audit anti-stale
         await c.query(
           `INSERT INTO shard_tx.retired_buckets (kind, bucket, epoch, digest)
            VALUES ('buyer', $1, $2, $3) ON CONFLICT DO NOTHING`,
@@ -629,26 +634,30 @@ async function resumePendingMigration(ctx) {
   });
 }
 
+// Dipanggil saat SCALE-OUT: membagi rata beban dari shard lama ke shard baru (misal Shard D)
 async function rebalanceOnScaleOut(ctx, newShardId, opts = {}) {
   const manifest = ensureTopology(ctx);
+  // Ambil daftar shard aktif lama (selain newShardId) sebagai donor data
   const peers = Object.values(manifest.shards).filter((s) => s.state === 'active' && s.id !== newShardId).sort((a, b) => a.seq - b.seq);
   const totalShards = peers.length + 1;
+  // Hitung target jumlah bucket per shard agar seimbang (4.096 / totalShards)
   const targetPerShard = Math.floor(manifest.bucketCount / totalShards);
 
-  // Move proportional slice of buyer buckets + key buckets from each existing shard to newShardId
+  // Pindahkan sebagian bucket pembeli & idempotency key dari setiap shard lama ke shard baru (data disalin, BUKAN dihapus)
   const bSharePerDonor = Math.ceil(targetPerShard / peers.length);
   for (const donor of peers) {
     const bOwned = [];
     const kOwned = [];
     manifest.buyerBuckets.forEach(([sid, _ep, st], b) => { if (sid === donor.id && (st === 1 || st === 'active')) bOwned.push(b); });
     manifest.keyBuckets.forEach(([sid, _ep, st], k) => { if (sid === donor.id && (st === 1 || st === 'active')) kOwned.push(k); });
-    // Take every totalShards-th bucket cleanly so existing demo users & synthetic ranges rebalance evenly
+    // Pilih irisan bucket secara merata agar user demo & user sintetis terdistribusi adil
     const bSlice = bOwned.filter((_, idx) => idx % totalShards === totalShards - 1).slice(0, bSharePerDonor);
     const kSlice = kOwned.filter((_, idx) => idx % totalShards === totalShards - 1).slice(0, bSharePerDonor);
+    // Salin & migrasikan bucket beserta seluruh orders, order_items, users, dan buyer_quota ke shard baru
     if (bSlice.length) await migrateBuckets(ctx, { kind: 'buyer', donor: donor.id, recipient: newShardId, buckets: bSlice });
     if (kSlice.length) await migrateBuckets(ctx, { kind: 'key', donor: donor.id, recipient: newShardId, buckets: kSlice });
 
-    // Transfer proportional spendable stock of each SKU cleanly to newShardId
+    // Pindahkan sebagian hak kuota stok produk secara proporsional ke shard baru agar shard baru bisa melayani checkout
     const stockRows = runOnShardWriterPool(ctx, donor.id, async (c) => (await c.query('SELECT id, stock FROM products WHERE stock > 0 ORDER BY id')).rows);
     for (const row of stockRows) {
       const units = Math.floor(Number(row.stock) / totalShards);
@@ -660,18 +669,21 @@ async function rebalanceOnScaleOut(ctx, newShardId, opts = {}) {
   return { ok: true, rebalancedInto: newShardId };
 }
 
+// Dipanggil saat SCALE-IN: mengembalikan seluruh data & stok dari shard yang akan dimatikan kembali ke shard A/B/C
 async function scaleInRetireShard(ctx, drainShardId, opts = {}) {
   const manifest = ensureTopology(ctx);
   const active = Object.values(manifest.shards).filter((s) => s.state === 'active' || s.state === 'draining');
+  // Tentukan shard tujuan yang tetap hidup (A, B, C) untuk menerima pengembalian data
   const liveTargets = active.filter((s) => s.id !== drainShardId && s.state === 'active').sort((a, b) => a.seq - b.seq);
   if (liveTargets.length < Number(manifest.minShards || 2) && manifest.shards[drainShardId]?.state === 'active') {
     throw new Error(`Cannot scale in below minShards=${manifest.minShards}`);
   }
   const targets = liveTargets;
+  // Tandai shard sebagai 'draining' sebelum memindahkan datanya kembali
   manifest.shards[drainShardId].state = 'draining';
   await publishManifestAndSync(ctx, manifest);
 
-  // 1. Migrate ALL buyer & key buckets off drainShardId round-robin across remaining targets
+  // 1. Migrasikan KEMBALI seluruh bucket pembeli & key dari shard yang dimatikan ke shard A/B/C secara round-robin (tidak ada data yang dihapus)
   const fresh = ensureTopology(ctx);
   const bByTarget = Object.fromEntries(targets.map((t) => [t.id, []]));
   const kByTarget = Object.fromEntries(targets.map((t) => [t.id, []]));
@@ -682,6 +694,7 @@ async function scaleInRetireShard(ctx, drainShardId, opts = {}) {
     if (sid === drainShardId && (st === 1 || st === 'active')) kByTarget[targets[k % targets.length].id].push(k);
   });
   for (const t of targets) {
+    // Kembalikan data order, user, kuota, dan key binding ke masing-masing shard tujuan sebelum shard di-retire
     if (bByTarget[t.id].length) await migrateBuckets(ctx, { kind: 'buyer', donor: drainShardId, recipient: t.id, buckets: bByTarget[t.id] });
     if (kByTarget[t.id].length) await migrateBuckets(ctx, { kind: 'key', donor: drainShardId, recipient: t.id, buckets: kByTarget[t.id] });
   }
