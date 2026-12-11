@@ -80,13 +80,16 @@ function install(app, wrap, pool, buyerStore) {
     });
   }));
 
+  // Endpoint login pengguna: membuat token sesi di Redis sekaligus mencatat histori login pengguna
   app.post('/api/session/demo-login', wrap(async (req, res) => {
     const id = req.body?.user_id;
     const synthetic = process.env.SESSION_SYNTHETIC_BUYERS === 'yes' && id >= 1000 && id <= maxSyntheticBuyer;
     if (!Number.isInteger(id) || (!(id >= 1 && id <= 3) && !synthetic)) throw new CheckoutError(400, 'INVALID_USER');
     const user = await findUser(id, false);
     if (!user) throw new CheckoutError(400, 'INVALID_USER');
+    // Token acak 32-byte untuk cookie sesi flash_demo
     const token = randomBytes(32).toString('hex');
+    // Catatan histori login yang akan disimpan ke Redis (ID user, nama, situs layanan, dan waktu login)
     const loginRecord = JSON.stringify({
       user_id: id,
       name: user.name,
@@ -95,8 +98,11 @@ function install(app, wrap, pool, buyerStore) {
     });
     await command(async (c) => {
       const tx = c.multi();
+      // Hapus sesi lama jika pengguna berganti akun
       if (previous(req)) tx.del(key(previous(req)));
+      // Simpan token sesi aktif di Redis (TTL 3600 detik, direplikasi lintas situs via Sentinel)
       tx.set(key(token), String(id), { EX: ttl });
+      // Tambahkan histori login ke list Redis 'demo:login_history' dan batasi maksimal 200 catatan terbaru
       tx.lPush('demo:login_history', loginRecord);
       tx.lTrim('demo:login_history', 0, 199);
       await tx.exec();
@@ -128,6 +134,7 @@ function install(app, wrap, pool, buyerStore) {
     res.json(user);
   }));
 
+  // Endpoint untuk membaca daftar histori login pengguna langsung dari list Redis 'demo:login_history'
   app.get('/api/session/history', wrap(async (req, res) => {
     const limit = Math.max(1, Math.min(200, Number(req.query.limit || 20)));
     const raw = await command((c) => c.lRange('demo:login_history', 0, limit - 1));

@@ -1,109 +1,114 @@
 # Panduan Rekaman Video Revisi (Bagian 1–5) + Dialog
 
 > **Ringkasan Format:**
-> - **Bagian 1 & 5:** Demo langsung (Browser + Terminal).
-> - **Bagian 2, 3, & 4:** Penjelasan langsung dari kode sumber di VS Code (sudah dilengkapi komentar Bahasa Indonesia).
+> - **Bagian 1, 2, 3, & 4:** Penjelasan kode di VS Code dengan urutan **cue-by-cue (`[AKSI LAYAR]` → `[SOROT KODE]` → `[DIALOG]`)** — tidak perlu membuka website atau menjalankan command.
+> - **Bagian 5:** Demo langsung Failover Fisik 2 Laptop (`teduh-2host`).
 
 ---
 
 ## Persiapan Sebelum Tekan *Record*
 
-1. **Browser:** Buka `http://127.0.0.1:8080`.
-2. **VS Code (buka 4 tab siap tampil):**
-   - **Tab 1:** `scripts/multisite/topology.cjs` (baris `7–33` & `118–186`)
-   - **Tab 2:** `.multisite-runtime/teduh-multisite/docker-compose.shards.generated.yml` (baris `1–45`)
-   - **Tab 3:** `scripts/multisite/live-migration.cjs` (baris `369–393` & `636–702`)
-   - **Tab 4:** `backend/src/api/server.js` (baris `20–50`)
-3. **PowerShell:** Siapkan di folder proyek (`d:\Kuliah\SEM 5\Cloud Computing\Flash-sale_E-Commerce`).
+1. **Buka 5 tab di VS Code secara berurutan dari kiri ke kanan:**
+   - **Tab 1:** `backend/src/config/session-store.js`
+   - **Tab 2:** `scripts/multisite/topology.cjs`
+   - **Tab 3:** `.multisite-runtime/teduh-multisite/docker-compose.shards.generated.yml`
+   - **Tab 4:** `scripts/multisite/live-migration.cjs`
+   - **Tab 5:** `backend/src/api/server.js`
+2. **Untuk Bagian 5 (Failover 2 Laptop):** Siapkan **Browser** di `http://192.168.18.23:8080` serta **PowerShell** di Mesin 1 dan Mesin 2.
 
 ---
 
 ## Pembukaan (~15 detik)
 
-- **Aksi:** Tampilkan halaman utama `http://127.0.0.1:8080`.
-- **Dialog:**
-  > *"Halo Pak, berikut video demonstrasi dan penjelasan revisi sistem Flash-Sale E-Commerce Multi-Site TEDUH. Ada lima poin yang kami tunjukkan: histori login di Redis, pembagian data dan ukuran resource shard di Docker, penanganan data saat scale-out dan scale-in, kontrol CDN di backend, serta demo failover fisik lintas dua laptop."*
+- **`[AKSI LAYAR]`** Mulai rekaman dengan posisi **Tab 1 (`backend/src/config/session-store.js`)** sudah terbuka di layar.
+- **`[DIALOG]`**
+  > *"Halo Pak, berikut video penjelasan dan demonstrasi revisi sistem Flash-Sale E-Commerce Multi-Site TEDUH. Untuk poin pertama sampai keempat kami jelaskan langsung dari implementasi kodenya, mencakup histori login di Redis, pembagian data dan ukuran resource shard di Docker, penanganan data saat scale-out dan scale-in, serta kontrol CDN di backend. Kemudian untuk poin kelima kami demokan langsung uji failover fisik lintas dua laptop."*
 
 ---
 
-## Bagian 1 — Redis Histori Login Pengguna *(Demo Langsung, ~1 menit)*
+## Bagian 1 — Redis Histori Login Pengguna *(~1 menit)*
 
-### Tutorial / Langkah di Layar
-1. Di browser (`http://127.0.0.1:8080`), ubah akun di pojok kanan atas secara bergantian:
-   **`Alya Demo`** → **`Bima Demo`** → **`Citra Demo`**.
-2. Buka tab baru di browser lalu akses:
-   ```text
-   http://127.0.0.1:8080/api/session/history
-   ```
-3. Pindah ke **PowerShell** dan jalankan perintah berikut untuk membuktikan data tersimpan langsung di Redis:
-   ```powershell
-   docker exec teduh-multisite-redis-session-j-1 sh -c 'redis-cli -a "$FLASH_REDIS_PASSWORD" --no-auth-warning LRANGE demo:login_history 0 5'
-   ```
+### Cue 1.1 — Pencatatan Sesi & Histori Saat Login
+- **`[AKSI LAYAR]`** Pastikan masih di **Tab 1 (`backend/src/config/session-store.js`)**, scroll ke **baris `83–113`**.
+- **`[SOROT KODE]`** Arahkan kursor ke `app.post('/api/session/demo-login')`, lalu sorot `loginRecord` (baris `91–96`), `tx.set(key(token), ...)` (baris `102`), dan `tx.lPush('demo:login_history', loginRecord)` + `tx.lTrim('demo:login_history', 0, 199)` (baris `104–105`).
+- **`[DIALOG]`**
+  > *"Poin pertama, histori login pengguna di Redis pada `backend/src/config/session-store.js`. Setiap kali pengguna login melalui `POST /api/session/demo-login`, sistem membuat token sesi aktif `demo:session:<hash>` dengan TTL 3.600 detik yang direplikasi lintas situs oleh Redis Sentinel. Bersamaan dengan itu, sistem menyusun objek `loginRecord` berisi `user_id`, nama user, situs layanan, dan waktu login, lalu menyimpannya ke list Redis `demo:login_history` memakai `lPush` dan membatasinya 200 entri terbaru dengan `lTrim` agar penggunaan memori Redis tetap ringan."*
 
-### Dialog
-> *"Poin pertama, histori login pengguna di Redis. Selain menyimpan token sesi aktif (`demo:session:<hash>`) agar pengguna tetap login lintas server, setiap kali user login lewat `POST /api/session/demo-login`—seperti barusan saya berpindah dari Alya, Bima, ke Citra—sistem juga mencatat histori loginnya ke list Redis `demo:login_history`.*
->
-> *Saat kita buka `/api/session/history` maupun langsung kita cek ke dalam container `redis-session-j` menggunakan `redis-cli LRANGE demo:login_history`, seluruh riwayat login tercatat lengkap beserta `user_id`, nama user, situs, dan waktu loginnya."*
+### Cue 1.2 — Endpoint Pembacaan Histori Login
+- **`[AKSI LAYAR]`** Masih di **Tab 1 (`session-store.js`)**, scroll turun ke **baris `138–146`**.
+- **`[SOROT KODE]`** Sorot `app.get('/api/session/history')` dan `c.lRange('demo:login_history', 0, limit - 1)`.
+- **`[DIALOG]`**
+  > *"Untuk membaca atau mengaudit riwayat login tersebut, kami menyediakan endpoint `GET /api/session/history` di baris 138 yang langsung mengambil daftar catatan dari key `demo:login_history` menggunakan `lRange`."*
 
 ---
 
-## Bagian 2 — Pembagian Data Shard & Ukuran CPU/RAM Shard di Docker *(Penjelasan Kode, ~1,5 menit)*
+## Bagian 2 — Pembagian Data Shard & Ukuran CPU/RAM Shard di Docker *(~1,5 menit)*
 
-### Tutorial / Langkah di Layar (VS Code)
-1. Buka **Tab 1 (`scripts/multisite/topology.cjs`)** pada **baris `7–33`** — sorot `BUCKET_COUNT = 4096`, `defaultPrimarySiteForSeq`, dan `buyerBucketOf`.
-2. Scroll ke **`topology.cjs` baris `118–186`** (`mem_limit`, `cpus`, `pool`).
-3. Klik **Tab 2 (`.multisite-runtime/teduh-multisite/docker-compose.shards.generated.yml` baris `1–45`)** untuk menunjukkan hasil generate nyatanya (`pg-a-j` & `pool-a-j`).
+### Cue 2.1 — Rumus Partisi 4.096 Virtual Bucket & Penempatan Primary
+- **`[AKSI LAYAR]`** Pindah ke **Tab 2 (`scripts/multisite/topology.cjs`)**, scroll ke **baris `7–33`**.
+- **`[SOROT KODE]`** Sorot `BUCKET_COUNT = 4096` (baris `8`), `defaultPrimarySiteForSeq` (baris `16–19`), dan `return (n * 37) % BUCKET_COUNT` di fungsi `buyerBucketOf` (baris `29–33`).
+- **`[DIALOG]`**
+  > *"Poin kedua, pembagian data pada database shard dan ukuran resource masing-masing shard di Docker. Pada `scripts/multisite/topology.cjs` baris 8, seluruh data pembeli dan pesanan dipartisi ke 4.096 virtual bucket menggunakan rumus `(user_id * 37) % 4096` di fungsi `buyerBucketOf`. Lewat `defaultPrimarySiteForSeq`, shard bernomor urut ganjil—yaitu Shard A dan Shard C—menempatkan Primary di Site J, sedangkan shard genap—Shard B—menempatkan Primary di Site S. Pembagiannya merata: Shard A memegang 1.366 bucket, Shard B 1.365 bucket, dan Shard C 1.365 bucket untuk tabel `users`, `orders`, `order_items`, `buyer_quota`, dan `key_bindings`."*
 
-### Dialog
-> *"Poin kedua, pembagian data pada database shard dan ukuran resource masing-masing shard di Docker. Di file `topology.cjs` baris 7 sampai 33, seluruh data pembeli dan pesanan dibagi ke 4.096 virtual bucket menggunakan rumus `(user_id * 37) % 4096`. Dengan pola `defaultPrimarySiteForSeq`, shard ganjil (Shard A dan C) menempatkan Primary di Site J, sedangkan shard genap (Shard B) menempatkan Primary di Site S—masing-masing memegang sekitar sepertiga bucket (A 1.366 bucket, B 1.365 bucket, C 1.365 bucket) untuk tabel `users`, `orders`, `order_items`, `buyer_quota`, dan `key_bindings`.*
->
-> *Lalu di baris 118 sampai 186 serta di file `docker-compose.shards.generated.yml`, terlihat ukuran resource Docker untuk tiap shard: setiap container PostgreSQL (`pg-*`) dibatasi `mem_limit: 1024m` (1 GiB), setiap container Pgpool (`pool-*`) dibatasi `mem_limit: 256m`, dan untuk CPU secara default memakai shared CPU host agar fleksibel, atau bisa dikunci per shard lewat environment `TEDUH_PG_CPUS`."*
+### Cue 2.2 — Ukuran RAM & CPU Container Shard di Docker
+- **`[AKSI LAYAR]`** Masih di **Tab 2 (`topology.cjs`)**, scroll turun ke **baris `118–130`** lalu **baris `175–186`**.
+- **`[SOROT KODE]`** Sorot `mem_limit` (`1024m`), `if (manifest.pgCpus || process.env.TEDUH_PG_CPUS)` (`cpus`), serta `poolName` dengan `mem_limit: 256m`.
+- **`[DIALOG]`**
+  > *"Untuk ukuran resource masing-masing shard di Docker, pada baris 122 setiap container PostgreSQL shard (`pg-*`) dibatasi `mem_limit: 1024m` atau 1 GiB. Untuk CPU-nya secara default memakai shared CPU host agar fleksibel, dan bisa dikunci per shard melalui variabel `TEDUH_PG_CPUS` di baris 124. Sedangkan tiap router `Pgpool-II` (`pool-*`) di baris 184 dialokasikan `mem_limit: 256m`."*
 
----
-
-## Bagian 3 — Saat Scale-Out Apakah Data Dihapus & Cara Mengembalikannya *(Penjelasan Kode, ~1,5 menit)*
-
-### Tutorial / Langkah di Layar (VS Code)
-1. Buka **Tab 3 (`scripts/multisite/live-migration.cjs`)**.
-2. Tunjukkan fungsi **`rebalanceOnScaleOut` (baris `636–670`)**.
-3. Scroll ke **`advance('finalized')` (baris `369–393`)** untuk menjelaskan kapan baris lama di shard asal dibersihkan.
-4. Kembali ke **`scaleInRetireShard` (baris `672–702`)** untuk menjelaskan pengembalian data saat *scale-in*.
-
-### Dialog
-> *"Poin ketiga, ketika scale-out apakah datanya dihapus dan bagaimana cara mengembalikannya? Jawabannya: datanya **tidak hilang**.*
->
-> *Pada fungsi `rebalanceOnScaleOut` di `live-migration.cjs` baris 636, ketika shard baru seperti Shard D dibuat saat beban naik, sistem mengambil irisan bucket secara proporsional dari shard lama lalu memanggil `migrateBuckets` untuk menyalin (`copy/upsert`) seluruh data `orders`, `order_items`, `users`, `buyer_quota`, dan kuota stok ke shard baru terlebih dahulu. Baru di tahap `finalized` baris 369—setelah data dipastikan aman di shard baru dan routing `topology-manifest.json` berpindah—baris lama di shard asal dibersihkan agar tidak terjadi duplikasi antar-shard.*
->
-> *Sedangkan untuk mengembalikan datanya saat beban turun, fungsi `scaleInRetireShard` di baris 672 menandai shard sebagai `draining` lalu memanggil `migrateBuckets` kembali secara round-robin untuk memindahkan **semua** data pesanan, user, kuota, dan stok dari Shard D kembali ke Shard A, B, dan C sebelum Shard D dimatikan."*
+### Cue 2.3 — Bukti File Docker Compose Hasil Generate
+- **`[AKSI LAYAR]`** Pindah sebentar ke **Tab 3 (`.multisite-runtime/teduh-multisite/docker-compose.shards.generated.yml`)**, tampilkan **baris `1–45`**.
+- **`[SOROT KODE]`** Sorot `pg-a-j:` (`mem_limit: 1024m`) dan `pool-a-j:` (`mem_limit: 256m`).
+- **`[DIALOG]`**
+  > *"Ini hasil file `docker-compose.shards.generated.yml` yang terbentuk secara otomatis oleh `topology.cjs`, terlihat langsung `pg-a-j` memakai `mem_limit: 1024m` dan `pool-a-j` memakai `mem_limit: 256m`."*
 
 ---
 
-## Bagian 4 — Kontrol CDN di Backend *(Penjelasan Kode, ~1 menit)*
+## Bagian 3 — Saat Scale-Out Apakah Data Dihapus & Cara Mengembalikannya *(~1,5 menit)*
 
-### Tutorial / Langkah di Layar (VS Code)
-1. Buka **Tab 4 (`backend/src/api/server.js`)** pada **baris `20–50`**.
-2. Sorot `cdnEdgeHosts`, `AbortSignal.timeout(2500)`, `X-Asset-Via`, dan `X-Asset-Fallback: express`.
+### Cue 3.1 — Mekanisme Scale-Out (`rebalanceOnScaleOut`)
+- **`[AKSI LAYAR]`** Pindah ke **Tab 4 (`scripts/multisite/live-migration.cjs`)**, scroll ke **baris `636–670`**.
+- **`[SOROT KODE]`** Sorot `async function rebalanceOnScaleOut`, `migrateBuckets` (baris `655–656`), dan `transferStockRights` (baris `663`).
+- **`[DIALOG]`**
+  > *"Poin ketiga, ketika scale-out apakah datanya dihapus dan bagaimana cara mengembalikannya? Jawabannya: datanya **tidak hilang**. Pada fungsi `rebalanceOnScaleOut` di `scripts/multisite/live-migration.cjs` baris 636, saat shard baru seperti Shard D ditambahkan, sistem memilih irisan bucket secara proporsional dari shard lama lalu memanggil `migrateBuckets` untuk menyalin (`copy/upsert`) seluruh data `orders`, `order_items`, `users`, `buyer_quota`, dan hak kuota stok ke shard baru terlebih dahulu."*
 
-### Dialog
-> *"Poin keempat, kontrol CDN di backend terletak di `backend/src/api/server.js` baris 20 sampai 50. Backend mencegat setiap request `/assets/*` dan mengontrol pengambilannya melalui daftar `cdnEdgeHosts` (`LOCAL_EDGE_HOST` lalu `PEER_EDGE_HOST`) dengan timeout 2,5 detik.*
->
-> *Pertama backend meminta aset ke Edge lokal; jika gagal atau timeout, backend otomatis melakukan failover ke Edge situs seberang, meneruskan header cache (`X-Cache-Status`, `X-Edge-Site`, `Cache-Control`), dan menyematkan header jejak `X-Asset-Via: backend-><host>`. Jika kedua Edge mati bersamaan, backend mengaktifkan jaring pengaman terakhir di baris 48 untuk melayani aset statis langsung dari Express dengan header `X-Asset-Fallback: express`."*
+### Cue 3.2 — Kapan Baris Lama di Shard Asal Dibersihkan (`finalized`)
+- **`[AKSI LAYAR]`** Masih di **Tab 4 (`live-migration.cjs`)**, scroll naik ke **baris `369–393`**.
+- **`[SOROT KODE]`** Sorot `await advance('finalized', ...)` dan blok `DELETE FROM order_items / orders / users` (baris `374–382`).
+- **`[DIALOG]`**
+  > *"Baris lama di shard asal baru dibersihkan pada tahap `finalized` di baris 369—itu pun **hanya setelah** data dipastikan tersalin lengkap ke shard tujuan dan `topology-manifest.json` sudah memindahkan routing ke shard baru, sehingga tidak pernah ada data hilang maupun duplikasi antar-shard."*
+
+### Cue 3.3 — Cara Mengembalikan Data Saat Scale-In (`scaleInRetireShard`)
+- **`[AKSI LAYAR]`** Masih di **Tab 4 (`live-migration.cjs`)**, scroll kembali ke **baris `672–702`**.
+- **`[SOROT KODE]`** Sorot `async function scaleInRetireShard`, status `'draining'` (baris `682`), dan loop `migrateBuckets` kembali ke `targets` (baris `696–700`).
+- **`[DIALOG]`**
+  > *"Lalu bagaimana mengembalikan datanya saat beban turun? Pada fungsi `scaleInRetireShard` baris 672, Shard D tidak langsung dihapus, melainkan ditandai `draining` lalu seluruh bucket pembeli, pesanan, kuota, dan sisa stoknya dimigrasikan kembali secara round-robin ke Shard A, B, dan C lewat `migrateBuckets` sebelum Shard D dimatikan."*
+
+---
+
+## Bagian 4 — Kontrol CDN di Backend *(~1 menit)*
+
+### Cue 4.1 — Routing, Failover Peer Edge, & Fallback Express di `server.js`
+- **`[AKSI LAYAR]`** Pindah ke **Tab 5 (`backend/src/api/server.js`)**, scroll ke **baris `20–50`**.
+- **`[SOROT KODE]`** Sorot berturut-turut: `cdnEdgeHosts` (baris `21`), `AbortSignal.timeout(2500)` (baris `28`), `res.set('X-Asset-Via', 'backend->' + host)` (baris `41`), dan `res.set('X-Asset-Fallback', 'express')` (baris `48`).
+- **`[DIALOG]`**
+  > *"Poin keempat, kontrol CDN di backend berada di `backend/src/api/server.js` baris 20 sampai 50. Backend mencegat seluruh request `/assets/*` dan mengaturnya melalui array `cdnEdgeHosts` berisi `LOCAL_EDGE_HOST` lalu `PEER_EDGE_HOST` dengan batas waktu 2,5 detik. Permintaan dicoba ke Edge lokal terlebih dahulu; jika gagal atau timeout, backend otomatis melakukan failover ke Edge situs seberang, meneruskan header cache Nginx (`X-Cache-Status`, `X-Edge-Site`, `Cache-Control`), serta menandai jalurnya lewat header `X-Asset-Via: backend-><host>`. Jika kedua Edge mati bersamaan, baris 48 mengaktifkan fallback terakhir sehingga Express langsung melayani aset dengan header `X-Asset-Fallback: express`."*
 
 ---
 
 ## Bagian 5 — Demo Failover Fisik 2 Laptop (`teduh-2host`, untuk Link YouTube, ~2–3 menit)
 
-> **Catatan:** Pastikan `teduh-2host` di Mesin 1 dan Mesin 2 sudah dalam kondisi reset bersih dan sehat di `http://<MESIN_2_IP>:8080` (ganti `20.5.24.126` di bawah jika IP Wi-Fi Mesin 2 berubah).
+> **Catatan:** Pastikan `teduh-2host` di Mesin 1 (`192.168.18.14`) dan Mesin 2 (`192.168.18.23`) sudah sehat (`200 { writable: true }`).
 
 ### Tutorial / Langkah di Layar
 
 #### Langkah 1 — Kondisi Awal (Kedua Laptop Hidup)
-1. Buka `http://20.5.24.126:8080` di browser dan login sebagai **`Alya Demo`**.
+1. Buka `http://192.168.18.23:8080` di browser dan login sebagai **`Alya Demo`**.
 2. Buat 1–2 order lewat UI, atau jalankan di PowerShell untuk membuat order di semua shard (`a, b, c`):
    ```powershell
-   node -e "(async()=>{ const b='http://20.5.24.126:8080'; for(const uid of [1,2,3]){ const lg=await fetch(b+'/api/session/demo-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user_id:uid})}); const co=await fetch(b+'/api/flashsale/checkout',{method:'POST',headers:{'content-type':'application/json',cookie:lg.headers.get('set-cookie'),'idempotency-key':require('crypto').randomUUID()},body:JSON.stringify({user_id:uid,payment_method:'QRIS',items:[{product_id:1,quantity:1}]})}); console.log('UID',uid,'->',co.status,'shard=',co.headers.get('x-shard-owner')); } })()"
+   node -e "(async()=>{ const b='http://192.168.18.23:8080'; for(const uid of [1,2,3]){ const lg=await fetch(b+'/api/session/demo-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user_id:uid})}); const co=await fetch(b+'/api/flashsale/checkout',{method:'POST',headers:{'content-type':'application/json',cookie:lg.headers.get('set-cookie'),'idempotency-key':require('crypto').randomUUID()},body:JSON.stringify({user_id:uid,payment_method:'QRIS',items:[{product_id:1,quantity:1}]})}); console.log('UID',uid,'->',co.status,'shard=',co.headers.get('x-shard-owner')); } })()"
    ```
-3. Buka `http://20.5.24.126:8080/api/stats` dan tunjukkan jumlah order awal di Shard `a`, `b`, dan `c`.
+3. Buka `http://192.168.18.23:8080/api/stats` dan tunjukkan jumlah order awal di Shard `a`, `b`, dan `c`.
 
 #### Langkah 2 — Matikan Mesin 1 (`Site J`)
 Di **Mesin 1**, matikan container Site J (atau matikan Wi-Fi Mesin 1):

@@ -131,7 +131,7 @@ def add_cover_page(doc: Document, meta: dict):
     p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_top.paragraph_format.space_before = Pt(18)
     p_top.paragraph_format.space_after = Pt(4)
-    r_inst = p_top.add_run('PROGRAM STUDI SISTEM INFORMASI\nFAKULTAS SAINS DAN TEKNOLOGI\nUIN SUNAN AMPEL SITE_S')
+    r_inst = p_top.add_run('PROGRAM STUDI SISTEM INFORMASI\nFAKULTAS SAINS DAN TEKNOLOGI\nUIN SUNAN AMPEL')
     r_inst.bold = True
     r_inst.font.size = Pt(13)
     r_inst.font.color.rgb = NAVY_DARK
@@ -171,16 +171,14 @@ def add_cover_page(doc: Document, meta: dict):
     rs.font.size = Pt(11.5)
     rs.font.color.rgb = INK_MUTED
 
-    rows = [
-        ('Topik Proyek', 'TEDUH Elastic Multi-Site Flash Sale E-Commerce (Revision 2 — Elastic Multi-Site Sharding)'),
+    rows = meta.get('cover_rows') or [
+        ('Topik Proyek', 'TEDUH Elastic Multi-Site Flash Sale E-Commerce (Site J & Site S)'),
         ('Kelompok Penyusun', 'Kelompok 1 — Sistem Informasi'),
         ('Anggota Kelompok', 'Afrizal · Ardhiansyah · Luthfion · M. Diwan · Erridho'),
-        ('NIM Anggota', '[NIM Masing-Masing Anggota — Lengkapi Sebelum Pengumpulan Resmi]'),
-        ('Dosen Pengampu', 'Pak Yasin ([Nama Lengkap & Gelar Dosen])'),
-        ('Baseline & Konfigurasi', 'master @ 22fed1c38176 | Namespace: teduh-multisite | Default: 3 Shards (31 Kontainer, 6,400 MiB / 6.25 GiB)'),
-        ('Status Verifikasi Jujur', meta['honest_status']),
-        ('Tanggal Kompilasi Teknis', '1 Desember 2026'),
-        ('Tanggal Pengumpulan Resmi', '[Tanggal Pengumpulan Resmi — Lengkapi Sebelum Penyerahan]'),
+        ('Dosen Pengampu', 'Pak Yasin'),
+        ('Konfigurasi Cluster', 'Project: teduh-multisite & teduh-2host | Default: 3 Shards Active (a, b, c) + Zone Recovery'),
+        ('Status Verifikasi', meta['honest_status']),
+        ('Tanggal Laporan', meta.get('compile_date', '11 Desember 2026')),
     ]
     tbl = doc.add_table(rows=len(rows), cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -220,7 +218,7 @@ def add_cover_page(doc: Document, meta: dict):
     doc.add_page_break()
 
 
-def add_shaded_block(doc: Document, lines_text: str, is_code=False):
+def add_shaded_block(doc: Document, lines_text: str, is_code=False, justify=False):
     """Render either a shaded code block or shaded callout block with cantSplit."""
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -243,6 +241,8 @@ def add_shaded_block(doc: Document, lines_text: str, is_code=False):
     p = cell.paragraphs[0]
     p.paragraph_format.space_before = Pt(4)
     p.paragraph_format.space_after = Pt(4)
+    if justify and not is_code:
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     if is_code:
         r = p.add_run(lines_text)
         r.font.name = 'Consolas'
@@ -265,7 +265,14 @@ def add_shaded_block(doc: Document, lines_text: str, is_code=False):
 def md_to_academic_docx(md_text: str, out_docx_path: Path, evidence_dir: Path, meta: dict):
     """Convert structured Indonesian Markdown source + cover metadata into a publication-grade DOCX."""
     doc = Document()
-    configure_headers_footers(doc, meta['short_header'])
+    if meta.get('no_header_footer'):
+        sec = doc.sections[0]
+        sec.top_margin = Inches(0.85)
+        sec.bottom_margin = Inches(0.8)
+        sec.left_margin = Inches(0.85)
+        sec.right_margin = Inches(0.85)
+    else:
+        configure_headers_footers(doc, meta['short_header'])
 
     style_normal = doc.styles['Normal']
     style_normal.font.name = 'Calibri'
@@ -278,9 +285,9 @@ def md_to_academic_docx(md_text: str, out_docx_path: Path, evidence_dir: Path, m
     i = 0
     in_code = False
     code_buf = []
-    # Skip leading # title / metadata lines if duplicated at top of md body? Keep body starting from first ##
-    while i < len(lines) and not lines[i].startswith('## '):
-        i += 1
+    if not meta.get('preserve_top_headings'):
+        while i < len(lines) and not lines[i].startswith('## '):
+            i += 1
 
     while i < len(lines):
         line = lines[i]
@@ -385,7 +392,16 @@ def md_to_academic_docx(md_text: str, out_docx_path: Path, evidence_dir: Path, m
             i += 1
             continue
 
-        if line.startswith('## '):
+        if line.startswith('# '):
+            p = doc.add_paragraph(style='Heading 1')
+            p.paragraph_format.space_before = Pt(16)
+            p.paragraph_format.space_after = Pt(6)
+            p.paragraph_format.keep_with_next = True
+            r = p.add_run(re.sub(r'[*`]', '', line[2:].strip()))
+            r.bold = True
+            r.font.size = Pt(16)
+            r.font.color.rgb = BLUE_ACCENT
+        elif line.startswith('## '):
             p = doc.add_paragraph(style='Heading 1')
             p.paragraph_format.space_before = Pt(13)
             p.paragraph_format.space_after = Pt(5)
@@ -403,6 +419,15 @@ def md_to_academic_docx(md_text: str, out_docx_path: Path, evidence_dir: Path, m
             r.bold = True
             r.font.size = Pt(11.2)
             r.font.color.rgb = BLUE_ACCENT
+        elif line.startswith('#### '):
+            p = doc.add_paragraph(style='Heading 3')
+            p.paragraph_format.space_before = Pt(7)
+            p.paragraph_format.space_after = Pt(2)
+            p.paragraph_format.keep_with_next = True
+            r = p.add_run(re.sub(r'[*`]', '', line[5:].strip()))
+            r.bold = True
+            r.font.size = Pt(10.4)
+            r.font.color.rgb = TEAL_DARK
         elif line.strip() == '---':
             pass
         elif line.startswith('> '):
@@ -411,7 +436,7 @@ def md_to_academic_docx(md_text: str, out_docx_path: Path, evidence_dir: Path, m
             while i < len(lines) and lines[i].startswith('> '):
                 q_buf.append(lines[i][2:].strip())
                 i += 1
-            add_shaded_block(doc, ' '.join(q_buf), is_code=False)
+            add_shaded_block(doc, ' '.join(q_buf), is_code=False, justify=bool(meta.get('justify_body')))
             continue
         elif re.match(r'^[-*]\s+', line.strip()) or re.match(r'^\d+\.\s+', line.strip()):
             indent = len(line) - len(line.lstrip())
@@ -419,13 +444,15 @@ def md_to_academic_docx(md_text: str, out_docx_path: Path, evidence_dir: Path, m
             p.paragraph_format.left_indent = Inches(0.24 + (0.2 if indent >= 2 else 0))
             p.paragraph_format.space_before = Pt(1.5)
             p.paragraph_format.space_after = Pt(2.2)
+            if meta.get('justify_body'):
+                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
             st = line.strip()
             add_formatted_runs(p, ('• ' + st[2:]) if st.startswith(('- ', '* ')) else st, base_size=9.9)
         elif line.strip():
             p = doc.add_paragraph()
             p.paragraph_format.space_before = Pt(2)
             p.paragraph_format.space_after = Pt(4.5)
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY if meta.get('justify_body') else WD_ALIGN_PARAGRAPH.LEFT
             add_formatted_runs(p, line.strip(), base_size=10.1)
 
         i += 1

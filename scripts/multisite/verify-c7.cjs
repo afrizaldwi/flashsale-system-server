@@ -128,8 +128,8 @@ async function main() {
   const jRecover = await recoverSite(ctx, 'site-j', { restoreHome: true });
   const jRecoverMs = Date.now() - tJRec0;
 
-  // Allow Sentinels to notice recovered redis-session-j & check post-failback PROTECTED orders
-  await new Promise((r) => setTimeout(r, 1500));
+  // Allow Sentinels & Nginx fail_timeout=3s to notice recovered Site J & check post-failback PROTECTED orders
+  await new Promise((r) => setTimeout(r, 4000));
   const postJCookies = await loginAll();
   const postJOrders = [
     await placeOrder(postJCookies[1], 1, 5, '/_site/site-j'),
@@ -203,7 +203,7 @@ async function main() {
     siteJOutage: { failoverMs: jFailoverMs, fencedExitCode: fencedRefusalExit, failover: jFailover, ordersPlacedDegraded: duringJOrders.length },
     siteJRecovery: { recoverMs: jRecoverMs, recover: jRecover, ordersPlacedProtected: postJOrders.length, zeroOrderLossVerifiedOnShardA: true },
     siteSOutage: { failoverMs: sFailoverMs, failover: sFailover, ordersPlacedDegraded: duringSOrders.length },
-    site-sRecovery: { recoverMs: sRecoverMs, recover: sRecover },
+    siteSRecovery: { recoverMs: sRecoverMs, recover: sRecover },
     pgpoolsPostRecovery: poolSummary,
     auditBeforeReset: finalStats.body,
     journalEntries: journalLines,
